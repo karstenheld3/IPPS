@@ -28,13 +28,15 @@ Update `windsurf-model-registry.json` with extracted data.
 
 Use when docs are outdated or don't match UI.
 
+**IMPORTANT:** Use `capture-model-selector.ps1` for model registry updates ONLY. For general screenshots, use `windows-desktop-control/simple-screenshot.ps1` instead.
+
 ### Step 1: Capture All Sections
 
 ```powershell
-.\capture-with-crop.ps1 -CropX 0 -CropY 0 -CropWidth 2048 -CropHeight 1280 -MaxSections 10
+.\capture-model-selector.ps1 -MaxSections 10
 ```
 
-Replace 2048x1280 with your screen resolution.
+**Note:** This script opens the model selector popup and sends keystrokes to scroll through the list. Uses DPI-aware fullscreen capture.
 
 ### Step 2: Cascade Reads Screenshots
 
@@ -49,11 +51,15 @@ When Cascade sees duplicate models (list wrapped around), extraction is complete
 
 Update `windsurf-model-registry.json` with discovered models and costs.
 
-### Step 5: Cleanup
+### Step 5: Cleanup (Only After Success)
+
+**IMPORTANT:** Only delete screenshots after successfully updating `windsurf-model-registry.json`.
 
 ```powershell
 Remove-Item -Path "[WORKSPACE]/.tools/_screenshots/*.jpg" -Force
 ```
+
+If extraction failed, keep screenshots for debugging.
 
 ## Method C: Playwright (Last Resort)
 
