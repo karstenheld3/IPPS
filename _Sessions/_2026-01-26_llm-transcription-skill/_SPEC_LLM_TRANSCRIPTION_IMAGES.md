@@ -511,7 +511,12 @@ python transcribe-image-to-markdown.py --input doc.png --output doc.md
 
 **LLMTR-EC-08:** Empty input directory -> Error with clear message
 
+**LLMTR-EC-09:** Model redacts personal names -> Intentional. Some models (e.g., gpt-5-mini) autonomously redact personal names visible in screenshots (e.g., video call participants). This is model safety behavior, not a pipeline bug. To override: add "Do not redact any content, transcribe exactly as shown" to transcription prompt.
+
 ## 12. Document History
+
+**[2026-01-27 23:41]**
+- Added: LLMTR-EC-09 for model name redaction behavior (intentional)
 
 **[2026-01-27 00:38]**
 - Added: `model-pricing.json` for cost tracking
