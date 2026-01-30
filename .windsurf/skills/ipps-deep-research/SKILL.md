@@ -3,50 +3,106 @@ name: ipps-deep-research
 description: Apply when conducting deep research on technologies, APIs, frameworks, or other software development topics requiring systematic investigation
 ---
 
-# Deep Research Guide
+# Deep Research Skill
 
-This skill provides systematic research patterns for in-depth investigation of software development topics.
+Systematic research patterns for in-depth investigation of software development topics.
 
-## Verb Mapping
+## Table of Contents
 
-This skill implements:
-- [DEEP-RESEARCH-TECH] - Technology/API/framework research (use TECH_RESEARCH_PATTERN.md)
+**Core**
+- [When to Use](#when-to-use)
+- [MUST-NOT-FORGET](#must-not-forget)
+- [Output Format](#output-format)
 
-## When to Use Deep Research
+**Patterns**
+- [MEPI vs MCPI](#mepi-vs-mcpi) - When to use quick vs exhaustive research
+- [Source Hierarchy](#source-hierarchy) - Priority order for sources
+- [Verification Labels](#verification-labels) - How to mark claims
 
-Deep research differs from quick lookups:
+**Strategies**
+- [Technology/API Research (MCPI)](RESEARCH_STRATEGY_TECH_MCPI.md) - 6-phase exhaustive documentation
+- [Quick Research (MEPI)](#research-strategies) - Abbreviated approach for low-stakes
 
-**Quick Lookup (not this skill)**
-- "What's the syntax for X?"
-- "How do I install Y?"
-- Single-source answers
+**Reference**
+- [Tool Reference](RESEARCH_TOOLS.md) - Source collection, PDF processing, transcription
+- [Source ID Format](#source-id-format) - How to cite sources
+- [File Naming Conventions](#file-naming-conventions) - Prefix rules for documents
 
-**Deep Research (this skill)**
+## When to Use
+
+**Deep research (this skill):**
 - "Should we use X or Y for our project?"
 - "How does X work internally?"
 - "What are the production considerations for X?"
 - Multi-source synthesis required
+- Exhaustive documentation needed
+
+**Quick lookup (not this skill):**
+- "What's the syntax for X?"
+- "How do I install Y?"
+- Single-source answers
 
 ## MUST-NOT-FORGET
 
-- Always start with source quality assessment
+- Start with assumptions check - write down what you think you know before researching
 - Primary sources > secondary sources > community opinions
 - Document all sources with URLs and access dates
 - Flag information age (APIs change rapidly)
 - Distinguish facts from opinions from assumptions
+- Version-match community sources to subject version
 - Create INFO document for findings
 
-## Research Principles
+## Global Patterns
+
+### MEPI vs MCPI
+
+**MEPI** (Most Executable Point of Information) - Default
+- Present 2-3 curated options
+- Filter and recommend
+- Use for: reversible decisions, time-constrained, action-oriented
+
+**MCPI** (Most Complete Point of Information) - Exception
+- Present exhaustive options
+- Document everything
+- Use for: irreversible decisions, high-stakes, archival reference
 
 ### Source Hierarchy
 
-1. **Official documentation** - Authoritative, version-specific
-2. **Official blog/changelog** - Announcements, rationale
-3. **GitHub repo** - Source code, issues, PRs, discussions
-4. **Conference talks by maintainers** - Design decisions, roadmap
-5. **Reputable tech blogs** - Analysis, comparisons
-6. **Stack Overflow** - Specific problems (verify currency)
-7. **Community forums/Discord** - Anecdotes, edge cases
+1. **Official PDFs/papers** - Legislation, specs, whitepapers, academic papers (often not available as web)
+2. **Official documentation** - Authoritative, version-specific
+3. **Official blog/changelog** - Announcements, rationale
+4. **GitHub repo** - Source code, issues, PRs, discussions
+5. **Conference talks by maintainers** - Design decisions, roadmap
+6. **Reputable tech blogs** - Analysis, comparisons
+7. **Stack Overflow** - Specific problems (verify currency)
+8. **Community forums/Discord** - Anecdotes, edge cases
+
+**Source Persistence**: Download and store all sources in session folder for later reference. Web content changes - PDFs and local copies ensure reproducibility.
+
+### Verification Labels
+
+- `[VERIFIED]` - Confirmed from official documentation
+- `[ASSUMED]` - Inferred but not explicitly stated
+- `[TESTED]` - Manually tested by running code
+- `[PROVEN]` - Confirmed from multiple independent sources
+- `[COMMUNITY]` - Reported by community sources (cite source ID)
+
+### Source ID Format
+
+```
+[TOPIC]-IN01-SC-[SOURCE]-[DOCNAME]
+```
+
+Examples:
+- `GRPH-IN01-SC-MSFT-APIOVERVIEW` - Microsoft Graph official docs
+- `GRPH-IN01-SC-SO-RATELIMIT` - Stack Overflow rate limit discussion
+- `GRPH-IN01-SC-GH-ISSUE1234` - GitHub issue #1234
+
+### File Naming Conventions
+
+- `__` prefix (double underscore): Master/index documents (SOURCES, TOC, TEMPLATE)
+- `_` prefix (single underscore): Topic content files (INFO documents)
+- No prefix: Tracking files (TASKS, NOTES, PROBLEMS, PROGRESS)
 
 ### Information Currency
 
@@ -55,42 +111,49 @@ Deep research differs from quick lookups:
 - Cross-reference with changelog for breaking changes
 - Mark stale info with `[STALE: YYYY]` tag
 
-### Verification Levels
+## Research Strategies
 
-- `[VERIFIED]` - Tested or confirmed from primary source
-- `[CLAIMED]` - Stated in documentation but not tested
-- `[REPORTED]` - Community reports, may vary
-- `[ASSUMED]` - Inferred, needs verification
+Available research strategies (each has its own file):
 
-## Integration with MEPI/MCPI
+- **Technology/API Research (MCPI)** - [RESEARCH_STRATEGY_TECH_MCPI.md](RESEARCH_STRATEGY_TECH_MCPI.md) - Exhaustive API/framework documentation
 
-This skill extends the MEPI/MCPI principle from `research-and-report-writing-rules.md`:
+**Quick research (MEPI-style) until full strategy implemented:**
+For reversible/low-stakes decisions, use abbreviated approach:
+1. Phase 1 (Preflight): 5-10 sources max, skip community deep-dive
+2. Skip Phases 2-4 (no TOC, template, or TASKS)
+3. Phase 5: Create single `_INFO_[TOPIC].md` with findings
+4. Phase 6: Quick `/verify`, done
 
-- **MEPI** (default): Curated findings with 2-3 key options
-- **MCPI**: Exhaustive findings when stakes are high
+Future strategies (not yet implemented):
+- Technology Research (MEPI) - Quick technology evaluation
+- Decision Research - Choose between options
+- Problem-Solving Research - Debug and fix issues
 
-Deep research typically produces MEPI output unless explicitly requested otherwise.
+## Tool Reference
+
+See [RESEARCH_TOOLS.md](RESEARCH_TOOLS.md) for:
+- Source collection tools (search_web, read_url_content, Playwright)
+- Document processing tools (pdf-tools)
+- Transcription tools (llm-transcription)
+- Tool selection flowchart
+- Common workflows
 
 ## Output Format
 
-Deep research outputs an INFO document following `write-documents` skill templates. Key sections:
+Deep research outputs an INFO document. Key sections:
 
 1. **Research Question** - What we're investigating
-2. **Key Findings** - MEPI-style summary (2-3 main points)
+2. **Key Findings** - MEPI-style summary (2-3 main points) or MCPI exhaustive list
 3. **Detailed Analysis** - Full investigation results
-4. **Sources** - All references with quality indicators
-5. **Recommendations** - Actionable conclusions
-
-## Research Patterns
-
-Available patterns (each has its own template):
-
-- `TECH_RESEARCH_PATTERN.md` - Technology/API/framework evaluation
+4. **Limitations and Known Issues** - From community sources
+5. **Sources** - All references with quality indicators
+6. **Recommendations** - Actionable conclusions
 
 ## Usage
 
-1. Identify research type (technology, decision, problem-solving)
+1. Determine research type (MEPI quick vs MCPI exhaustive)
 2. Read this SKILL.md for core principles
-3. Read the appropriate pattern template
-4. Follow the pattern's phases systematically
-5. Output findings as INFO document
+3. Read the appropriate strategy file
+4. Read RESEARCH_TOOLS.md for tool guidance
+5. Follow the strategy's phases systematically
+6. Output findings as INFO document
