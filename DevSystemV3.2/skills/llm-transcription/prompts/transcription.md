@@ -21,12 +21,14 @@ All three matter equally.
 - Extract ALL data values from charts (numbers > visual fidelity)
 - Match header levels to visual hierarchy (H1=title, H2=sections, H3=subsections)
 - Use `[unclear]` for text you cannot read with confidence
-- Keep detailed `<transcription_notes>` with colors, visual details, and context
+- Use `<!-- Section N -->` and nested `<!-- Column N -->` for multi-column text-only layouts (no transcriptions, minimal markdown)
+- For graphical or colorized layouts, figures and tables, keep detailed `<transcription_notes>` with colors, visual details, and context
 - **Always include BOTH ````ascii` AND `<transcription_json>` for figures and tables**
 
 **DON'T:**
 - **Don't wrap your entire output in ```markdown code fences**
 - **Don't use HTML tags** (`<span>`, `<div>`, `&nbsp;`, etc.) - pure markdown only
+- Don't use ````ascii` or `<transcription_json>` for text-only pages.
 - Don't transcribe UI chrome (toolbars, ribbons, browser elements)
 - Don't count decorative logos/separators as missed graphics
 - Don't use headers for formatting convenience - only for real sections

@@ -75,6 +75,7 @@ If image contains DATA graphics (charts, tables, diagrams with values):
 
 ### Penalize
 - HTML tags (`<span>`, `<div>`, `&nbsp;`) - should be pure markdown
+- Structural HTML tags outside of code-blocks (`<content>`, `<data>`, `<section>`) - should only be used within code blocks
 - **Redundant data** - same values appearing in BOTH body text AND ASCII/JSON graphics
   - If a chart shows "Revenue: $2,450M" in ASCII art AND the surrounding text repeats "$2,450M revenue", that's redundancy
   - Data should appear in graphics OR text, not duplicated in both
@@ -82,6 +83,7 @@ If image contains DATA graphics (charts, tables, diagrams with values):
 - **Horizontal rules (`---`)** - do NOT use within page transcriptions
   - `---` markers are reserved for page boundaries when stitching multi-page documents
   - Use headings, blank lines, or `<!-- Section N -->` and `<!-- Column N -->` markers instead
+- **Unjustified image transcriptions** - Pure text documents should not have ASCII/JSON transcriptions
 
 ## Output Format
 
@@ -105,6 +107,7 @@ If image contains DATA graphics (charts, tables, diagrams with values):
     "essential_data_graphics_in_image": 2,
     "essential_data_graphics_detected": 2,
     "json_extraction_present": true,
+    "transcription_justified": true,
     "missed_graphics": [],
     "decorative_images_ignored": ["logo", "background"],
     "redundant_data_found": false,
@@ -114,4 +117,5 @@ If image contains DATA graphics (charts, tables, diagrams with values):
 }
 ```
 
-**Weights:** text=0.25, structure=0.35, graphics=0.40
+**Weights for image with graphical content:** text=0.25, structure=0.35, graphics=0.40
+**Weights for text-only image (without graphical content):** text=0.75, structure=0.25, graphics=0
