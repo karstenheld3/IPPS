@@ -9,6 +9,7 @@ Interact with Google services using the `gogcli` CLI tool.
 
 ## Table of Contents
 
+- [Prerequisites Check](#prerequisites-check-run-first)
 - [MUST-NOT-FORGET](#must-not-forget)
 - [Intent Lookup](#intent-lookup)
 - [Tool: gogcli](#tool-gogcli)
@@ -21,9 +22,22 @@ Interact with Google services using the `gogcli` CLI tool.
 - [Setup](SETUP.md)
 - [Uninstall](UNINSTALL.md)
 
+## Prerequisites Check (RUN FIRST)
+
+Before using this skill, verify `gog` is installed:
+
+```powershell
+wsl bash -c "which gog && gog --version"
+```
+
+**If command fails or `gog` not found**: Stop and follow [SETUP.md](SETUP.md) workflow completely. Do NOT improvise installation steps.
+
+**If `gog` found but auth fails**: Follow SETUP.md "Step 5: Authenticate" section.
+
 ## MUST-NOT-FORGET
 
 - Tool is `gog` (from gogcli package), NOT `gop`
+- **If `gog` not installed**: Follow SETUP.md, do NOT improvise installation
 - Requires user to complete OAuth setup first (see SETUP.md)
 - Use `--json` flag for all commands to enable parsing
 - Set `GOG_ACCOUNT` environment variable for non-interactive use
