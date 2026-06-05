@@ -72,11 +72,11 @@ This release covers [N] sessions from [date range], focusing on [themes].
 
 ## New Skills Deployed
 
-[List any new skills added to .windsurf/skills/]
+[List any new skills added to .devin/skills/]
 
 ## New Workflows
 
-[List any new workflows added to .windsurf/workflows/]
+[List any new workflows added to .devin/workflows/]
 
 ## Workspace Files
 

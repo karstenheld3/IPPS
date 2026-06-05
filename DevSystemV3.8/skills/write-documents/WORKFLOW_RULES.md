@@ -401,7 +401,7 @@ Never hardcode paths.
 **BAD:**
 ```markdown
 Output to `E:\Dev\IPPS\_Sessions\current\output.md`
-Read from `.windsurf/skills/pdf-tools/`
+Read from `.devin/skills/pdf-tools/`
 ```
 
 **GOOD:**
@@ -414,7 +414,7 @@ Read from `[AGENT_FOLDER]/skills/pdf-tools/`
 - `[WORKSPACE_FOLDER]` - Workspace root
 - `[PROJECT_FOLDER]` - Project root (monorepo)
 - `[SESSION_FOLDER]` - Current session folder
-- `[AGENT_FOLDER]` - `.windsurf/` or `.claude/`
+- `[AGENT_FOLDER]` - `.devin/` or `.claude/`
 - `[DEVSYSTEM_FOLDER]` - Current DevSystem version
 
 ## Acronyms

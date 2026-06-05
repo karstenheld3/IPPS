@@ -33,7 +33,7 @@ MODEL-LOW-QUERY = "gemini 3 flash high"
 
 ## Execute
 
-Based on tier argument, run from `.windsurf/skills/windsurf-auto-model-switcher/`:
+Based on tier argument, run from `.devin/skills/windsurf-auto-model-switcher/`:
 
 **MODEL-HIGH:**
 ```powershell

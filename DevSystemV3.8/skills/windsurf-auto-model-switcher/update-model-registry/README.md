@@ -4,7 +4,7 @@
 
 Use `windows-desktop-control` skill:
 ```powershell
-# From .windsurf/skills/windows-desktop-control/
+# From .devin/skills/windows-desktop-control/
 .\simple-screenshot.ps1
 ```
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Exhaustive test script for all Python scripts in .windsurf/skills/.
+Exhaustive test script for all Python scripts in .devin/skills/.
 
 Tests that refactoring (indentation, import, logging changes) did not break
 any script's core functionality.

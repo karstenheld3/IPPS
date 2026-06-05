@@ -14,8 +14,8 @@
 - `[MODEL_SOURCES]`: `[SKILL_FOLDER]/model-sources`
 - `[DATE]`: Today in `YYYY-MM-DD`
 - `[VENV_PYTHON]`: `../.tools/llm-venv/Scripts/python.exe`
-- `[TRANSCRIPTION_SCRIPT]`: `.windsurf/skills/llm-transcription/transcribe-image-to-markdown.py`
-- `[AGENT_FOLDER]`: Active agent folder (e.g., `.windsurf`)
+- `[TRANSCRIPTION_SCRIPT]`: `.devin/skills/llm-transcription/transcribe-image-to-markdown.py`
+- `[AGENT_FOLDER]`: Active agent folder (e.g., `.devin`)
 - `[KEYS_FILE]`: API keys file path
 
 ## Sources
@@ -526,7 +526,7 @@ foreach ($dst in $targets) {
 
 Only copy files that already exist at the target (not every skill uses all 3 JSONs).
 
-### 9.2 Sync model-sources to .windsurf
+### 9.2 Sync model-sources to .devin
 
 The DevSystemV3.7 skill folder is the source of truth. Sync model-sources to the active agent folder:
 

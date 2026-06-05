@@ -17,7 +17,7 @@ Core definitions and structure for the development system.
 ### Agent Folder
 
 **[AGENT_FOLDER]** location depends on agent:
-- Windsurf: `.windsurf/`
+- Devin: `.devin/`
 - Claude Code: `.claude/`
 
 ### Configuration
