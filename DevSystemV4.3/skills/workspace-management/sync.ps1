@@ -18,7 +18,7 @@
     Paths to devsystem-sync.json files, paired 1:1 with targets.
 .PARAMETER output_file
     File path for full diff report. Default: console.
-.PARAMETER verbose
+.PARAMETER showVerbose
     Show excluded files and skip reasons in output.
 .EXAMPLE
     sync.ps1 -diff -sources "../IPPS/DevSystemV4.3" -targets "." -configs "devsystem-sync.json"
@@ -34,7 +34,7 @@ param(
     [string]$targets,
     [string]$configs,
     [string]$output_file,
-    [switch]$verbose
+    [switch]$showVerbose
 )
 
 # ============================================================
@@ -51,13 +51,18 @@ function Resolve-PathParam {
     if ($trimmed.StartsWith('[') -and $trimmed.EndsWith(']')) {
         try {
             $array = $trimmed | ConvertFrom-Json
-            return @($array | ForEach-Object { [System.IO.Path]::GetFullPath($_) })
+            $resolved = @()
+            foreach ($item in $array) {
+                $resolved += [System.IO.Path]::GetFullPath($item)
+            }
+            return $resolved
         } catch {
             Write-Error "Parameter -$ParamName contains invalid JSON: $trimmed"
             exit 2
         }
     }
-    return @([System.IO.Path]::GetFullPath($trimmed))
+    $fullPath = [System.IO.Path]::GetFullPath($trimmed)
+    return , $fullPath
 }
 
 function Test-SyncConfig {
@@ -71,12 +76,9 @@ function Test-SyncConfig {
         if (-not $src.selected_bundles) { $errors += "Source '$($src.source)' missing 'selected_bundles' array." }
         if (-not $src.bundles) { $errors += "Source '$($src.source)' missing 'bundles' definitions." }
         if (-not $src.include) { $errors += "Source '$($src.source)' missing 'include' array." }
-        if (-not $src.exclude) { $errors += "Source '$($src.source)' missing 'exclude' array." }
-        if (-not $src.deprecated) { $errors += "Source '$($src.source)' missing 'deprecated' array." }
-        if (-not $src.never_overwrite) { $errors += "Source '$($src.source)' missing 'never_overwrite' array." }
         foreach ($field in @('selected_bundles', 'include', 'exclude', 'deprecated', 'never_overwrite')) {
             $val = $src.$field
-            if ($val -and $val -isnot [array]) {
+            if ($null -ne $val -and $val -isnot [array]) {
                 $errors += "Source '$($src.source)' field '$field' must be an array, got $($val.GetType().Name)."
             }
         }
@@ -669,7 +671,7 @@ function Update-LastSync {
 
 function Write-VerboseLog {
     param([string]$Message)
-    if ($verbose) {
+    if ($showVerbose) {
         [Console]::Error.WriteLine($Message)
     }
 }
@@ -689,9 +691,9 @@ if (-not $diff -and -not $execute) {
 }
 
 # IS-01: Parse parameters
-$sourceList = Resolve-PathParam -Value $sources -ParamName 'sources'
-$targetList = Resolve-PathParam -Value $targets -ParamName 'targets'
-$configList = Resolve-PathParam -Value $configs -ParamName 'configs'
+$sourceList = @(Resolve-PathParam -Value $sources -ParamName 'sources')
+$targetList = @(Resolve-PathParam -Value $targets -ParamName 'targets')
+$configList = @(Resolve-PathParam -Value $configs -ParamName 'configs')
 
 # IS-14: Target-config pairing
 if ($configList.Count -eq 1 -and $targetList.Count -gt 1) {
@@ -780,7 +782,7 @@ for ($t = 0; $t -lt $targetList.Count; $t++) {
 
         if ($diff) {
             # IS-20: Generate diff report
-            $report = New-DiffReport -Results $results -SourcePath $srcEntry.source -TargetPath $targetPath -ConfigPath $configPath -Excluded $filterResult.Excluded -VerboseMode:$verbose -StartTime $startTime
+            $report = New-DiffReport -Results $results -SourcePath $srcEntry.source -TargetPath $targetPath -ConfigPath $configPath -Excluded $filterResult.Excluded -VerboseMode:$showVerbose -StartTime $startTime
             [void]$allOutput.AppendLine($report)
             [void]$allOutput.AppendLine('')
         } elseif ($execute) {
