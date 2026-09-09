@@ -52,6 +52,6 @@ Add to PROGRESS.md:
 
 ## Step 5: Document Agent Instructions
 
-**Session documents**: See `devsystem-core.md` sections "Document Types" and "Tracking Documents" for full list and usage.
+**Session documents**: See `promptsystem-core.md` sections "Document Types" and "Tracking Documents" for full list and usage.
 
 Read the rules in the windsurf rules folder and write key instructions into NOTES.md under "IMPORTANT: Cascade Agent Instructions".

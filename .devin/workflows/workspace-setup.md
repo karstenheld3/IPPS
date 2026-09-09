@@ -9,7 +9,7 @@ Create, modify, verify, sync, or compare workspace setup using the schema in WOR
 
 **Goal**: A fully initialized or analyzed workspace with all required files, constants, and folder structure
 
-**Why**: Eliminates manual setup errors, ensures DevSystem structure compliance, and provides setup analysis and comparison capabilities
+**Why**: Eliminates manual setup errors, ensures PromptSystem structure compliance, and provides setup analysis and comparison capabilities
 
 ## Required Skills
 
@@ -72,8 +72,8 @@ Dispatches to Procedure 4 (Integrity Check) with schema-aware mode in @skills:wo
 Dispatches to Procedure 2 (Update) scoped to setup files in @skills:workspace-management.
 
 1. Load schema from WORKSPACE_SETUP_QUESTIONNAIRE.md
-2. Read source workspace: NOTES.md, devsystem-sync.json, folder structure
-3. Dispatch to Procedure 2 scoped to setup files (NOTES.md, devsystem-sync.json, folder structure) — not DevSystem content or knowledge bundles
+2. Read source workspace: NOTES.md, promptsystem-sync.json, folder structure
+3. Dispatch to Procedure 2 scoped to setup files (NOTES.md, promptsystem-sync.json, folder structure) — not PromptSystem content or knowledge bundles
 4. Procedure 2 previews changes (fields to add/modify)
 5. Execute on @rules:core-conventions.md [CONFIRMATION_KEYWORDS]
 
@@ -82,7 +82,7 @@ Dispatches to Procedure 2 (Update) scoped to setup files in @skills:workspace-ma
 Dispatches to Procedure 2 (Update) reversed in @skills:workspace-management.
 
 1. Load schema from WORKSPACE_SETUP_QUESTIONNAIRE.md
-2. Read current workspace: NOTES.md, devsystem-sync.json, folder structure
+2. Read current workspace: NOTES.md, promptsystem-sync.json, folder structure
 3. Dispatch to Procedure 2 scoped to setup files, reversed direction (current → target)
 4. Procedure 2 previews changes (fields to add/modify in target)
 5. Execute on @rules:core-conventions.md [CONFIRMATION_KEYWORDS]
@@ -117,7 +117,7 @@ Dispatches to existing creation flow. Preserves the original workspace creation 
    - Copy WORKSPACE_SETUP_QUESTIONNAIRE.md from `[AGENT_FOLDER]/skills/workspace-management/` to workspace root as `_WORKSPACE_SETUP_QUESTIONNAIRE.md`
    - Create empty folders: [AGENT_FOLDER], _sessions, _sessions/_archive
    - For WORKSPACE: also create main.code-workspace, product repo README.md, knowledge/, specs/
-5. Sync DevSystem files from source to [AGENT_FOLDER] using @skills:workspace-management Procedure 2
+5. Sync PromptSystem files from source to [AGENT_FOLDER] using @skills:workspace-management Procedure 2
 6. Run `/verify workspace` to confirm all required files and constants are present
 
 ### 5b: No args — Setup Analysis
@@ -160,5 +160,5 @@ Per use case:
 - [ ] For creation: all applicable sections presented with defaults and impact descriptions
 - [ ] For creation: files generated from templates (not hardcoded content)
 - [ ] For creation: all required tracking files created (NOTES.md, PROBLEMS.md, PROGRESS.md, ID-REGISTRY.md, SOPS.md, FAILS.md)
-- [ ] For creation: DevSystem synced to [AGENT_FOLDER]
+- [ ] For creation: PromptSystem synced to [AGENT_FOLDER]
 - [ ] For creation: `/verify workspace` passed

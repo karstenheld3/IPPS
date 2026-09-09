@@ -1,4 +1,4 @@
-<DevSystem MarkdownTablesAllowed=true />
+<PromptSystem MarkdownTablesAllowed=true />
 # Drift: [TOPIC]
 
 **Target workflow**: /workflow-name

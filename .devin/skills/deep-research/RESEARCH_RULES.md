@@ -75,8 +75,8 @@ Quality (QA) - Cross-cutting quality
 - QA-04: Facts distinguished from opinions and assumptions
 - QA-05: APAPALAN compliance (precision, brevity, structure, naming)
 - QA-06: MECT compliance (voice, word choice, terminology, headings)
-- QA-07: No markdown tables (use lists unless `<DevSystem MarkdownTablesAllowed=true />` present)
-- QA-08: No emojis (unless `<DevSystem EmojisAllowed=true />` present)
+- QA-07: No markdown tables (use lists unless `<PromptSystem MarkdownTablesAllowed=true />` present)
+- QA-08: No emojis (unless `<PromptSystem EmojisAllowed=true />` present)
 - QA-09: Verification labels used consistently across all files (applied by writing/verification workflows, never pre-filled in templates)
 - QA-10: Strategy and domain documented in Summary header with rationale
 - QA-11: Native special characters used when writing in non-English languages (e.g., ae → ä, oe → ö, ue → ü, ss → ß). Never ASCII approximations.

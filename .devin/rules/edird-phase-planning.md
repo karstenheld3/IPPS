@@ -2,7 +2,7 @@
 
 For full model with gates, flows, and planning: invoke @edird-phase-planning skill
 
-**Execution logic**: Execution rules are defined in `devsystem-core.md`.
+**Execution logic**: Execution rules are defined in `promptsystem-core.md`.
 
 ## Phases
 

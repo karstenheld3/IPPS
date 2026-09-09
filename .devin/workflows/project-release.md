@@ -39,7 +39,7 @@ Before any release steps, detect workspace context:
 5. Validate config (see Config Validation below)
 6. Verify all configured repos have clean worktree: `git -C [repo_path] status --porcelain` must return empty. If any repo is dirty: halt and report which files are uncommitted in which repo
 7. Read SOPS file (name from config `sops_file` key) for workspace-specific procedures and deviations
-8. Resolve all workspace constants in repo paths (e.g., `[WORKSPACE_FOLDER]`, `[PRODUCT_REPO_FOLDER]`, `[DEVSYSTEM_FOLDER]`)
+8. Resolve all workspace constants in repo paths (e.g., `[WORKSPACE_FOLDER]`, `[PRODUCT_REPO_FOLDER]`, `[PROMPTSYSTEM_FOLDER]`)
 
 ## Config Validation
 
@@ -50,8 +50,8 @@ After parsing `[RELEASE_CONFIG]`, validate before proceeding:
 - Enum values MUST be valid:
   - `tag_format` in [`date`, `semver`]
   - `role` in [`product`, `dev`]
-  - `version_source` in [`devsystem_folder`, `pyproject_toml`, `package_json`, `none`]
-  - `post_release_bump` in [`devsystem_rename`, `patch_bump`, `minor_bump`, `none`]
+  - `version_source` in [`promptsystem_folder`, `pyproject_toml`, `package_json`, `none`]
+  - `post_release_bump` in [`promptsystem_rename`, `patch_bump`, `minor_bump`, `none`]
 - Conditional keys MUST be present when parent key requires:
   - `version_file` when `version_source` is `pyproject_toml` or `package_json`
   - `binary_path_pattern` when `binary_build` is `true`
@@ -59,7 +59,7 @@ After parsing `[RELEASE_CONFIG]`, validate before proceeding:
 
 ## Version Extraction
 
-- `devsystem_folder`: Parse `[PRODUCT_VERSION]: X.Y` from NOTES.md, extract `X.Y`
+- `promptsystem_folder`: Parse `[PRODUCT_VERSION]: X.Y` from NOTES.md, extract `X.Y`
 - `pyproject_toml`: Parse `version = "X.Y.Z"` from configured `version_file`
 - `package_json`: Parse `"version": "X.Y.Z"` from configured `version_file`
 - `none`: No version extraction; tag is the version identifier
@@ -248,7 +248,7 @@ After all tags pushed and GitHub releases created (or skipped), execute post-rel
 
 Bump strategy per repo:
 
-- `devsystem_rename`: Read current version from NOTES.md, increment minor, rename `DevSystemVX.Y` folder to `DevSystemVX.Y+1`, update NOTES.md, sync to `.devin/`, commit, push. Follow SOPS SOP 7 or equivalent procedure in workspace's SOPS file
+- `promptsystem_rename`: Read current version from NOTES.md, increment minor, rename `PromptSystemVX.Y` folder to `PromptSystemVX.Y+1`, update NOTES.md, sync to `.devin/`, commit, push. Follow SOPS SOP 7 or equivalent procedure in workspace's SOPS file
 - `patch_bump`: Read version from `version_file`, increment patch, write back, commit, push
 - `minor_bump`: Read version from `version_file`, increment minor, reset patch to 0, write back, commit, push
 - `none`: Skip

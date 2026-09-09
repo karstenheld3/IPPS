@@ -1,4 +1,4 @@
-<DevSystem MarkdownTablesAllowed=true />
+<PromptSystem MarkdownTablesAllowed=true />
 # Workspace Setup Report Template
 
 Guide for generating workspace setup analysis and comparison reports. Agent generates report in chat following this structure — not a fill-in form. References field IDs from the Setup Schema section in WORKSPACE_SETUP_QUESTIONNAIRE.md.
@@ -49,16 +49,16 @@ OK: [N] | GAP: [N] | STALE: [N] | DEVIATION: [N] | N/A: [N]
 
 | Field ID | Current | Default | Status | Proposed Fix |
 |----------|---------|---------|--------|--------------|
-| version_source | [value] | devsystem_folder | [status] | [fix or none] |
+| version_source | [value] | promptsystem_folder | [status] | [fix or none] |
 | tag_format | [value] | date | [status] | [fix or none] |
-| post_release_bump | [value] | devsystem_rename | [status] | [fix or none] |
+| post_release_bump | [value] | promptsystem_rename | [status] | [fix or none] |
 
 ### Section 5: Sync Sources
 
 | Field ID | Current | Default | Status | Proposed Fix |
 |----------|---------|---------|--------|--------------|
 | sync_relationship | [value] | SYNCED | [status] | [fix or none] |
-| devsystem_source_path | [value] | [default] | [status] | [fix or none] |
+| promptsystem_source_path | [value] | [default] | [status] | [fix or none] |
 | company_folder_path | [value] | [default] | [status] | [fix or none] |
 | knowledge_folder | [value] | [default] | [status] | [fix or none] |
 | specs_folder | [value] | [default] | [status] | [fix or none] |
@@ -137,7 +137,7 @@ For list-type fields with DIFF status, expand set differences:
 
 ### Missing File Handling
 
-If target workspace is missing NOTES.md or devsystem-sync.json:
+If target workspace is missing NOTES.md or promptsystem-sync.json:
 - Report ONLY_A status for affected fields (value exists only in workspace A)
 - Continue comparison for remaining fields
 - Note missing file(s) in summary

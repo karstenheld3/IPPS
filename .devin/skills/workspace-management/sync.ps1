@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
-    Generic DevSystem sync script with -diff and -execute modes.
+    Generic PromptSystem sync script with -diff and -execute modes.
 .DESCRIPTION
-    Reads all sync configuration from target's devsystem-sync.json.
+    Reads all sync configuration from target's promptsystem-sync.json.
     Source repo is purely a content provider (read-only during sync).
     Supports multi-source, multi-target, multi-config in a single call.
 .PARAMETER diff
@@ -15,15 +15,15 @@
 .PARAMETER targets
     Target repo paths (JSON array or single string).
 .PARAMETER configs
-    Paths to devsystem-sync.json files, paired 1:1 with targets.
+    Paths to promptsystem-sync.json files, paired 1:1 with targets.
 .PARAMETER output_file
     File path for full diff report. Default: console.
 .PARAMETER showVerbose
     Show excluded files and skip reasons in output.
 .EXAMPLE
-    sync.ps1 -diff -sources "../IPPS/DevSystemV4.3" -targets "." -configs "devsystem-sync.json"
+    sync.ps1 -diff -sources "../IPPS/DevSystemV4.3" -targets "." -configs "promptsystem-sync.json"
 .EXAMPLE
-    sync.ps1 -execute -sources '["../IPPS/DevSystemV4.3"]' -targets '["../Lana-V2-Dev"]' -configs '["devsystem-sync.json"]'
+    sync.ps1 -execute -sources '["../IPPS/DevSystemV4.3"]' -targets '["../Lana-V2-Dev"]' -configs '["promptsystem-sync.json"]'
 #>
 
 [CmdletBinding()]

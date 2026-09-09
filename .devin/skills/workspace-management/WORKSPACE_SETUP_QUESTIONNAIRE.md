@@ -86,7 +86,7 @@ Questions for WORKSPACE mode:
 
 3c) Agent folder name: [.devin]
     Default: [.devin]
-    Impact: Folder where specs, workflows, skills are synced from DevSystem source.
+    Impact: Folder where specs, workflows, skills are synced from PromptSystem source.
     Some projects use a custom name (e.g., .lana) for product-bundled prompt systems.
 
 3d) Sessions folder name: [_sessions]
@@ -103,9 +103,9 @@ Questions for WORKSPACE mode:
 
 ```
 4a) Version source: 
-    1) devsystem_folder - Version from DevSystemVX.Y folder name
+    1) promptsystem_folder - Version from PromptSystemVX.Y folder name
        Impact: Version parsed from "[PRODUCT_VERSION]: X.Y" in NOTES.md.
-       Post-release bump renames the folder. Use for DevSystem development repos.
+       Post-release bump renames the folder. Use for PromptSystem development repos.
     
     2) pyproject_toml - Version from pyproject.toml
        Impact: Version parsed from version = "X.Y.Z" in pyproject.toml.
@@ -119,12 +119,12 @@ Questions for WORKSPACE mode:
        Impact: Tags are the only version identifier. No post-release bump.
        Use for documentation-only or non-versioned repos.
     
-    Default: [1] devsystem_folder (SINGLE-PROJECT), [2] pyproject_toml (WORKSPACE with Python product)
+    Default: [1] promptsystem_folder (SINGLE-PROJECT), [2] pyproject_toml (WORKSPACE with Python product)
 
 4b) Tag format:
     1) date - YYYY-MM-DD tags (e.g., 2026-09-05)
        Impact: One tag per day maximum. Simple. No version number management.
-       Good for DevSystem repos, documentation repos, internal tools.
+       Good for PromptSystem repos, documentation repos, internal tools.
     
     2) semver - vX.Y.Z tags (e.g., v1.0.1)
        Impact: Version must be bumped before each release. Enables version 
@@ -133,9 +133,9 @@ Questions for WORKSPACE mode:
     Default: [1] date (SINGLE-PROJECT), [2] semver (WORKSPACE with binary build)
 
 4c) Post-release bump strategy:
-    1) devsystem_rename - Rename DevSystemVX.Y to DevSystemVX.Y+1
+    1) promptsystem_rename - Rename PromptSystemVX.Y to PromptSystemVX.Y+1
        Impact: Folder rename + NOTES.md update + sync to .devin/. 
-       Only valid with devsystem_folder version source.
+       Only valid with promptsystem_folder version source.
     
     2) patch_bump - Increment patch (X.Y.Z -> X.Y.Z+1)
        Impact: Edit version file, commit, push. Only valid with file-based version source.
@@ -147,7 +147,7 @@ Questions for WORKSPACE mode:
        Impact: Working version stays at released version. Use for dev repos 
        that don't need independent versioning.
     
-    Default: [1] devsystem_rename (devsystem_folder), [2] patch_bump (file-based)
+    Default: [1] promptsystem_rename (promptsystem_folder), [2] patch_bump (file-based)
 ```
 
 ## Section 5: Sync Sources
@@ -159,22 +159,22 @@ Questions for WORKSPACE mode:
 
 5a) Sync relationship: SYNCED or SELF-CONTAINED?
     1) SYNCED - Repo receives updates from upstream sources
-       Impact: Creates devsystem-sync.json at [WORKSPACE_FOLDER] root.
+       Impact: Creates promptsystem-sync.json at [WORKSPACE_FOLDER] root.
        Sync source constants defined in NOTES.md. /sync workspace distributes
        content from source repos. Use for repos in a multi-workspace sync tree.
 
     2) SELF-CONTAINED - Repo manages all content locally
-       Impact: No devsystem-sync.json. No sync source constants in NOTES.md.
+       Impact: No promptsystem-sync.json. No sync source constants in NOTES.md.
        Use for standalone projects, prototypes, or repos with custom content
        that does not need upstream sync.
 
     Default: [1] SYNCED
 
-5b) DevSystem source path: [WORKSPACE_FOLDER]\..\[devsystem-source-name]\DevSystemV*
-    Default: [WORKSPACE_FOLDER]\..\IPPS\DevSystemV*
+5b) PromptSystem source path: [WORKSPACE_FOLDER]\..\[promptsystem-source-name]\PromptSystemV*
+    Default: [WORKSPACE_FOLDER]\..\IPPS\PromptSystemV*
     Impact: Where specs, workflows, skills are synced FROM. Agent folder
     (.devin) is the sync TARGET. /sync workspace updates agent folder
-    from this source. Configured as a source entry in devsystem-sync.json.
+    from this source. Configured as a source entry in promptsystem-sync.json.
     Skip if SELF-CONTAINED.
 
 5c) Company folder path: [WORKSPACE_FOLDER]\..\Company
@@ -186,34 +186,34 @@ Questions for WORKSPACE mode:
 5d) Knowledge folder: [WORKSPACE_FOLDER]\knowledge
     Default: [WORKSPACE_FOLDER]\knowledge
     Impact: Where reference documents are stored in dev repo. Synced from
-    Company knowledge folder via devsystem-sync.json bundle configuration.
+    Company knowledge folder via promptsystem-sync.json bundle configuration.
     Created as empty folder during workspace generation.
 
 5e) Specs folder: [WORKSPACE_FOLDER]\specs
     Default: [WORKSPACE_FOLDER]\specs
     Impact: Where shared specs, design guidelines, and SOPs are stored in
-    dev repo. Synced from Company specs folder via devsystem-sync.json
+    dev repo. Synced from Company specs folder via promptsystem-sync.json
     bundle configuration. Created as empty folder during workspace generation.
     Replaces the former 'rules' folder.
 
 5f) Knowledge bundles to select:
     Default: [] (empty - select during first /sync workspace)
     Impact: Bundle names from Company knowledge folder to sync to this repo.
-    Configured in devsystem-sync.json selected_bundles array. Can be changed
+    Configured in promptsystem-sync.json selected_bundles array. Can be changed
     later by editing the JSON config. Skip if SELF-CONTAINED.
 
 5g) Specs bundles to select:
     Default: [] (empty - select during first /sync workspace)
     Impact: Bundle names from Company specs folder to sync to this repo.
-    Configured in devsystem-sync.json selected_bundles array. Can be changed
+    Configured in promptsystem-sync.json selected_bundles array. Can be changed
     later by editing the JSON config. Skip if SELF-CONTAINED.
 
 5h) Files to protect from overwrite (never_overwrite):
-    Default: ["NOTES.md", "!NOTES.md", "PROBLEMS.md", "!PROGRESS.md", "FAILS.md", "ID-REGISTRY.md", "SOPS.md", "_SOPS.md", "devsystem-sync.json"]
+    Default: ["NOTES.md", "!NOTES.md", "PROBLEMS.md", "!PROGRESS.md", "FAILS.md", "ID-REGISTRY.md", "SOPS.md", "_SOPS.md", "promptsystem-sync.json"]
     Impact: Glob patterns for files that sync.ps1 will never overwrite or
     delete, even if source has newer versions or files are deprecated.
     Protects workspace-specific customizations. Configured in
-    devsystem-sync.json never_overwrite array. Skip if SELF-CONTAINED.
+    promptsystem-sync.json never_overwrite array. Skip if SELF-CONTAINED.
 ```
 
 ## Section 6: Release Configuration
@@ -249,7 +249,7 @@ Questions for WORKSPACE mode:
 ## Section 7: Skill Categories
 
 <!-- Removed: Skills are discovered by scanning skills/ folder at startup. Sync selection
-     is controlled by devsystem-sync.json selected_bundles. No manual skill category list needed. -->
+     is controlled by promptsystem-sync.json selected_bundles. No manual skill category list needed. -->
 
 ## Output: Files to Generate
 
@@ -266,7 +266,7 @@ After all sections answered, generate these files:
   SOPS.md                     <- from SOPS template or minimal
   FAILS.md                    <- empty tracking file
   _WORKSPACE_SETUP_QUESTIONNAIRE.md <- questionnaire for remaining sections
-  [AGENT_FOLDER]\             <- sync from DevSystem source
+  [AGENT_FOLDER]\             <- sync from PromptSystem source
     specs\
     workflows\
     skills\
@@ -286,7 +286,7 @@ After all sections answered, generate these files:
   SOPS.md                     <- from SOPS template or minimal
   FAILS.md                    <- empty tracking file
   _WORKSPACE_SETUP_QUESTIONNAIRE.md <- questionnaire for remaining sections
-  [AGENT_FOLDER]\             <- sync from DevSystem source
+  [AGENT_FOLDER]\             <- sync from PromptSystem source
     specs\
     workflows\
     skills\
@@ -311,7 +311,7 @@ After all sections answered, generate these files:
   _SOPS.md                    <- from SOPS template or minimal
   FAILS.md                    <- empty tracking file
   _WORKSPACE_SETUP_QUESTIONNAIRE.md <- questionnaire for remaining sections
-  [AGENT_FOLDER]\             <- sync from DevSystem source
+  [AGENT_FOLDER]\             <- sync from PromptSystem source
     specs\
     workflows\
     skills\
@@ -319,7 +319,7 @@ After all sections answered, generate these files:
   specs\                      <- empty folder
   _sessions\                 <- empty folder
   _sessions\_archive\        <- empty folder (session archive)
-  devsystem-sync.json         <- sync config (if SYNCED)
+  promptsystem-sync.json         <- sync config (if SYNCED)
 
 [PRODUCT_REPO_FOLDER]\
   README.md                   <- from PRODUCT_REPO_README_TEMPLATE.md
@@ -422,9 +422,9 @@ Status values for analysis: OK, GAP, STALE, DEVIATION, N/A.
 - id: version_source
   type: enum
   condition: workspace_type == SOFTWARE-DEV
-  default: devsystem_folder
+  default: promptsystem_folder
   report_label: Version Source
-  options: [devsystem_folder, pyproject_toml, package_json, none]
+  options: [promptsystem_folder, pyproject_toml, package_json, none]
 
 - id: tag_format
   type: enum
@@ -436,9 +436,9 @@ Status values for analysis: OK, GAP, STALE, DEVIATION, N/A.
 - id: post_release_bump
   type: enum
   condition: workspace_type == SOFTWARE-DEV
-  default: devsystem_rename
+  default: promptsystem_rename
   report_label: Post-Release Bump Strategy
-  options: [devsystem_rename, patch_bump, minor_bump, none]
+  options: [promptsystem_rename, patch_bump, minor_bump, none]
 
 ### Section 5: Sync Sources
 
@@ -449,11 +449,11 @@ Status values for analysis: OK, GAP, STALE, DEVIATION, N/A.
   report_label: Sync Relationship
   options: [SYNCED, SELF-CONTAINED]
 
-- id: devsystem_source_path
+- id: promptsystem_source_path
   type: single
   condition: workspace_mode == WORKSPACE AND sync_relationship == SYNCED
-  default: [WORKSPACE_FOLDER]\..\IPPS\DevSystemV*
-  report_label: DevSystem Source Path
+  default: [WORKSPACE_FOLDER]\..\IPPS\PromptSystemV*
+  report_label: PromptSystem Source Path
 
 - id: company_folder_path
   type: single
@@ -488,7 +488,7 @@ Status values for analysis: OK, GAP, STALE, DEVIATION, N/A.
 - id: never_overwrite
   type: list
   condition: workspace_mode == WORKSPACE AND sync_relationship == SYNCED
-  default: ["NOTES.md", "!NOTES.md", "PROBLEMS.md", "!PROGRESS.md", "FAILS.md", "ID-REGISTRY.md", "SOPS.md", "_SOPS.md", "devsystem-sync.json"]
+  default: ["NOTES.md", "!NOTES.md", "PROBLEMS.md", "!PROGRESS.md", "FAILS.md", "ID-REGISTRY.md", "SOPS.md", "_SOPS.md", "promptsystem-sync.json"]
   report_label: Never Overwrite Patterns
 
 ### Section 6: Release Configuration

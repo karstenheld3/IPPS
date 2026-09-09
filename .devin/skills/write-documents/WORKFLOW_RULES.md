@@ -440,7 +440,7 @@ Read from `[AGENT_FOLDER]/skills/pdf-tools/`
 - `[PROJECT_FOLDER]` - Project root (monorepo)
 - `[SESSION_FOLDER]` - Current session folder
 - `[AGENT_FOLDER]` - `.devin/` or `.claude/`
-- `[DEVSYSTEM_FOLDER]` - Current DevSystem version
+- `[PROMPTSYSTEM_FOLDER]` - Current PromptSystem version
 
 ## Acronyms
 

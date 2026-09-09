@@ -1,6 +1,6 @@
 # ID Registry
 
-Inventory of all IDs, acronyms, and named concepts in the DevSystem.
+Inventory of all IDs, acronyms, and named concepts in the PromptSystem.
 
 ## Frameworks
 
@@ -151,4 +151,4 @@ Register project-specific topics here. Format: `- **[TOPIC]** - Description - YY
 
 - **GLOB** - Global/project-wide items - [date]
 
-Instructions: Add new topics at the end of the list. Use the date when the topic was created. Topics must be 7-14 uppercase letters. Check for collisions before adding. See devsystem-ids.md for full naming rules.
+Instructions: Add new topics at the end of the list. Use the date when the topic was created. Topics must be 7-14 uppercase letters. Check for collisions before adding. See promptsystem-ids.md for full naming rules.

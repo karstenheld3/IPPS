@@ -93,7 +93,7 @@ Delete files and directories matching these patterns:
 ### 2. Python Build Artifacts [AUTO-DELETE]
 
 - **Pattern**: `__pycache__/` directories, `*.pyc` files, `.pytest_cache/`, `.mypy_cache/`
-- **Locations**: `[WORKSPACE_FOLDER]` recursive, `[DEVSYSTEM_FOLDER]` recursive, `[AGENT_FOLDER]` recursive
+- **Locations**: `[WORKSPACE_FOLDER]` recursive, `[PROMPTSYSTEM_FOLDER]` recursive, `[AGENT_FOLDER]` recursive
 - **Source**: Python script execution
 
 ### 3. Improve Workflow Artifacts [AUTO-DELETE]
@@ -153,7 +153,7 @@ These folders and their contents are EXCLUDED from all cleanup operations:
 
 ## Step 1: Determine Scope and Context
 
-Read NOTES.md to resolve `[SESSIONS_FOLDER]` and `[DEVSYSTEM_FOLDER]`.
+Read NOTES.md to resolve `[SESSIONS_FOLDER]` and `[PROMPTSYSTEM_FOLDER]`.
 
 **Scope resolution** (MANDATORY - resolve scope before scanning):
 

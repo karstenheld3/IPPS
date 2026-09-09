@@ -31,7 +31,7 @@
 - Specs folder containing shared specifications, design guidelines, SOPs.
 
 [AGENT_FOLDER]: `[WORKSPACE_FOLDER]\.devin`
-- Agent config folder. Sync target — copy of DevSystem source content.
+- Agent config folder. Sync target — copy of PromptSystem source content.
 
 [SESSIONS_FOLDER]: `[WORKSPACE_FOLDER]\_PrivateSessions_gitignore`
 - Base folder for session folders.
@@ -40,7 +40,7 @@
 - Archive folder for closed sessions.
 
 [SKILL_TOOLS_FOLDER]: `[WORKSPACE_FOLDER]\..\.tools\`
-- Command line tools used by various DevSystem skills. Shared across workspaces.
+- Command line tools used by various PromptSystem skills. Shared across workspaces.
 
 [API_KEYS_FILE]: `[SKILL_TOOLS_FOLDER]\.api-keys.txt`
 - API keys file for skill scripts. Pass via `--keys-file [API_KEYS_FILE]`.
@@ -72,7 +72,7 @@
 - Repos referenced in it may be physically outside [WORKSPACE_FOLDER] (e.g., ../ProductRepo)
 - Omit [WORKSPACE_FILE] in SINGLE-PROJECT and MONOREPO modes
 - Remove the SYNCED-only constants if your repo is SELF-CONTAINED (no external sync sources)
-- [DEVSYSTEM_FOLDER] is repo-specific — compose as [WORKSPACE_FOLDER]\DevSystem[PRODUCT_VERSION] in NOTES.md -->
+- [PROMPTSYSTEM_FOLDER] is repo-specific — compose as [WORKSPACE_FOLDER]\PromptSystem[PRODUCT_VERSION] in NOTES.md -->
 
 <!-- Conditional: Remove this entire section if SELF-CONTAINED (no external sync sources). -->
 
@@ -80,7 +80,7 @@
 
 ### How Syncing Works
 
-Sync configuration lives in `devsystem-sync.json` at `[WORKSPACE_FOLDER]` root. This file defines:
+Sync configuration lives in `promptsystem-sync.json` at `[WORKSPACE_FOLDER]` root. This file defines:
 - **Sources**: upstream repos to sync from (relative paths)
 - **Bundles**: named content groups (e.g., `Windsurf`, `AI-Standards`) with include/exclude file patterns
 - **never_overwrite**: glob patterns protecting local files from being overwritten or deleted
@@ -92,7 +92,7 @@ The `sync.ps1` script in `@skills:workspace-management` performs the actual sync
 
 Three content streams sync independently, each from its source to its target:
 
-- **Prompt System**: `[devsystem-source]\DevSystem*` → `[AGENT_FOLDER]` — rules, workflows, skills
+- **Prompt System**: `[promptsystem-source]\PromptSystem*` → `[AGENT_FOLDER]` — rules, workflows, skills
 - **Knowledge**: `[KNOWLEDGE_SOURCE_FOLDER]` → `[DEV_KNOWLEDGE_FOLDER]` — reference documents by topic
 - **Specs**: `[SPECS_SOURCE_FOLDER]` → `[DEV_SPECS_FOLDER]` — shared specifications and SOPs
 
@@ -101,19 +101,19 @@ Three content streams sync independently, each from its source to its target:
 Preview changes (no files modified):
 ```powershell
 # Preview sync from a single source
-& sync.ps1 -diff -sources "../MyDevRepo/DevSystem1.0" -targets "." -configs "devsystem-sync.json"
+& sync.ps1 -diff -sources "../MyDevRepo/PromptSystem1.0" -targets "." -configs "promptsystem-sync.json"
 
 # Preview sync to a single target
-& sync.ps1 -diff -sources "../MyDevRepo/DevSystem1.0" -targets "../ProductRepo" -configs "devsystem-sync.json"
+& sync.ps1 -diff -sources "../MyDevRepo/PromptSystem1.0" -targets "../ProductRepo" -configs "promptsystem-sync.json"
 ```
 
 Apply changes (copies, overwrites, deletes deprecated files):
 ```powershell
 # Execute sync from a single source
-& sync.ps1 -execute -sources "../MyDevRepo/DevSystem1.0" -targets "." -configs "devsystem-sync.json"
+& sync.ps1 -execute -sources "../MyDevRepo/PromptSystem1.0" -targets "." -configs "promptsystem-sync.json"
 
 # Execute sync to multiple targets in one call
-& sync.ps1 -execute -sources '["../MyDevRepo/DevSystem1.0"]' -targets '["../ProductRepo", "../OtherRepo"]' -configs '["devsystem-sync.json", "devsystem-sync.json"]'
+& sync.ps1 -execute -sources '["../MyDevRepo/PromptSystem1.0"]' -targets '["../ProductRepo", "../OtherRepo"]' -configs '["promptsystem-sync.json", "promptsystem-sync.json"]'
 ```
 
 Or use the `/sync` workflow which wraps these commands:
@@ -122,8 +122,8 @@ Or use the `/sync` workflow which wraps these commands:
 - `/sync specs to targets` — push specs to downstream repos
 
 <!-- Instructions:
-- Adjust source paths in devsystem-sync.json if your DevSystem source or Company folder is in a different location
-- All bundle definitions, filters, deprecated, and never_overwrite patterns are defined in devsystem-sync.json
+- Adjust source paths in promptsystem-sync.json if your PromptSystem source or Company folder is in a different location
+- All bundle definitions, filters, deprecated, and never_overwrite patterns are defined in promptsystem-sync.json
 - See WSKMGMT-SP01 section 10 for the JSON schema -->
 
 ## Project Info
@@ -185,9 +185,9 @@ tag_annotation_template: Release {TAG}: {SUMMARY}
 path: [WORKSPACE_FOLDER]
 role: product
 tag_format: [date or semver]
-version_source: [devsystem_folder or pyproject_toml or package_json or none]
+version_source: [promptsystem_folder or pyproject_toml or package_json or none]
 # version_file: [PRODUCT_REPO_FOLDER]\pyproject.toml  # Required when version_source is pyproject_toml or package_json
-post_release_bump: [devsystem_rename or patch_bump or minor_bump or none]
+post_release_bump: [promptsystem_rename or patch_bump or minor_bump or none]
 # binary_build: true     # Uncomment if product has a binary
 # binary_path_pattern: dist/[appname]-{version}-win-x64.exe  # Required when binary_build is true
 # version_gate: true     # Uncomment if version consistency check needed
@@ -200,8 +200,8 @@ github_release: true
 # path: [WORKSPACE_FOLDER]
 # role: dev
 # tag_format: [date or semver]
-# version_source: [devsystem_folder or pyproject_toml or package_json or none]
-# post_release_bump: [devsystem_rename or patch_bump or minor_bump or none]
+# version_source: [promptsystem_folder or pyproject_toml or package_json or none]
+# post_release_bump: [promptsystem_rename or patch_bump or minor_bump or none]
 # test_command: [command]
 # github_release: true
 # github_release_notes: reference  # Dev repo references product release

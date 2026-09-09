@@ -212,35 +212,41 @@ When IDs change or documents restructure:
 
 ## Workspace Sync
 
+**MUST-NOT-FORGET**:
+- Run `sync.ps1 -diff` for ALL targets before any `-execute`
+- Present diff summary in chat text (not buried in command output)
+- `-execute` is the confirmation — never run it without a preceding `-diff` preview shown in chat
+- One target's diff is NOT sufficient preview for other targets
+
 Detect by: user runs `/sync workspace`, `/sync knowledge`, `/sync specs`, `/sync workspace settings`, or `/sync sync settings`.
 
 Read @skills:workspace-management SKILL.md before syncing.
 
 ### Use Cases
 
-**`/sync workspace settings from repo xyz`** — compares NOTES.md and devsystem-sync.json from repo xyz, merges or replicates them into current repo. Merge strategy: target files win for fields that exist in both; source-only fields are added.
+**`/sync workspace settings from repo xyz`** — compares NOTES.md and promptsystem-sync.json from repo xyz, merges or replicates them into current repo. Merge strategy: target files win for fields that exist in both; source-only fields are added.
 
-**`/sync workspace settings to repo xyz`** — compares NOTES.md and devsystem-sync.json from current repo, merges or replicates them into target repo xyz.
+**`/sync workspace settings to repo xyz`** — compares NOTES.md and promptsystem-sync.json from current repo, merges or replicates them into target repo xyz.
 
-**`/sync sync settings from repo xyz`** — compares and replicates ONLY devsystem-sync.json (not NOTES.md) into current repo.
+**`/sync sync settings from repo xyz`** — compares and replicates ONLY promptsystem-sync.json (not NOTES.md) into current repo.
 
-**`/sync sync settings to repo xyz`** — compares and replicates ONLY devsystem-sync.json into target repo xyz.
+**`/sync sync settings to repo xyz`** — compares and replicates ONLY promptsystem-sync.json into target repo xyz.
 
-**`/sync knowledge from source`** — reads knowledge source from devsystem-sync.json, runs `sync.ps1 -diff`, previews. Auto-executes on @rules:core-conventions.md [CONFIRMATION_KEYWORDS].
+**`/sync knowledge from source`** — reads knowledge source from promptsystem-sync.json, runs `sync.ps1 -diff`, previews. Auto-executes on @rules:core-conventions.md [CONFIRMATION_KEYWORDS].
 
 **`/sync knowledge to targets`** — reads target repos from source NOTES.md synced repos list, runs `sync.ps1 -diff` for each target, previews. Auto-executes on @rules:core-conventions.md [CONFIRMATION_KEYWORDS].
 
-**`/sync specs from source`** — reads specs source from devsystem-sync.json, runs `sync.ps1 -diff`, previews. Auto-executes on @rules:core-conventions.md [CONFIRMATION_KEYWORDS].
+**`/sync specs from source`** — reads specs source from promptsystem-sync.json, runs `sync.ps1 -diff`, previews. Auto-executes on @rules:core-conventions.md [CONFIRMATION_KEYWORDS].
 
 **`/sync specs to targets`** — reads target repos from source NOTES.md synced repos list, runs `sync.ps1 -diff` for each target, previews. Auto-executes on @rules:core-conventions.md [CONFIRMATION_KEYWORDS].
 
 ### Sync Procedure
 
-1. Read `devsystem-sync.json` from target `[WORKSPACE_FOLDER]` root
+1. Read `promptsystem-sync.json` from target `[WORKSPACE_FOLDER]` root
 2. For each source entry in config:
    - Read `source` path (relative) and `selected_bundles` array
    - Bundle definitions, include/exclude refiners, deprecated, never_overwrite all come from the same source entry
-   - Run `sync.ps1 -diff -sources <source> -targets <target> -configs devsystem-sync.json` for preview
+   - Run `sync.ps1 -diff -sources <source> -targets <target> -configs promptsystem-sync.json` for preview
    - Review structured diff report (add/overwrite/delete/unchanged/excluded)
 3. Show preview to user:
    - Files to add, modify, delete, skip (with reason)
@@ -250,7 +256,7 @@ Read @skills:workspace-management SKILL.md before syncing.
    - Confirmation keywords: @rules:core-conventions.md [CONFIRMATION_KEYWORDS]
    - Non-confirmation keywords: no, cancel, abort, stop
 5. If confirmed:
-   - Run `sync.ps1 -execute -sources <source> -targets <target> -configs devsystem-sync.json`
+   - Run `sync.ps1 -execute -sources <source> -targets <target> -configs promptsystem-sync.json`
    - Verify `last_sync` timestamp updated in target config
    - Report results: X added, Y modified, Z deleted, W skipped
 6. If not confirmed: abort, no changes made
@@ -259,4 +265,4 @@ Sync direction:
 - Downstream = sync from source to all targets (distribute content to dependent repos)
 - Upstream = sync from here back to source (push local changes back to origin)
 
-Never overwrite: files matching `never_overwrite` glob patterns in devsystem-sync.json are protected from overwrite and deletion.
+Never overwrite: files matching `never_overwrite` glob patterns in promptsystem-sync.json are protected from overwrite and deletion.

@@ -58,7 +58,7 @@ Backups and zips created during `/go` MUST NOT be deleted by the agent, includin
 
 ## Required Reading
 
-- `rules/devsystem-core.md` - Workflow Reference lists all available workflows and skills
+- `rules/promptsystem-core.md` - Workflow Reference lists all available workflows and skills
 
 ## MUST-NOT-FORGET
 

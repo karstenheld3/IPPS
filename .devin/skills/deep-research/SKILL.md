@@ -67,12 +67,12 @@ Strategy files (MCPI/MEPI) define the details for each phase.
 Before proceeding to source collection, ensure Topic ID uniqueness:
 1. Read ID-REGISTRY.md in workspace root
 2. Create Topic ID: 7-14 uppercase chars (mandatory for all new topics)
-3. Check for collision with existing Topic IDs per Topic Registry rules in devsystem-ids.md
+3. Check for collision with existing Topic IDs per Topic Registry rules in promptsystem-ids.md
 4. If collision: extend or narrow abbreviation
 5. Register new Topic ID immediately in ID-REGISTRY.md `## Project Topics` section with datestamp: `- **[TOPIC]** - Description - YYYY-MM-DD`
 
 **Nested IDs for T##/S## subfolders:**
-When deep research creates multiple `T##_` folders under one session topic, each subfolder uses a nested Doc ID: `[TOPIC]-[SUBTOPIC]-[DOC][NN]`. The SUBTOPIC (7-14 chars) is registered in session NOTES.md only, not in ID-REGISTRY.md. See devsystem-ids.md "Nested Document IDs" section.
+When deep research creates multiple `T##_` folders under one session topic, each subfolder uses a nested Doc ID: `[TOPIC]-[SUBTOPIC]-[DOC][NN]`. The SUBTOPIC (7-14 chars) is registered in session NOTES.md only, not in ID-REGISTRY.md. See promptsystem-ids.md "Nested Document IDs" section.
 
 ## Prompt Decomposition (Phase 1, Step 1)
 
@@ -272,4 +272,4 @@ MEPI uses its own output format (see RESEARCH_STRATEGY_MEPI.md) with Comparison 
 **Source ID format**: `[TOPIC]-SC-[SOURCE]-[DOCREF]`
 - `[SOURCE]` = site mnemonic 2-6 chars (e.g., `MSFT`, `SO`, `GH`)
 - `[DOCREF]` = page/section 2-12 chars, omit vowels (e.g., `RATELMT`, `ISSUE1234`)
-- Note: Simplified from devsystem-ids.md `[TOPIC]-[DOC]-SC-...` format. The `[DOC]` segment is omitted because all sources are defined in `_INFO_[TOPIC]-02_Sources.md` (always IN02).
+- Note: Simplified from promptsystem-ids.md `[TOPIC]-[DOC]-SC-...` format. The `[DOC]` segment is omitted because all sources are defined in `_INFO_[TOPIC]-02_Sources.md` (always IN02).

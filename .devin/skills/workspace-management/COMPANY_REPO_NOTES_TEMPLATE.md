@@ -12,7 +12,7 @@ Replace all `[placeholder]` values with your organization-specific content.
 
 ## Downstream Repositories
 
-This section is informational only. Each downstream repo owns its own sync configuration in `devsystem-sync.json` at its `[WORKSPACE_FOLDER]` root. The source repo does NOT contain bundle definitions or sync configuration.
+This section is informational only. Each downstream repo owns its own sync configuration in `promptsystem-sync.json` at its `[WORKSPACE_FOLDER]` root. The source repo does NOT contain bundle definitions or sync configuration.
 
 ### [downstream-repo-1]
 
@@ -20,7 +20,7 @@ This section is informational only. Each downstream repo owns its own sync confi
 - Sync sources used: Prompt System, Knowledge, Specs
 - Knowledge bundles received: [bundle-1], [bundle-2]
 - Specs bundles received: [bundle-1]
-- DevSystem version: DevSystemV[X.Y]
+- PromptSystem version: PromptSystemV[X.Y]
 
 ### [downstream-repo-2]
 
@@ -28,9 +28,9 @@ This section is informational only. Each downstream repo owns its own sync confi
 - Sync sources used: Prompt System, Knowledge
 - Knowledge bundles received: [bundle-3]
 - Specs bundles received: (none)
-- DevSystem version: DevSystemV[X.Y]
+- PromptSystem version: PromptSystemV[X.Y]
 
-Instructions: Add one section per downstream repo. Use RELATIVE paths only (e.g., `../MyProject`), never absolute paths. This list is informational — it helps `/sync to targets` workflows know which repos to push to. The actual sync configuration (bundles, filters, never_overwrite, deprecated) lives in each target repo's `devsystem-sync.json`.
+Instructions: Add one section per downstream repo. Use RELATIVE paths only (e.g., `../MyProject`), never absolute paths. This list is informational — it helps `/sync to targets` workflows know which repos to push to. The actual sync configuration (bundles, filters, never_overwrite, deprecated) lives in each target repo's `promptsystem-sync.json`.
 
 ## Source Content
 
@@ -48,4 +48,4 @@ Folders in `[COMPANY_REPO_FOLDER]\specs\` available for sync:
 
 - [bundle-1]/ - [description]
 
-Instructions: List available knowledge and specs bundles that downstream repos can select in their `devsystem-sync.json` `selected_bundles` arrays. Add or remove bundles as content evolves.
+Instructions: List available knowledge and specs bundles that downstream repos can select in their `promptsystem-sync.json` `selected_bundles` arrays. Add or remove bundles as content evolves.

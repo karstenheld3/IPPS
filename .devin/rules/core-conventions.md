@@ -123,11 +123,11 @@ Always at document end, reverse chronological order:
 
 ## Document Rule Exceptions
 
-Documents may opt-in to use Markdown tables or emojis by adding a DevSystem tag as the **first line** of the document (before the title).
+Documents may opt-in to use Markdown tables or emojis by adding a PromptSystem tag as the **first line** of the document (before the title).
 
 **Syntax:**
 ```html
-<DevSystem MarkdownTablesAllowed=true EmojisAllowed=true APAPALAN=true MECT=true />
+<PromptSystem MarkdownTablesAllowed=true EmojisAllowed=true APAPALAN=true MECT=true />
 ```
 
 **Attributes:**

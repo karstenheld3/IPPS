@@ -138,7 +138,7 @@ Add entry to FAILS.md:
    
    **If PROJECT-MODE** (no active session):
    - Write to `[WORKSPACE_FOLDER]/FAILS.md` or `[PROJECT_FOLDER]/FAILS.md`
-   - For workspace-wide issues (DevSystem, tooling, MCP servers)
+   - For workspace-wide issues (PromptSystem, tooling, MCP servers)
    - For issues affecting multiple projects
 
 2. Generate ID: `[TOPIC]-FL-[NNN]`

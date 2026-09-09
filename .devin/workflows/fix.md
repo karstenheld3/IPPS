@@ -1,14 +1,14 @@
 ---
-description: Fix any problem by reading relevant DevSystem knowledge and applying it
+description: Fix any problem by reading relevant PromptSystem knowledge and applying it
 ---
 
 # Fix Workflow
 
-Fix any problem by reading relevant DevSystem knowledge and applying it.
+Fix any problem by reading relevant PromptSystem knowledge and applying it.
 
 ## Required Reading (Always)
 
-- `rules/devsystem-core.md` - Core definitions, document types, workflow reference
+- `rules/promptsystem-core.md` - Core definitions, document types, workflow reference
 - `rules/agent-behavior.md` - Attitude, communication, work patterns
 
 ## MUST-NOT-FORGET

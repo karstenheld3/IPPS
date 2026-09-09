@@ -64,7 +64,7 @@ No brackets for tokens in **conditions** - things the agent checks for branching
 ### Configuration
 
 - **[PRODUCT_VERSION]** - Current product version string (e.g., `4.3`)
-- **[DEVSYSTEM_FOLDER]** - Path to DevSystem folder
+- **[PROMPTSYSTEM_FOLDER]** - Path to PromptSystem folder
 
 ## Verbs
 

@@ -157,7 +157,7 @@ Verify in source-first order. Cascading invalidation applies.
 For each source, verify it exists and contains what the document claims:
 - URL sources: verify against materialized local copy in `_SOURCES/`
 - File sources: check file exists at referenced path, read and compare
-- Document sources: check DevSystem document exists, read and compare
+- Document sources: check PromptSystem document exists, read and compare
 - Implicit sources: flag as `unsourced`
 
 Assign verdict: `confirmed`, `not-found`, `changed`, `inaccessible`

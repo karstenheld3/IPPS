@@ -185,7 +185,7 @@ browser_navigate → browser_click(download link) → wait for download
 **Playwright debugging fallback:**
 If Playwright commands fail or JavaScript is blocked, use desktop screenshot to diagnose:
 ```powershell
-& "[DEVSYSTEM_FOLDER]/skills/windows-desktop-control/simple-screenshot.ps1"
+& "[PROMPTSYSTEM_FOLDER]/skills/windows-desktop-control/simple-screenshot.ps1"
 ```
 Captures full screen to `../.tools/_screenshots/` - helps identify popups, dialogs, or blockers.
 
@@ -397,6 +397,6 @@ Mandatory tool overrides for specific websites. These rules take precedence over
 
 ## Tool Locations
 
-- **pdf-tools** - `../.tools/` (binaries), `[DEVSYSTEM_FOLDER]/skills/pdf-tools/` (scripts)
-- **llm-transcription** - `[DEVSYSTEM_FOLDER]/skills/llm-transcription/`
+- **pdf-tools** - `../.tools/` (binaries), `[PROMPTSYSTEM_FOLDER]/skills/pdf-tools/` (scripts)
+- **llm-transcription** - `[PROMPTSYSTEM_FOLDER]/skills/llm-transcription/`
 - **ms-playwright-mcp** - MCP server (configured in mcp_config.json)

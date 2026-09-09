@@ -44,7 +44,7 @@ This skill implements:
 - Every document MUST have a unique ID
 - Reference other docs by filename AND Doc ID: `_SPEC_CRAWLENG.md [CRAWLENG-SP01]`
 - Topic IDs: 7-14 uppercase chars
-- Nested Doc IDs inside T##/S## folders: `[TOPIC]-[SUBTOPIC]-[DOC][NN]` (see devsystem-ids.md)
+- Nested Doc IDs inside T##/S## folders: `[TOPIC]-[SUBTOPIC]-[DOC][NN]` (see promptsystem-ids.md)
 - Be exhaustive: list ALL domain objects, actions, functions
 - Document History section at end, reverse chronological
 - Use box-drawing characters (├── └── │) for trees
@@ -142,7 +142,7 @@ Each document type builds on the previous. INFO informs SPEC decisions. SPEC def
 
 ## ID System
 
-See `[AGENT_FOLDER]/rules/devsystem-ids.md` rule (always-on) for complete ID system.
+See `[AGENT_FOLDER]/rules/promptsystem-ids.md` rule (always-on) for complete ID system.
 
 **Quick Reference:**
 - Document: `[TOPIC]-[DOC][NN]` (IN = Info, SP = Spec, IP = Impl Plan, TP = Test Plan)

@@ -2,7 +2,7 @@
 description: Pragmatic review of critique and fact-check findings with actionable improvements
 auto_execution_mode: 3
 ---
-<DevSystem EmojisAllowed=true />
+<PromptSystem EmojisAllowed=true />
 
 # Pragmatic Programmer
 

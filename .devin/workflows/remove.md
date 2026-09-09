@@ -83,7 +83,7 @@ Deleting session folder and cleaning 2 outbound references.
 Cascade conversations are stored as encrypted .pb files in `~/.codeium/windsurf/cascade/`.
 Files are encrypted on disk but the agent has access to conversation content via `trajectory_search` tool.
 
-**Scripts**: `[DEVSYSTEM_FOLDER]/skills/session-management/cascade-search.ps1` and `cascade-delete.ps1`
+**Scripts**: `[PROMPTSYSTEM_FOLDER]/skills/session-management/cascade-search.ps1` and `cascade-delete.ps1`
 
 **Todo list for conversation deletion:**
 

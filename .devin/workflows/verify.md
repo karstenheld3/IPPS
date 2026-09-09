@@ -68,13 +68,13 @@ Apply to ALL document types and contexts:
   - BAD: AI Foundry Remote SharePoint -> GOOD: "SharePoint tool" for Azure AI Foundry Agent Service
 - **Avoid Markdown tables** - Convert to lists:
   - Tables found? → Convert to unnumbered lists with bold labels
-  - Exception: README.md may use tables without `<DevSystem>` tag
-  - Only [ACTOR] may add `<DevSystem MarkdownTablesAllowed=true />` exception to other files
+  - Exception: README.md may use tables without `<PromptSystem>` tag
+  - Only [ACTOR] may add `<PromptSystem MarkdownTablesAllowed=true />` exception to other files
   - If tables ARE allowed: verify formatting per `core-conventions.md` (aligned columns with spaces)
 - **Avoid emojis** - Remove or replace with text:
   - Emojis found? → Replace with text equivalents (Yes/No/Warning)
-  - Exception: README.md may use emojis without `<DevSystem>` tag
-  - Only [ACTOR] may add `<DevSystem EmojisAllowed=true />` exception to other files
+  - Exception: README.md may use emojis without `<PromptSystem>` tag
+  - Only [ACTOR] may add `<PromptSystem EmojisAllowed=true />` exception to other files
 - **Preserve human-readable formatting** in INFO, SPEC, IMPL documents:
   - Bold for emphasis on key terms, framework names, or important concepts is acceptable
   - The "no bold" rule applies only to LLM-consumed skill resource files (see Skills section)
@@ -519,17 +519,17 @@ Schema-aware mode (FR-68): When invoked as `/verify workspace` or `/verify setup
 Verification checklist (sourced from WORKSPACE-RULES.md + schema fields):
 
 1. Detect sync relationship (SYNCED or SELF-CONTAINED) by checking for sync markers:
-   - devsystem-sync.json at [WORKSPACE_FOLDER] root
+   - promptsystem-sync.json at [WORKSPACE_FOLDER] root
    - [SYNCED_REPOS] in source NOTES.md
    - [KNOWLEDGE_SOURCE_FOLDER], [SPECS_SOURCE_FOLDER], [PRODUCT_VERSION] constants defined
 2. Read workspace constants from DevRepo NOTES.md
 3. If SYNCED: check all required constants (base + sync source):
    - Always required (all types): [WORKSPACE_FOLDER], [DEV_KNOWLEDGE_FOLDER], [DEV_SPECS_FOLDER], [AGENT_FOLDER], [SESSIONS_FOLDER], [SESSION_ARCHIVE_FOLDER], [SKILL_TOOLS_FOLDER], [API_KEYS_FILE]
    - Required for SOFTWARE-DEV only: [PRODUCT_REPO_FOLDER], [PRODUCT_SOURCE_FOLDER], [PRODUCT_DOCS_FOLDER], [PRODUCT_VERSION], [SOPS_FILE]
-   - Repo-specific (check if present): [DEVSYSTEM_FOLDER]
+   - Repo-specific (check if present): [PROMPTSYSTEM_FOLDER]
    - Sync source: [COMPANY_REPO_FOLDER], [KNOWLEDGE_SOURCE_FOLDER], [SPECS_SOURCE_FOLDER]
-   - Check devsystem-sync.json exists at [WORKSPACE_FOLDER] root
-   - Check source paths in devsystem-sync.json resolve to valid paths
+   - Check promptsystem-sync.json exists at [WORKSPACE_FOLDER] root
+   - Check source paths in promptsystem-sync.json resolve to valid paths
 4. If SELF-CONTAINED: check base constants only, skip sync source constant checks
 5. Check required files:
    - DevRepo: NOTES.md, PROBLEMS.md, PROGRESS.md, ID-REGISTRY.md, SOPS.md, FAILS.md

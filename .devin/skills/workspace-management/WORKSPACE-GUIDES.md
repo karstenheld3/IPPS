@@ -54,7 +54,7 @@ Direction definitions:
 Three sync sources, each with downstream and upstream directions:
 
 1. Prompt System
-   - Source: DevSystem source (latest DevSystemV* folder)
+   - Source: PromptSystem source (latest PromptSystemV* folder)
    - Target: [AGENT_FOLDER] in DevRepo and/or ProductRepo
    - Content: specs, workflows, skills
    - Filter: skill categories (not all repos get all skills)
@@ -69,11 +69,11 @@ Three sync sources, each with downstream and upstream directions:
    - Source: [SPECS_SOURCE_FOLDER] (CompanyRepo)
    - Target: [SPECS_FOLDER] (DevRepo)
    - Content: specs, workflows, design guidelines, SOPs
-   - Filter: file patterns from devsystem-sync.json
+   - Filter: file patterns from promptsystem-sync.json
 
 Sync config lookup:
-1. devsystem-sync.json at target [WORKSPACE_FOLDER] root (single source of truth)
-2. No fallback - if devsystem-sync.json is missing, repo is SELF-CONTAINED
+1. promptsystem-sync.json at target [WORKSPACE_FOLDER] root (single source of truth)
+2. No fallback - if promptsystem-sync.json is missing, repo is SELF-CONTAINED
 
 ## How to Manage Knowledge Bundles
 
@@ -82,11 +82,11 @@ A knowledge bundle is a folder of reference documents for a specific topic (e.g.
 To add a new knowledge bundle:
 1. Create folder in [KNOWLEDGE_SOURCE_FOLDER] (CompanyRepo)
 2. Add reference documents (.md files) to the folder
-3. Update devsystem-sync.json at target to include the new bundle in selected_bundles
+3. Update promptsystem-sync.json at target to include the new bundle in selected_bundles
 4. Run sync to distribute to downstream repos
 
 To remove a knowledge bundle:
-1. Remove from selected_bundles in devsystem-sync.json
+1. Remove from selected_bundles in promptsystem-sync.json
 2. Run sync - bundle will be marked for deletion in downstream repos
 3. Confirm deletion during sync preview
 
@@ -118,9 +118,9 @@ These two concepts are distinct and must not be conflated:
 
 A repo can be SYNCED or SELF-CONTAINED:
 
-- **SYNCED**: Repo receives updates from upstream sources. Has devsystem-sync.json at [WORKSPACE_FOLDER] root. Sync source constants ([COMPANY_REPO_FOLDER], [KNOWLEDGE_SOURCE_FOLDER], [SPECS_SOURCE_FOLDER]) are defined in NOTES.md.
+- **SYNCED**: Repo receives updates from upstream sources. Has promptsystem-sync.json at [WORKSPACE_FOLDER] root. Sync source constants ([COMPANY_REPO_FOLDER], [KNOWLEDGE_SOURCE_FOLDER], [SPECS_SOURCE_FOLDER]) are defined in NOTES.md.
 
-- **SELF-CONTAINED**: Repo manages all content locally. No devsystem-sync.json. No sync source constants in NOTES.md.
+- **SELF-CONTAINED**: Repo manages all content locally. No promptsystem-sync.json. No sync source constants in NOTES.md.
 
 Use SELF-CONTAINED for:
 - Standalone projects with no external dependencies
@@ -128,18 +128,18 @@ Use SELF-CONTAINED for:
 - Repos with custom rules that don't need upstream sync
 
 Use SYNCED for:
-- Repos that receive DevSystem updates from a central source
+- Repos that receive PromptSystem updates from a central source
 - Repos that share knowledge bundles from a Company folder
 - Repos in a multi-workspace sync dependency tree
 
 Switching from SELF-CONTAINED to SYNCED:
 1. Add sync source constants to NOTES.md
-2. Create devsystem-sync.json at [WORKSPACE_FOLDER] root
+2. Create promptsystem-sync.json at [WORKSPACE_FOLDER] root
 3. Run `/sync workspace` to pull initial content
 
 Switching from SYNCED to SELF-CONTAINED:
 1. Remove sync source constants from NOTES.md
-2. Delete or archive devsystem-sync.json
+2. Delete or archive promptsystem-sync.json
 3. Future syncs will not run (no config found)
 
 ## Quick Config
@@ -192,15 +192,15 @@ GENERAL mode: Dimension 1 and 2 = N/A. Defaults to IMPL-ISOLATED.
 
 ```
 User runs /sync workspace
-├─> Read devsystem-sync.json from target [WORKSPACE_FOLDER] root
+├─> Read promptsystem-sync.json from target [WORKSPACE_FOLDER] root
 ├─> For each source entry in config:
-│   ├─> Run sync.ps1 -diff -sources <source> -targets <target> -configs devsystem-sync.json
+│   ├─> Run sync.ps1 -diff -sources <source> -targets <target> -configs promptsystem-sync.json
 │   ├─> Show preview: new, modified, deleted, skipped files
 │   └─> Show excluded files with -verbose (filtered by bundle include/exclude rules)
 ├─> Prompt user for confirmation
 ├─> If confirmed:
 │   ├─> Run sync.ps1 -execute with same params
-│   ├─> Verify last_sync timestamp updated in devsystem-sync.json
+│   ├─> Verify last_sync timestamp updated in promptsystem-sync.json
 │   └─> Summary: X added, Y modified, Z deleted, W skipped
 └─> If not confirmed: abort, no changes made
 ```
@@ -215,8 +215,8 @@ User runs /verify workspace
 ├─> Check required files per workspace type
 ├─> If SYNCED:
 │   ├─> Check all required constants (base + sync source + WORKSPACE_FILE if applicable)
-│   ├─> Check devsystem-sync.json exists at [WORKSPACE_FOLDER] root
-│   └─> Check source paths in devsystem-sync.json resolve to valid paths
+│   ├─> Check promptsystem-sync.json exists at [WORKSPACE_FOLDER] root
+│   └─> Check source paths in promptsystem-sync.json resolve to valid paths
 ├─> If SELF-CONTAINED:
 │   ├─> Check base constants only (skip sync source constants)
 │   └─> Skip sync source constant checks

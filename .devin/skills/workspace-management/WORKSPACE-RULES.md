@@ -16,7 +16,7 @@ Constants (CT)
 - WS-CT-03: Constants must use [WORKSPACE_FOLDER] as base where applicable
 - WS-CT-04: [WORKSPACE_FOLDER] and [WORKSPACE_FILE] must not be conflated
 - WS-CT-05: Projects must use local environments by default
-- WS-CT-06: Synced repos must have devsystem-sync.json at [WORKSPACE_FOLDER] root
+- WS-CT-06: Synced repos must have promptsystem-sync.json at [WORKSPACE_FOLDER] root
 - WS-CT-08: Release Configuration conditional on workspace type
 - WS-CT-09: GENERAL workspaces must omit dev-only constants and sections
 
@@ -26,8 +26,8 @@ Structure (ST)
 - WS-ST-04: No deprecated files in agent folder
 
 Sync (SY)
-- WS-SY-01: devsystem-sync.json source paths must be relative
-- WS-SY-02: devsystem-sync.json must define source, selected_bundles, bundles, include, exclude, deprecated, never_overwrite per source entry
+- WS-SY-01: promptsystem-sync.json source paths must be relative
+- WS-SY-02: promptsystem-sync.json must define source, selected_bundles, bundles, include, exclude, deprecated, never_overwrite per source entry
 - WS-SY-03: never_overwrite files must not be overwritten or deleted during sync
 - WS-SY-04: last_sync timestamp must be updated after successful execute
 - WS-SY-05: Source repo is read-only during downstream sync
@@ -62,7 +62,7 @@ DevRepo NOTES.md must define all required workspace constants:
 - Required for SOFTWARE-DEV only: [PRODUCT_REPO_FOLDER], [PRODUCT_SOURCE_FOLDER], [PRODUCT_DOCS_FOLDER], [PRODUCT_VERSION], [SOPS_FILE]
 - Required for SYNCED only: [COMPANY_REPO_FOLDER], [KNOWLEDGE_SOURCE_FOLDER], [SPECS_SOURCE_FOLDER]
 - Required for WORKSPACE mode only: [WORKSPACE_FILE]
-- Repo-specific (not in template): [DEVSYSTEM_FOLDER] — compose as `[WORKSPACE_FOLDER]\DevSystem[PRODUCT_VERSION]`
+- Repo-specific (not in template): [PROMPTSYSTEM_FOLDER] — compose as `[WORKSPACE_FOLDER]\PromptSystem[PRODUCT_VERSION]`
 - SELF-CONTAINED repos pass without sync source constants
 - GENERAL repos pass without SOFTWARE-DEV-only constants (WS-CT-09)
 
@@ -101,12 +101,12 @@ Every **source-code repo** (typically ProductRepo) must use a local runtime envi
 BAD: Running `npm install -g express` globally - version conflicts, no reproducibility
 GOOD: `.nvmrc` + `npm install` in project root - isolated, reproducible
 
-## WS-CT-06: devsystem-sync.json Required for SYNCED Repos
+## WS-CT-06: promptsystem-sync.json Required for SYNCED Repos
 
-SYNCED repos must have a devsystem-sync.json at [WORKSPACE_FOLDER] root. SELF-CONTAINED repos do not need one.
+SYNCED repos must have a promptsystem-sync.json at [WORKSPACE_FOLDER] root. SELF-CONTAINED repos do not need one.
 
-BAD: SYNCED repo with no devsystem-sync.json - sync script cannot find configuration
-GOOD: devsystem-sync.json at [WORKSPACE_FOLDER] root with sources, bundles, and filters defined
+BAD: SYNCED repo with no promptsystem-sync.json - sync script cannot find configuration
+GOOD: promptsystem-sync.json at [WORKSPACE_FOLDER] root with sources, bundles, and filters defined
 
 ## WS-ST-01: Agent Folder Structure
 
@@ -125,16 +125,16 @@ Workspace structure must match the declared mode in NOTES.md Project Info:
 BAD: NOTES.md declares WORKSPACE mode but no main.code-workspace file exists
 GOOD: Declared mode matches actual workspace structure
 
-## WS-SY-01: Relative Source Paths in devsystem-sync.json
+## WS-SY-01: Relative Source Paths in promptsystem-sync.json
 
-devsystem-sync.json source paths must be relative (e.g., `../IPPS/DevSystemV4.3`), not absolute.
+promptsystem-sync.json source paths must be relative (e.g., `../IPPS/DevSystemV4.3`), not absolute.
 
 BAD: source: "e:\\Dev\\IPPS\\DevSystemV4.3" - machine-specific, breaks portability
 GOOD: source: "../IPPS/DevSystemV4.3" - portable across machines
 
-## WS-SY-02: devsystem-sync.json Source Entry Validation
+## WS-SY-02: promptsystem-sync.json Source Entry Validation
 
-Each source entry in devsystem-sync.json must define: source, selected_bundles, bundles, include, exclude, deprecated, never_overwrite.
+Each source entry in promptsystem-sync.json must define: source, selected_bundles, bundles, include, exclude, deprecated, never_overwrite.
 
 BAD: Source entry missing 'never_overwrite' array - sync script cannot protect files from overwrite
 GOOD: All 7 required fields present per source entry
@@ -164,8 +164,8 @@ GOOD: `<!-- Instructions: Replace placeholder values with your project informati
 
 ID-REGISTRY.md Project Topics entries must include a datestamp after the description. No Document History section required.
 
-BAD: `- **WSKMGMT** - Workspace Management Skill (DevSystem V5.0)` (no datestamp)
-GOOD: `- **WSKMGMT** - Workspace Management Skill (DevSystem V5.0) - 2026-09-03`
+BAD: `- **WSKMGMT** - Workspace Management Skill (PromptSystem V5.0)` (no datestamp)
+GOOD: `- **WSKMGMT** - Workspace Management Skill (PromptSystem V5.0) - 2026-09-03`
 
 ## WS-CT-08: Release Configuration Conditional on Workspace Type
 

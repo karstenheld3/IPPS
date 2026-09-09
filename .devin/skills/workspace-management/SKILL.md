@@ -1,12 +1,12 @@
 ---
 name: workspace-management
-description: Manages multi-repo workspace setup, DevSystem synchronization, and knowledge distribution. Use when configuring workspace constants, syncing between source and target repos, verifying workspace integrity, or committing across multiple repos.
+description: Manages multi-repo workspace setup, PromptSystem synchronization, and knowledge distribution. Use when configuring workspace constants, syncing between source and target repos, verifying workspace integrity, or committing across multiple repos.
 compatibility: PowerShell 7+ for diff/sync scripts
 ---
 
 # Workspace Management
 
-Manages workspace setup, DevSystem sync, and knowledge distribution across product/dev/company repo architectures.
+Manages workspace setup, PromptSystem sync, and knowledge distribution across product/dev/company repo architectures.
 
 References (loaded on demand):
 - WORKSPACE-GUIDES.md - High-level guidance on workspace setup, product/dev separation, sync sources
@@ -27,7 +27,7 @@ References (loaded on demand):
 3. Check never_overwrite patterns - files matching never_overwrite are never overwritten or deleted during sync
 4. Rollback on shared branches (main, master, remote-tracked) requires explicit confirmation - advise revert commit instead
 5. Privacy gate - no real identifiers, project names, or paths in any skill file
-6. Sync config is JSON-based: devsystem-sync.json at target [WORKSPACE_FOLDER] root is single source of truth - no NOTES.md prose lookup
+6. Sync config is JSON-based: promptsystem-sync.json at target [WORKSPACE_FOLDER] root is single source of truth - no NOTES.md prose lookup
 
 ## Intent Lookup
 
@@ -38,10 +38,10 @@ User wants to...
 - Roll back workspace settings → Procedure 3, FR-17
 - Check if repo is synced or self-contained → Procedure 4, FR-18
 - Check workspace integrity → Procedure 4, FR-18
-- Compare DevSystem files → Procedure 1, FR-19
-- Update DevSystem from source → Procedure 2, FR-20
-- Roll back DevSystem → Procedure 3, FR-21
-- Check DevSystem integrity → Procedure 4, FR-22
+- Compare PromptSystem files → Procedure 1, FR-19
+- Update PromptSystem from source → Procedure 2, FR-20
+- Roll back PromptSystem → Procedure 3, FR-21
+- Check PromptSystem integrity → Procedure 4, FR-22
 - Compare knowledge bundles → Procedure 1, FR-23
 - Update knowledge from source → Procedure 2, FR-24
 - Roll back knowledge → Procedure 3, FR-25
@@ -55,8 +55,8 @@ User wants to...
 ### 1. Compare
 
 ```
-1. Read devsystem-sync.json from target [WORKSPACE_FOLDER] root
-2. Determine sync area (WORKSPACE, DEVSYSTEM, KNOWLEDGE)
+1. Read promptsystem-sync.json from target [WORKSPACE_FOLDER] root
+2. Determine sync area (WORKSPACE, PROMPTSYSTEM, KNOWLEDGE)
 3. Determine sync source and target from config source entries
 4. Run sync.ps1 -diff -sources <source> -targets <target> -configs <config>
 5. Review structured diff report: new files, modified files, deleted files, skipped files
@@ -70,21 +70,21 @@ Use before any sync operation to preview changes.
 ```
 1. Run Compare procedure first
 2. Review diff preview - check for breaking changes, locally-modified files
-3. Read all sync config from target's devsystem-sync.json (bundles, filters, never_overwrite, deprecated)
+3. Read all sync config from target's promptsystem-sync.json (bundles, filters, never_overwrite, deprecated)
 4. Confirm sync: prompt user (yes/go/confirmed/execute/apply to proceed, no/cancel/abort/stop to abort)
 5. Run sync.ps1 -execute -sources <source> -targets <target> -configs <config>
-6. Verify last_sync timestamp updated in devsystem-sync.json
+6. Verify last_sync timestamp updated in promptsystem-sync.json
 7. Report results per file: added, modified, deleted, skipped
 ```
 
-Use to sync DevSystem from source, knowledge from Company, or specs from Company. Downstream = sync from source to all targets. Upstream = sync from here back to source.
+Use to sync PromptSystem from source, knowledge from Company, or specs from Company. Downstream = sync from source to all targets. Upstream = sync from here back to source.
 
-Note: When called from /workspace-setup sync, scoped to setup files only (NOTES.md, devsystem-sync.json, folder structure) — not DevSystem content or knowledge bundles.
+Note: When called from /workspace-setup sync, scoped to setup files only (NOTES.md, promptsystem-sync.json, folder structure) — not PromptSystem content or knowledge bundles.
 
 ### 3. Rollback
 
 ```
-1. Determine area to rollback (WORKSPACE, DEVSYSTEM, KNOWLEDGE)
+1. Determine area to rollback (WORKSPACE, PROMPTSYSTEM, KNOWLEDGE)
 2. Check current branch: if shared (main, master, remote-tracked), display warning
 3. Advise manual revert commit for shared branches. Proceed only with explicit confirmation
 4. For non-shared branches: use git history to identify previous version
@@ -97,11 +97,11 @@ Use when sync introduced errors or unwanted changes. IG-07: rollback on shared b
 ### 4. Integrity Check
 
 ```
-1. Determine area to check (WORKSPACE, DEVSYSTEM, KNOWLEDGE)
+1. Determine area to check (WORKSPACE, PROMPTSYSTEM, KNOWLEDGE)
 2. Detect workspace type (SOFTWARE-DEV or GENERAL) and mode (SINGLE-PROJECT, MONOREPO, WORKSPACE)
 3. For WORKSPACE: verify required constants in DevRepo NOTES.md, required files exist, workspace structure matches declared mode
-4. For DEVSYSTEM: verify agent folder has specs/, workflows/, skills/ subfolders, no deprecated files
-5. For KNOWLEDGE: verify knowledge folder exists if [DEV_KNOWLEDGE_FOLDER] set, all bundles in devsystem-sync.json exist, no empty bundles
+4. For PROMPTSYSTEM: verify agent folder has specs/, workflows/, skills/ subfolders, no deprecated files
+5. For KNOWLEDGE: verify knowledge folder exists if [DEV_KNOWLEDGE_FOLDER] set, all bundles in promptsystem-sync.json exist, no empty bundles
 6. If GENERAL: verify dev-only constants and sections are absent (WS-CT-09). Do not report missing product repo, Build/Test, Runtime, or Release Configuration as gaps. Dimension 1 = N/A.
 7. Report sync relationship state (SYNCED or SELF-CONTAINED)
 8. Report gaps and incompatibilities
@@ -148,8 +148,8 @@ Use via /workspace-setup with no args. Analysis-only — does not modify workspa
 
 ```
 1. Load schema from WORKSPACE_SETUP_QUESTIONNAIRE.md
-2. Read workspace A (current): NOTES.md, devsystem-sync.json, folder structure
-3. Read workspace B (target from provided path): NOTES.md, devsystem-sync.json, folder structure
+2. Read workspace A (current): NOTES.md, promptsystem-sync.json, folder structure
+3. Read workspace B (target from provided path): NOTES.md, promptsystem-sync.json, folder structure
 4. For each schema field (top-to-bottom): evaluate condition for both workspaces, extract A value, extract B value, compare
 5. Assign diff status: MATCH (identical), DIFF (both have value, different), ONLY_A (only in A), ONLY_B (only in B), N/A (condition not met)
 6. For list fields: compare as sets (common, only-A, only-B)
@@ -163,7 +163,7 @@ Use via /workspace-setup compare or /compare-workspace-setup. Comparison-only �
 
 ## Gotchas
 
-- Sync config is JSON-based - All sync configuration lives in devsystem-sync.json at target [WORKSPACE_FOLDER] root. No NOTES.md prose lookup or hardcoded arrays
+- Sync config is JSON-based - All sync configuration lives in promptsystem-sync.json at target [WORKSPACE_FOLDER] root. No NOTES.md prose lookup or hardcoded arrays
 - never_overwrite overrides deprecated - Files matching never_overwrite patterns are protected from both overwrite and deletion, even if also matching deprecated patterns
 - Rollback on shared branches - Using git checkout on shared branches (main, master) can cause issues for other contributors. Always use revert commit instead. IG-07 requires explicit confirmation
 
