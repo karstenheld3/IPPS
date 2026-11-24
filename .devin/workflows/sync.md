@@ -261,10 +261,8 @@ Read @skills:workspace-management SKILL.md before syncing.
    - Deprecated files marked for deletion
    - Locally modified files (target modified after last_sync)
    - Group file lists by top-level folder when 10+ files
-4. Prompt user for confirmation:
-   - Confirmation keywords: @rules:core-conventions.md [CONFIRMATION_KEYWORDS]
-   - Non-confirmation keywords: no, cancel, abort, stop
-5. If confirmed:
+4. Confirmation guard: if the user request already contains a confirmation keyword, the preview authorizes execution; otherwise stop after the preview and wait for a confirmation keyword in the next turn. Confirmation keywords: @rules:core-conventions.md [CONFIRMATION_KEYWORDS]. Non-confirmation keywords: no, cancel, abort, stop.
+5. If confirmed or authorization keyword was present:
    - Run `sync.ps1 -execute -config <path>`
    - Verify `last_sync` timestamp updated in target config
    - Report results: X added, Y modified, Z deleted, W skipped

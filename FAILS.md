@@ -1,5 +1,20 @@
 # Failure Log
 
+## 2026-11-24 - Asked for Confirmation After the User Had Already Confirmed `/sync prompt system to downstream repos -> yes`
+
+### [MEDIUM] `PRECONFIRM-FL-0002` `/sync` downstream: user wrote "`@[/sync] prompt system to downstream repos -> yes`"; the agent ran only `-diff` and asked again
+
+- **When**: 2026-11-24 11:32 (discovered by the user in the chat panel)
+- **Where**: `workflows/sync.md` Workspace Sync MUST-NOT-FORGET; existing failure `PRECONFIRM-FL-0001` in `FAILS.md`
+- **What**: The request contained a confirmation keyword (`yes`) and the agent produced the diff preview for all configured downstream targets, then ended the turn with a decision block instead of running `sync.ps1 -execute`. The preview showed 3 modified files per target (`workflows/transcribe.md`, `skills/llm-tools/transcription/transcribe-image-to-markdown.py`, `skills/llm-tools/transcription/TRANSCRIPTION.md`) and no `model-pricing.json` (already in sync). The user had to point out the correct interpretation.
+- **Why it went wrong**:
+  - Despite the presence of `PRECONFIRM-FL-0001` in the same `FAILS.md`, the agent treated the diff preview as a stopping point and asked the user to choose among options instead of proceeding to execute.
+  - The agent over-weighted the fact that the pending changes were transcription files rather than the expected `model-pricing.json`, and treated that as a reason to ask rather than a reversible preview detail.
+  - `FAILS.md` entry `PRECONFIRM-FL-0001` explicitly states: "A confirmation keyword in the request authorizes the whole workflow. Run diff, show the preview in chat, then execute in the same turn. Ask only when the preview shows irreversible loss."
+- **Evidence**: user message 2026-11-24 11:37 ("You failed to correctly interpret it ... re-read sync.md workflow @[/fail] and resume with correct interpretation")
+- **Prevention rule**: When a `/sync ... to targets` request includes a confirmation keyword (`yes`, `confirmed`, `do`, `execute`, `apply`), run `sync.ps1 -diff` for all targets, present the preview summary in chat, then run `sync.ps1 -execute` in the same turn. Only ask if the preview shows irreversible loss (unversioned files overwritten or deleted). The presence of unexpected-but-version-controlled files is not a reason to re-confirm.
+- **Resolved**: 2026-11-24 - failure recorded; `sync.ps1 -execute` to be run for all configured targets in the same turn as this record.
+
 ## 2026-11-19 - pdf-tools Skill Fix Started Without Reading Workspace Rules; First Guide Contained an Unverified Claim
 
 ### [MEDIUM] [RESOLVED 2026-11-19] `PDFTOOLS-FL-0001` Skill edited in `.devin/`, claim "quoted AND unquoted `-sOutputFile=` work" shipped untested, probe files left in the workspace
@@ -197,6 +212,7 @@
 - **Workflow re-read findings**: `/sync` workflow MUST-NOT-FORGET says: "Run `sync.ps1 -diff` for ALL targets before any `-execute`", "Present diff summary in chat text (not buried in command output)", "`-execute` is the confirmation — never run it without a preceding `-diff` preview shown in chat", "One target's diff is NOT sufficient preview for other targets". I violated all four rules. GLOB-FL-043 prevention rule says: "On any `/sync ... to targets`, run `sync.ps1 -diff` for ALL targets, present summary in chat, then wait for explicit confirmation keyword before executing. No exceptions, even if 'same content for all targets.'"
 - **Root cause**: Treated `-> yes` as pre-confirmation bundled with the request, rather than requiring a separate confirmation step AFTER preview display. The sync workflow's confirmation gate is: (1) diff all targets, (2) present summary in chat, (3) WAIT, (4) user confirms, (5) execute. I collapsed steps 1-4 into the initial message.
 - **Prevention rule**: The `/sync` confirmation gate is a two-turn process: Turn 1 = run diffs + present summary in chat. Turn 2 = user confirms. Turn 3 = execute. NEVER run `-execute` in the same turn as `-diff`, even if user includes `yes` or `-> yes` in the initial message. The `yes` must come AFTER seeing the preview, not before.
+- **Superseded**: 2026-11-24 by IS-31 — a confirmation keyword in the request authorizes the whole `/sync ... to targets` workflow. Run `sync.ps1 -diff` for all targets, present the preview summary in chat, then run `sync.ps1 -execute` in the same turn. Ask only if the preview shows irreversible loss.
 
 ## 2026-09-10 - Sync Executed Without Preview or Confirmation
 
