@@ -97,6 +97,8 @@ Ending = creating the stop file; thresholds and wording: `agent-behavior.md` Ter
 
 Why no automatic kill: in HANGBENCH an idle timeout on output killed legitimate silent work (HC-03, HC-24), and a deadline kills legitimate work that only needs longer than estimated. Each single signal has a legitimate case that looks the same; only the combination, read with knowledge of what the script does, separates them.
 
+Skill scripts run directly: `-Script [AGENT_FOLDER]/skills/[skill]/[script] -Expected [s] -Topic [TOPIC] -LogFolder [working folder]/_agentwork [script args]`; script arguments follow the runner parameters without a keyword, and script flags never reuse a runner or PowerShell common parameter name. Runner files and the kill script go to the log folder. The runner prints `START: log='[path]', stop='[path]'` at start and, after the end line, the script's `MODE:`, `GUARD:`, `DATA:` and `RESULT:` lines (max 200, then an `Echo truncated` warning). ` OVERRUN` on the end line marks elapsed above both 3x expected and expected + 30 s; it never ends a command.
+
 ## 8. Inline or Runner: Hang-Risk Classes
 
 Rule: `agent-behavior.md` Terminal Hang Prevention. The decision keys on the cause of hangs, not on the shape of the command line: a pipe, a `;` or a long line is no reason for the runner by itself. A command runs through the runner as soon as it, or any stage of its pipeline, belongs to one hang-risk class.
