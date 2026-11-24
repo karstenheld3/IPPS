@@ -34,12 +34,6 @@ Autonomous self-improvement in four phases: scan with pre-flight research, fix v
 - Research enrichment adds value through new evidence, not fault-finding
 - **Cascade: `gesetze-im-internet.de` Playwright only** - `search_web` / `read_url_content` crash the conversation
 
-## Mandatory Re-read
-
-**SESSION-MODE**: NOTES.md, PROBLEMS.md, PROGRESS.md, FAILS.md
-
-**PROJECT-MODE**: README.md, !NOTES.md or NOTES.md, FAILS.md, ID-REGISTRY.md
-
 ## GLOBAL-RULES
 
 Apply to ALL contexts before any context-specific steps.
@@ -250,7 +244,7 @@ Detection: determine context from file naming and content, then apply matching s
 
 **Lens**: Cognitive Walkthrough Analyst (Polson/Lewis/Rieman/Wharton) - evaluate a workflow by simulating a new agent attempting each step.
 
-**Phase 1 reads**: `WORKFLOW_RULES.md`, `WORKFLOW_TEMPLATE.md` (@skills:write-documents)
+**Phase 1 reads**: `WORKFLOW_RULES.md`, `WORKFLOW_TEMPLATE.md`, `WORKFLOW_CHECKS.md` QI items (@skills:write-documents)
 
 **Phase 1 research**: Search for similar agentic workflows or skills. Evaluate a) missing edge cases, b) more robust, stable, or simplified approaches, c) good ideas to improve usefulness. Avoid overlap with other existing workflows in use. Apply pragmatic principle per finding: Is the improvement introducing enough value?
 

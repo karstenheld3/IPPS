@@ -30,17 +30,6 @@ Scope: Updates existing conversation files only. To create new conversations, us
 - Auto-transcribe attachments when `CONVERSATION_AUTO_TRANSCRIBE_ATTACHMENTS=true` - CV-AT-03
 - All attachments, transcriptions, translations in Links section - CV-LN-03
 
-## Mandatory Re-read
-
-Before updating, read from the conversation file:
-- MUST-NOT-FORGET section (conversation-specific rules)
-- Translation Settings section (variables and term pairs)
-- Status section (current state, open todos)
-
-**SESSION-MODE**: Also read NOTES.md, PROBLEMS.md in session folder
-
-**PROJECT-MODE**: Also read NOTES.md, PROBLEMS.md in project folder
-
 ## Trigger
 
 - `/conversation-update` - User wants to add content to an existing conversation

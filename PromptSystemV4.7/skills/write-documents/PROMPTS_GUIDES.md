@@ -76,10 +76,11 @@ Workflows are the main load carriers. `/verify`, `/critique`, `/reconcile`, `/im
 **Assessment procedure** - do this before writing any prompt that invokes workflows:
 
 1. List every workflow invocation the STRUT step or task requires
-2. Estimate the load of each invocation on three axes:
+2. Estimate the load of each invocation on four axes:
    - **Input volume**: files the workflow must read (a STRUT + one registry = light; 47 topic documents = heavy)
    - **Output volume**: artifacts it writes (a verdict list = light; corrections applied across many files = heavy)
    - **Reasoning depth**: judgment required (rule conformance check = shallow; finding flawed assumptions or reconciling conflicting findings = deep)
+   - **Tool calls**: fixed overhead per prompt (protocol calls, card reads), calls per script run, reads of invoked workflows
 3. Compare the summed load of a candidate grouping against the run budget from the frontmatter. Quantify the budget with the `intended_model` row of `MODEL_INVENTORY.md`: the steps grouped into one prompt stay within 1 HWH and within the row's Items after the explicitness expansion of Section 1g
 4. Group so each prompt lands in the productive range: one heavy workflow alone, or two to three light ones together
 5. Record the grouping and its rationale in the file commentary so a reviewer sees why the split was chosen
@@ -101,6 +102,7 @@ Workflows are the main load carriers. `/verify`, `/critique`, `/reconcile`, `/im
 - The workflow reads fewer than three files and writes one small artifact, and the run is high effort with a large context
 - Two consecutive prompts read identical inputs and the second only consumes a small artifact from the first
 - The prompt fits in a single verification checkpoint's `/verify` + `/fix` pattern
+- Fixed overhead per prompt exceeds task calls (protocol calls, card reads, workflow reads)
 
 Load assessment is a judgment for the writing agent, made per sequence. The frontmatter encodes the budget; the writing agent must reason about the load against it rather than applying a fixed prompts-per-workflow ratio.
 
@@ -117,7 +119,7 @@ Size the sequence to the executing model with the data in `MODEL_INVENTORY.md`. 
 7. Insert a `/verify` + `/fix` checkpoint after every checkpoint interval of implementation prompts (PRMT-SQ-04), plus the final checkpoint
 8. Notes `scope guard strict`: add this scope guard to every implementation prompt: "Do ONLY the numbered items below. Do not refactor, rename, add tests, or touch files not listed. Report any item you could not complete as NOT DONE". Otherwise list the files each implementation prompt may change
 9. Check context fit: input read by one prompt stays at or below 50% of the Context value. Long-context benchmarks show effective context of about half the claimed window for most tested models
-10. State in the opening commentary: model row, Generation, effort, effective rung, explicitness level, Items, task HWH, prompt count, estimated cost (`(0.8 * In USD + 0.2 * Out USD) * tokens_per_prompt / 1M * prompt_count`)
+10. State in the opening commentary: model row, Generation, effort, effective rung, explicitness level, Items, task HWH, prompt count, fixed overhead per prompt, estimated cost (`(0.8 * In USD + 0.2 * Out USD) * tokens_per_prompt / 1M * prompt_count`)
 
 Which limit drives the count depends on the model. Example with task 3 HWH, 18 outcome units, 7 files, High effort, about 1M tokens per prompt:
 - `claude-opus-5` (`G09`, outcome-level, Items 6, 3 files): `max(ceil(18/6), ceil(7/3), 3)` = 3 implementation prompts, checkpoint after prompt 2, about $27. Items, files, and HWH agree
@@ -180,11 +182,11 @@ Insert a verification prompt after every checkpoint interval of implementation p
 Session: `[SESSION_FOLDER]`
 Working folder: `[WORKING_FOLDER]`
 
-Read `__CARD_00-Rules.md` and `__STRUT_[Topic].md`. Treat earlier conversation as compacted. Verification checkpoint after prompts 1-2.
+Read `__CARD_00-Rules.md` and `[STRUT file]`. Treat earlier conversation as compacted. Verification checkpoint after prompts 1-2.
 
 /verify
 
-current state against `__STRUT_[Topic].md` for prompts executed so far.
+current state against `[STRUT file]` for prompts executed so far.
 
 /fix
 
@@ -263,7 +265,7 @@ Every prompt in a sequence must be self-contained: it carries all information ne
 
 The core principle: treat earlier conversation as compacted. Prior conversation is not in context; reconstruct state from files, not from memory. Each prompt opens with a context-loading directive that names the files to read before doing anything else. The prompt never relies on model memory of prior prompts (PRMT-SC-01).
 
-After the Prompt Marker (Section 11) and the Session Anchor (Section 6i), every prompt opens with three elements:
+After the Prompt Marker (Section 11) and the session/working folder declaration (Section 6i), every prompt opens with three elements:
 
 1. A context-loading directive naming the files or cards to read
 2. An explicit statement that earlier conversation is not in context: "Treat earlier conversation as compacted"
@@ -278,7 +280,7 @@ For complete examples, see:
 
 ## 6b. Idempotency in Prompts
 
-Idempotency means re-running a prompt produces the same result without corrupting state or wasting cost. A prompt sequence must be safe to re-run after interruption, partial execution, or accidental double-execution (PRMT-SC-03).
+Idempotency means re-running a prompt produces the same result without corrupting state or wasting cost. The idempotency rule lives in card 00 `__CARD_00-Rules.md` section "Standing constraints": `prompt-protocol.py start` stops a done step, and the agent skips outputs that exist and pass their check.
 
 Key idempotency practices:
 
@@ -288,7 +290,7 @@ Key idempotency practices:
 - **Cost guard**: before re-running expensive operations (API calls, builds, test suites), check if the output already exists and is valid. Cache results to files so a re-run reads the cache instead of re-calling the API
 - **No destructive operations without backup**: never delete a file then recreate it. Write to a temp file, verify, then atomically rename
 
-Implementation prompts should include an idempotency constraint in the Constraints section stating that re-running the prompt must not corrupt state or waste cost.
+The prompt references card 00 for idempotency; it does not restate the idempotency constraint.
 
 ## 6c. Hang-Safety in Prompts
 
@@ -296,16 +298,9 @@ Prompt sequences run unattended. One command waiting for a keypress, stdin, a pa
 
 A well-structured prompt sequence with precise objectives, clean state flow, and verified idempotency is worthless if the agent issues a single hanging command in prompt 3 of 5. Hangs are the most common failure mode in unattended prompt execution.
 
-**Every implementation prompt** (any prompt that runs commands) MUST include a hang-safety clause in the Constraints section. The clause is one line with two references:
+The hang-safety clause lives in card 00 `__CARD_00-Rules.md` section "Standing constraints" as one line. The prompt references the whole section with the two standing-constraint lines; it does not inline the clause.
 
-1. **Generic rule**: `agent-behavior.md` Terminal Hang Prevention (no command may wait for a key, stdin, a pager, or an unbounded child; commands are monitored and ended only on a hang verdict, never for their runtime)
-2. **Project card**: banned list and expected runtimes, referenced from the project robustness card by filename
-
-See `PROMPTS_ROBUSTNESS_GUIDES.md` for the clause template, findings-card mechanism, verification depth, and lessons from a harness rewrite session; @skills:terminal-robustness for mechanisms, safe command patterns, and robustness card templates. Verify against PRMT-HS-01 through PRMT-HS-08 and PRMT-RB-01 through PRMT-RB-07 in `PROMPTS_RULES.md`.
-
-### Hang-Safety Clause Template
-
-The authoritative clause template lives in `PROMPTS_ROBUSTNESS_GUIDES.md` Section 2 - card-driven: the banned list and expected runtimes come from the project robustness card (`__CARD_[TOPIC]-Robustness.md`), never inlined into the prompt.
+See `PROMPTS_ROBUSTNESS_GUIDES.md` for the standing-constraints template, findings-card mechanism, verification depth, and lessons from a harness rewrite session; @skills:terminal-robustness for mechanisms, safe command patterns, and robustness card templates. Verify against PRMT-HS-01 through PRMT-HS-08 and PRMT-RB-01 through PRMT-RB-07 in `PROMPTS_RULES.md`.
 
 ### Common Hang Risks
 
@@ -380,11 +375,11 @@ When a prompt changes code that has an associated spec, the Verify section must 
 
 **Example**: A prompt changing token expiration from 30 to 60 minutes in `src/auth/issuer.ts` must verify: "Check `_SPEC_Auth.md` section 3.2 (Token Expiration) still matches the new 60-minute TTL. Update spec if drifted." (PRMT-HS-10)
 
-## 6i. Session Anchor in Prompts
+## 6i. File Scope in Prompts
 
 When multiple prompt sequences execute in parallel (e.g., two execution engine instances running different sequences), the agent may resolve relative file references against the wrong session folder. This is session spill — the agent "forgets" which session it operates in and starts reading or writing files in a different session.
 
-The Session Anchor (PRMT-SC-08) prevents this by declaring the absolute session folder and working folder in every prompt. The anchor is placed after the Prompt Marker and empty line, before the context-loading directive:
+The file-scope rule lives in card 00 `__CARD_00-Rules.md` section "Standing constraints": all file operations stay within the prompt's declared working folder unless an absolute path outside it is named in the prompt. The prompt declares its session folder and working folder after the Prompt Marker and empty line, before the context-loading directive:
 
 ```
 01-ApiMod-Setup [ 02 / 03 ] - P2-S1 Implement API module
@@ -395,11 +390,11 @@ Working folder: `E:\Dev\ProjectX\_2026-10-18_SecurityRemediation\T01_AuthFix`
 Read `__CARD_00-Rules.md`...
 ```
 
-**Placement rationale**: The agent reads its identity (Prompt Marker), then its location (Session Anchor), then its inputs (context-loading directive), then its task (objective). Location comes before inputs because the agent must know WHERE to resolve file references before it reads them.
+**Placement rationale**: The agent reads its identity (Prompt Marker), then its location (session/working folder), then its inputs (context-loading directive), then its task (objective). Location comes before inputs because the agent must know WHERE to resolve file references before it reads them.
 
 **When working folder differs from session folder**: If the prompt operates inside a `T##_` or `S##_` subfolder, the working folder is the subfolder path. If no subfolder is active, working folder equals the session folder.
 
-**Working-folder constraint**: Implementation prompts include "All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt" as the first constraint. This makes the anchor enforceable — not just a hint the agent might ignore, but a boundary it must respect.
+**Working-folder constraint**: The working-folder constraint is part of card 00 "Standing constraints"; the prompt references it through the standing-constraints line. This makes the anchor enforceable — not just a hint the agent might ignore, but a boundary it must respect.
 
 **`/write-prompts` responsibility**: The workflow resolves both paths from the current session context at write time and inserts them into every prompt. The prompt author does not need to determine the paths manually.
 
@@ -604,28 +599,28 @@ Before considering the prompts file complete:
 - [ ] Format-critical prompts use examples instead of prose descriptions (PRMT-CT-07)
 - [ ] Commentary notes wrapped in HTML comments (`<!-- ... -->`), headings as plain Markdown (PRMT-FT-04)
 - [ ] Each prompt has a self-contained opening: context-loading directive, "treat earlier conversation as compacted", step identifier (PRMT-SC-01)
-- [ ] Each prompt declares absolute session folder and working folder after the Prompt Marker (PRMT-SC-08); implementation prompts include working-folder constraint
+- [ ] Each prompt declares absolute session folder and working folder after the Prompt Marker; file-scope constraint lives in card 00 "Standing constraints"
 - [ ] No prompt references "the previous step" or "as discussed above" without naming where output lives in a file (PRMT-SC-02)
-- [ ] Implementation prompts include idempotency constraint: re-running must not corrupt state or waste cost (PRMT-SC-03)
+- [ ] Card 00 has "Standing constraints"; each implementation prompt has the two inline lines (PRMT-ST-02)
 - [ ] Max 10 implementation prompts per file; longer sequences continue in the next numbered file, each ending with a final checkpoint (PRMT-SC-04)
 - [ ] Frontmatter specifies effort level; prompt count matches effort budget (PRMT-SC-05)
-- [ ] Prompt count, checkpoints, and scope guard follow Section 1g; opening commentary states model row, Generation, effective rung, explicitness level, Items, task HWH, prompt count, cost (PRMT-SC-05)
+- [ ] Prompt count, checkpoints, and scope guard follow Section 1g; opening commentary states model row, Generation, effective rung, explicitness level, Items, task HWH, prompt count, fixed overhead per prompt, cost (PRMT-SC-05)
 - [ ] Prompt sequences from planning documents reference the document by filename and step ID (PRMT-SC-06)
 - [ ] Workflow invocations grouped by assessed load against the run budget; no prompt overloaded with several heavy workflows, none underloaded with one light workflow; grouping rationale stated in commentary (PRMT-SC-07)
 - [ ] Implementation prompts include execution authority constraint: "Execute without asking for confirmation" (PRMT-EX-03)
 - [ ] Agent does not self-execute the prompt file (PRMT-EX-02): file is delivered, not run in one response
-- [ ] Every implementation prompt includes the one-line hang-safety clause referencing `agent-behavior.md` and the robustness card (PRMT-HS-01, PRMT-HS-02)
 - [ ] Expected runtimes live in the robustness card; no prompt sets a time limit or restates hang-verdict or cleanup procedures (PRMT-HS-03, PRMT-HS-04, PRMT-HS-05)
-- [ ] Every implementation prompt includes exactly one runtime-check line naming the Fails card (PRMT-RB-08)
-- [ ] Final checkpoint promotes the Fails card "Never again" lines to the robustness card banned list (PRMT-SQ-04)
+- [ ] Card `## Agent tool limits` equals the writing agent's rule (PRMT-HS-11)
+- [ ] Cascade site ban for German law prompts (`PROMPTS_ROBUSTNESS_GUIDES.md` Section 2a)
 - [ ] No interactive commands: no stdin reads, pagers, unbounded children, 2>&1 blocking (PRMT-HS-06)
+- [ ] Card 00 protocol has `start`, findings edit, `end` (PRMT-RB-06)
+- [ ] `--prior` and `--paths` written into each implementation prompt (FR-55)
 - [ ] Verification names specific test files when code changes affect tests (PRMT-HS-07)
 - [ ] Verification includes residual sweeps when concepts are removed (PRMT-HS-07)
 - [ ] Dependent prompts verify prior step is done before proceeding (PRMT-HS-08)
 - [ ] Findings card designated for the sequence (PRMT-RB-01)
-- [ ] Every implementation prompt includes a Findings card directive (PRMT-RB-02)
-- [ ] Findings card loaded at prompt startup for unresolved entries (PRMT-RB-03)
-- [ ] Glitches filed in findings card before end-of-prompt commit (PRMT-RB-04)
+- [ ] Findings card loaded from `prompt-protocol.py start` output for unresolved entries (PRMT-RB-03)
+- [ ] Glitches filed in findings card before end-of-prompt commit; each entry has six fields (PRMT-RB-04, PRMT-RB-05)
 - [ ] Session PROBLEMS.md records deferred problems, not detailed glitch logs (PRMT-RB-07)
 - [ ] No shell commands for file search/read in prompt bodies — agent tools only (PRMT-CT-12)
 - [ ] No contradictions between prompts in the same file (PRMT-SQ-01)

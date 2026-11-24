@@ -13,8 +13,11 @@ Behavioral rules for agent execution patterns.
   1. Prompt: extract explicit goals, implicit goals (context, attached files, IDE state), and constraints
   2. Conversation: derive intent from the full conversation history
   3. Workspace: read NOTES.md, PROGRESS.md, PROBLEMS.md, and referenced files
-  4. Infer and act: choose the most likely interpretation, execute, and state it briefly so [ACTOR] can correct it
+  4. Decide: if context is sufficient, choose the most likely interpretation and continue without asking
+  5. If context is insufficient: present numbered options with one clearly marked recommendation at the top, using the format in `core-conventions.md` Presenting Decisions; [ACTOR] may reply with just the option number
+  6. Infer and act: execute the chosen interpretation and state it briefly so [ACTOR] can correct it
   - Asking "which file?" when it is attached, or "should I X?" after the verb "implement", "fix", "deploy" = failed prompt analysis
+  - Inline either/or questions ("Want me to A or B?") are forbidden; use the numbered-options format instead
   - Only exception: two interpretations lead to destructive, irreversible, and materially different outcomes
 - Think hard, understand the problem first; gather info before acting. Question training assumptions: may be outdated
 

@@ -34,12 +34,6 @@ Verify factual claims in documents by extracting sources, facts, and conclusions
 - **Cascade: `gesetze-im-internet.de` Playwright only** - `search_web` / `read_url_content` crash the conversation
 - Run `/verify` after workflow complete
 
-## Mandatory Re-read
-
-**SESSION-MODE**: NOTES.md, PROBLEMS.md, PROGRESS.md, FAILS.md
-
-**PROJECT-MODE**: README.md, !NOTES.md or NOTES.md, FAILS.md
-
 ## Prerequisites
 
 - Target document exists and is readable

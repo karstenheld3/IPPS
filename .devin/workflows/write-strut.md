@@ -27,7 +27,8 @@ Read `PROMPTSYSTEM_AGENTIC_ENGLISH.md` from the @skills:promptsystem skill folde
 ## Step 2: Determine Location
 
 STRUT plans go to:
-- `_agentwork/__STRUT_[TOPIC].md` - Standalone scaffolding file in the working folder (default, deleted by `/cleanup`)
+- `_STRUT_[TOPIC].md` in the working folder - when the user requests the STRUT (`/write-strut`, deliverable)
+- `_agentwork/__STRUT_[TOPIC].md` - when a workflow creates it (scaffolding, deleted by `/cleanup`)
 - `_IMPL_*.md` - Embedded in implementation plans
 - `_TASKS_*.md` - Embedded in task plans
 

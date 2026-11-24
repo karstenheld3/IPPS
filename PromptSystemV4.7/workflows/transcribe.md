@@ -48,6 +48,7 @@ Apply to ALL contexts before any context-specific steps.
 ## Parameters
 
 - **[PDF]** - Path or URL to a PDF file, or a folder containing PDFs
+- **[IMAGE]** - Single image file (`--input-file`) or folder of images (`--input-folder`) for direct transcription; uses the existing image path unchanged
 - **[WORKING_FOLDER]** - Session folder if a session is active, otherwise workspace folder
 - **[KEYS_FILE]** - Default `[WORKSPACE_FOLDER]/../.tools/.api-keys.txt`
 - **[MODEL]** - Default `gpt-5.4-nano`
@@ -164,3 +165,11 @@ Retry policy per failed guard:
 # CONTENT RULES
 
 Apply to ALL transcription output regardless of mode. All content formatting rules live in `[AGENT_FOLDER]/skills/llm-tools/transcription/prompts/transcription.md`. Read that file for the exact format; do not duplicate it here. Quality criteria for scoring a transcription: `prompts/judge.md`.
+
+## Document History
+
+**[2026-11-24 19:15]**
+- Rewrote workflow per IS-26: Parameters, Modes A/B/C, single runner call for Mode A, Mode B prepare/Judgement/finish, On Guard Failure, removed PowerShell stitch and long-document strategy.
+
+**[2026-09-12 09:00]**
+- Initial transcription workflow created

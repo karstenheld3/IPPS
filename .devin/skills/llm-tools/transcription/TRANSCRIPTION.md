@@ -84,6 +84,8 @@ Tested on EU AI Act (144 pages, German legal text, 2024-02-04):
 
 **For legal documents**: Use `--model gpt-5-mini --dpi 120` to avoid factual errors that could have regulatory consequences. The 120 DPI setting provides optimal balance between image quality and processing speed for document transcription.
 
+**Note**: `gpt-5-mini` retires 2026-12-11 (OpenAI deprecation). The script default (`DEFAULT_MODEL` in `transcribe-image-to-markdown.py`) is now `gpt-5.4-nano` - same generation rung, cheaper, not yet benchmarked against this EU AI Act test set. Re-run this benchmark before relying on the table above for `gpt-5.4-nano`.
+
 ## Configuration
 
 API keys via `--keys-file [API_KEYS_FILE]` (default `.env` in working directory) or environment variables:

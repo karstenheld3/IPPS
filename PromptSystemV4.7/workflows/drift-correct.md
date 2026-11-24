@@ -32,12 +32,6 @@ Usage:
 6. Spend full budget on thorough correction. Each fix must be verified before moving on.
 7. Update tracking files (PROGRESS.md, NOTES.md) after significant corrections.
 
-## Mandatory Re-read
-
-**SESSION-MODE**: NOTES.md, PROBLEMS.md, PROGRESS.md, FAILS.md
-
-**PROJECT-MODE**: !NOTES.md or NOTES.md, FAILS.md
-
 ## Prerequisites
 
 - `__DRIFT_[TOPIC].md` exists with Status: IN_PROGRESS or BLOCKED → proceed (resume correction)

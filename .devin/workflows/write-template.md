@@ -47,12 +47,6 @@ This workflow has two branches. Determine the branch from the user's request:
 
 Prompts Template files are hybrid artifacts: their structure follows TMPL-* rules (XML comments, placeholders, full example), while their content (fenced prompts) follows PRMT-* rules (fence depth, separators, objective/constraints/verify pattern). Both rule sets are verified in Phase 6.
 
-## Mandatory Re-read
-
-**SESSION-MODE**: NOTES.md, PROBLEMS.md, PROGRESS.md, FAILS.md
-
-**PROJECT-MODE**: !NOTES.md or NOTES.md, FAILS.md
-
 # EXECUTION
 
 ## Phase 1: Collect Context

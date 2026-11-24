@@ -38,15 +38,15 @@ Create `_PROMPTS_[NN]-[Topic].md` files containing an ordered list of prompts. E
 - **Leverage existing workflows** (PRMT-CT-11): Before writing prompts, scan `[AGENT_FOLDER]/workflows/` frontmatters to find workflows relevant to the task. Load matching workflows entirely. Design prompts that reference or invoke existing workflows instead of reinventing their logic in prompt prose. If user explicitly requests prompt system independence, omit `prompt_system` from frontmatter (PRMT-FT-09) and do not reference workflows.
 - **NEVER self-execute prompt files** (PRMT-EX-02): After writing a prompt file, deliver it to the user or execution engine. Do NOT run all prompts in a single response. Each prompt is a separate turn for an execution engine (Lana, headless runner). Self-executing circumvents per-turn context engineering and compute allocation, defeating the purpose of prompt files.
 - **Execution authority** (PRMT-EX-03): Prompts in `_PROMPTS_*.md` files carry implicit execution authority. Agent must complete without asking for confirmation. Confirmation pauses hang the sequence.
-- **Session Anchor** (PRMT-SC-08): Every prompt must declare absolute session folder and working folder after the Prompt Marker. Implementation prompts include "All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt" as first constraint. `/write-prompts` resolves both paths from the current session context at write time.
+- **Session Anchor** (PRMT-SC-08): Every prompt must declare absolute session folder and working folder after the Prompt Marker. The file-scope rule lives in `__CARD_00-Rules.md` section "Standing constraints" and is referenced with the standing-constraints line. `/write-prompts` resolves both paths from the current session context at write time.
 - **Self-contained prompts** (PRMT-SC-01): Every prompt must start with a context-loading directive, "treat earlier conversation as compacted" statement, and step identifier. No prompt may reference "the previous step" without naming where output lives in a file (PRMT-SC-02).
-- **Idempotency constraints** (PRMT-SC-03): Implementation prompts must include "re-running this prompt must not corrupt state or waste cost" in constraints.
+- **Idempotency constraints** (PRMT-SC-03): The idempotency rule lives in `__CARD_00-Rules.md` section "Standing constraints". Implementation prompts reference it with the standing-constraints line.
 - **Chain length limit** (PRMT-SC-04): Max 10 implementation prompts per file (verification checkpoints do not count). Longer sequences continue in the next numbered prompts file.
 - **Effort-based partitioning** (PRMT-SC-05): Frontmatter must specify `effort` level. Prompt count must match effort budget (low effort = more tightly scoped prompts, high effort = fewer broader prompts). Take `context_window_size`, supported effort levels, Generation, Items, and Notes (scope guard) from `MODEL_INVENTORY.md`. See `PROMPTS_GUIDES.md` Sections 1c and 1g.
 - **Planning document anchor** (PRMT-SC-06): Prompt sequences from planning documents (TASKS, STRUT) must reference the document by filename and step ID. See `PROMPTS_GUIDES.md` Section 1d.
 - **Load-based workflow partitioning** (PRMT-SC-07): Prompts invoking workflows must group invocations by assessed load against the run budget. See `PROMPTS_GUIDES.md` Section 1f for the assessment procedure.
-- **Hang-safety clause** (PRMT-HS-01): Every implementation prompt MUST include the one-line hang-safety clause in Constraints, referencing `agent-behavior.md` Terminal Hang Prevention and the project robustness card (bans, expected runtimes); never restate monitoring, hang-verdict, or kill procedures, and never give a command a time limit. If no card exists, create one from the agent's `ROBUSTNESS_CARD_TEMPLATE.md` (@skills:terminal-robustness). Clause template: `PROMPTS_ROBUSTNESS_GUIDES.md` Section 2.
-- **Runtime check and Fails card** (PRMT-RB-08): Reuse the working folder's `_agentwork/__CARD_[TOPIC]-Fails.md`, else create it from the Fails block of `ROBUSTNESS_CARD_SKELETON.md`. Every implementation prompt carries exactly one `Runtime check:` line (template: `PROMPTS_ROBUSTNESS_GUIDES.md` Section 2b).
+- **Standing constraints** (PRMT-ST-02): Every implementation prompt MUST include "Execute without asking for confirmation" and "Standing constraints: `__CARD_00-Rules.md` section \"Standing constraints\"". Hang-safety, runtime checks, findings card, and file-scope rules live in that section.
+- **Start/End protocol** (PRMT-RB-06): Every implementation prompt MUST call `prompt-protocol.py start` before work and `prompt-protocol.py end` before finishing, with `--prior` and `--paths` values (FR-55). The findings card is loaded from the `start` output.
 - **Agent tool limits** (PRMT-HS-11): You (the writer) are assumed to be the executor. Copy your agent-specific rule file, section Tool-Call Payload Limit (if absent, `tools-and-skills.md` Large File Writes), verbatim into the robustness card `## Agent tool limits`. File-writing prompts reference the card; never restate token numbers. See `PROMPTS_ROBUSTNESS_GUIDES.md` Section 2a.
 - **Verification specificity** (PRMT-HS-07): Verification sections must name specific test files when code changes affect tests, include residual sweeps when concepts are removed, and confirm prior steps when dependencies exist.
 - **Prior-step verification** (PRMT-HS-08): Dependent prompts must verify the prior step is done before proceeding.
@@ -86,11 +86,13 @@ This workflow has two modes. Determine the mode from the user's request:
 
 Read `PROMPTS_GUIDES.md` from @skills:write-documents. Classify the task, decide decomposition, plan state flow between prompts.
 
-**Hang-safety planning**: Read `PROMPTS_ROBUSTNESS_GUIDES.md` from @skills:write-documents for the clause template. Then load @skills:terminal-robustness (agent variant per SKILL.md dispatch). If a robustness card (`_agentwork/__CARD_*-Robustness.md`) exists, build the hang-safety clause from its banned list and expected runtimes. If not, copy the agent's `ROBUSTNESS_CARD_TEMPLATE.md` to `_agentwork/__CARD_[TOPIC]-Robustness.md` of the current working folder, extend it with project-specific entries (commands that wait on stdin, launch pagers, run unbounded children), and use it. The clause references the card by filename instead of repeating the full list. Copy your own Tool-Call Payload Limit section verbatim into the card `## Agent tool limits` (PRMT-HS-11); on an existing card, refresh that section from the rule.
+**Card 00 planning**: Create or update `__CARD_00-Rules.md` in the working folder. Section "Standing constraints" must name the findings card (`__CARD_[TOPIC]-Findings.md`), Fails card (`__CARD_[TOPIC]-Fails.md`), robustness card (`__CARD_[TOPIC]-Robustness.md`), file-scope rule, idempotency rule, and the hang-safety/runtime-check one-liners. See `PROMPTS_ROBUSTNESS_GUIDES.md` Section 3 and `PROMPTS_EXAMPLE_01-SelfContainedSequence.md` for the card 00 template. The prompt references this section with one line; never inline the mechanical rules.
 
-**Fails-card planning**: Reuse `_agentwork/__CARD_[TOPIC]-Fails.md` of the working folder if it exists (earlier sequences and chat tasks recorded there); else create it from the Fails block of `ROBUSTNESS_CARD_SKELETON.md` (empty "Never again" list, no entries). Every implementation prompt carries the `Runtime check:` line naming this card. The final checkpoint of each prompts file promotes its "Never again" lines to the robustness card banned list.
+**Robustness-card planning**: Load @skills:terminal-robustness (agent variant per SKILL.md dispatch). If a robustness card (`_agentwork/__CARD_[TOPIC]-Robustness.md`) exists, refresh it. If not, copy the agent's `ROBUSTNESS_CARD_TEMPLATE.md` to `_agentwork/__CARD_[TOPIC]-Robustness.md`, extend it with project-specific banned commands and expected runtimes, and copy your Tool-Call Payload Limit section verbatim into the card `## Agent tool limits` (PRMT-HS-11).
 
-**Findings-card planning**: Designate a `_agentwork/__CARD_[TOPIC]-Findings.md` card for the sequence. Every implementation prompt includes a `Findings card:` directive pointing to this card. The card is loaded at prompt startup and updated at end-of-prompt with content glitches, spec-code mismatches, and unexpected findings (command failures go to the Fails card). Session PROBLEMS.md records problems that must be approached later (blockers, prompts stopped by a repeated failure, deferred issues).
+**Fails-card planning**: Reuse `_agentwork/__CARD_[TOPIC]-Fails.md` of the working folder if it exists; else create it from the Fails block of `ROBUSTNESS_CARD_SKELETON.md` (empty "Never again" list, no entries). The "Never again" lines are read by `prompt-protocol.py start` and promoted to the robustness card banned list at the final checkpoint.
+
+**Findings-card planning**: Designate a `_agentwork/__CARD_[TOPIC]-Findings.md` card for the sequence. `prompt-protocol.py start` loads unresolved titles from this card and emits them as `DATA: findings=...`. Glitches are filed in this card before `prompt-protocol.py end`. Session PROBLEMS.md records problems that must be approached later.
 
 **Effort-based partitioning**: Read the frontmatter `effort` level (PRMT-SC-05). Scope prompts to the effort budget: at low effort, each prompt handles one file or one edit; at high effort, a single prompt can handle multi-file analysis and implementation. Match prompt count to effort level. See `PROMPTS_GUIDES.md` Section 1c.
 
@@ -145,14 +147,15 @@ Planning document: [TASKS or STRUT filename], step [ID].
 First prompt text. Plain instruction, no code blocks inside.
 
 Constraints:
-- All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt
 - [What NOT to do]
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: commands per `agent-behavior.md` Terminal Hang Prevention (supervised runner); bans and expected runtimes per `_agentwork/__CARD_[TOPIC]-Robustness.md`.
-- Runtime check: before each command state the expected seconds and check the "Never again" list in `_agentwork/__CARD_[TOPIC]-Fails.md`; while it runs read the `ALIVE` lines in the runner log and end it only on a hang verdict, never for its runtime; after it compare with `elapsed=`; on KILLED, ERROR, unexpected exit, or elapsed above both 3x expected and expected + 30 s, write a Fails card entry at once, fix the root cause, continue (a finished slow command is never re-run); same failure twice in this prompt: stop with a PROBLEMS.md entry naming the Fails entry ID.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: [Machine-checkable done criteria]
+
+Start: Run `prompt-protocol.py start --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --card __CARD_[TOPIC]-Findings.md --prior [prior paths]`
+
+End: Run `prompt-protocol.py end --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --paths [changed paths]`
 ```
 
 ---
@@ -176,14 +179,15 @@ print("hello")
 ```
 
 Constraints:
-- All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt
 - [What NOT to do]
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: commands per `agent-behavior.md` Terminal Hang Prevention (supervised runner); bans and expected runtimes per `_agentwork/__CARD_[TOPIC]-Robustness.md`.
-- Runtime check: before each command state the expected seconds and check the "Never again" list in `_agentwork/__CARD_[TOPIC]-Fails.md`; while it runs read the `ALIVE` lines in the runner log and end it only on a hang verdict, never for its runtime; after it compare with `elapsed=`; on KILLED, ERROR, unexpected exit, or elapsed above both 3x expected and expected + 30 s, write a Fails card entry at once, fix the root cause, continue (a finished slow command is never re-run); same failure twice in this prompt: stop with a PROBLEMS.md entry naming the Fails entry ID.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: [Observable success criteria]
+
+Start: Run `prompt-protocol.py start --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --card __CARD_[TOPIC]-Findings.md --prior [prior paths]`
+
+End: Run `prompt-protocol.py end --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --paths [changed paths]`
 ````
 
 ---
@@ -225,14 +229,15 @@ Planning document: [TASKS or STRUT filename], step [ID].
 Third implementation prompt.
 
 Constraints:
-- All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt
 - [What NOT to do]
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: commands per `agent-behavior.md` Terminal Hang Prevention (supervised runner); bans and expected runtimes per `_agentwork/__CARD_[TOPIC]-Robustness.md`.
-- Runtime check: before each command state the expected seconds and check the "Never again" list in `_agentwork/__CARD_[TOPIC]-Fails.md`; while it runs read the `ALIVE` lines in the runner log and end it only on a hang verdict, never for its runtime; after it compare with `elapsed=`; on KILLED, ERROR, unexpected exit, or elapsed above both 3x expected and expected + 30 s, write a Fails card entry at once, fix the root cause, continue (a finished slow command is never re-run); same failure twice in this prompt: stop with a PROBLEMS.md entry naming the Fails entry ID.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: [Machine-checkable done criteria]
+
+Start: Run `prompt-protocol.py start --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --card __CARD_[TOPIC]-Findings.md --prior [prior paths]`
+
+End: Run `prompt-protocol.py end --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --paths [changed paths]`
 ```
 
 ---
@@ -251,14 +256,15 @@ Planning document: [TASKS or STRUT filename], step [ID].
 Fourth implementation prompt.
 
 Constraints:
-- All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt
 - [What NOT to do]
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: commands per `agent-behavior.md` Terminal Hang Prevention (supervised runner); bans and expected runtimes per `_agentwork/__CARD_[TOPIC]-Robustness.md`.
-- Runtime check: before each command state the expected seconds and check the "Never again" list in `_agentwork/__CARD_[TOPIC]-Fails.md`; while it runs read the `ALIVE` lines in the runner log and end it only on a hang verdict, never for its runtime; after it compare with `elapsed=`; on KILLED, ERROR, unexpected exit, or elapsed above both 3x expected and expected + 30 s, write a Fails card entry at once, fix the root cause, continue (a finished slow command is never re-run); same failure twice in this prompt: stop with a PROBLEMS.md entry naming the Fails entry ID.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: [Machine-checkable done criteria]
+
+Start: Run `prompt-protocol.py start --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --card __CARD_[TOPIC]-Findings.md --prior [prior paths]`
+
+End: Run `prompt-protocol.py end --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --paths [changed paths]`
 ```
 
 ---
@@ -300,13 +306,14 @@ Planning document: [TASKS or STRUT filename], step [ID].
 Final verification prompt. Run the full test suite to confirm no regressions.
 
 Constraints:
-- All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: commands per `agent-behavior.md` Terminal Hang Prevention (supervised runner); bans and expected runtimes per `_agentwork/__CARD_[TOPIC]-Robustness.md`.
-- Runtime check: before each command state the expected seconds and check the "Never again" list in `_agentwork/__CARD_[TOPIC]-Fails.md`; while it runs read the `ALIVE` lines in the runner log and end it only on a hang verdict, never for its runtime; after it compare with `elapsed=`; on KILLED, ERROR, unexpected exit, or elapsed above both 3x expected and expected + 30 s, write a Fails card entry at once, fix the root cause, continue (a finished slow command is never re-run); same failure twice in this prompt: stop with a PROBLEMS.md entry naming the Fails entry ID.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: Run `bun test --timeout 20000` (per-test timeout; expected runtime of the full suite from the robustness card). All tests pass.
+
+Start: Run `prompt-protocol.py start --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --card __CARD_[TOPIC]-Findings.md --prior [prior paths]`
+
+End: Run `prompt-protocol.py end --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --paths [changed paths]`
 ```
 `````
 
@@ -372,10 +379,11 @@ Check output against all PRMT-* rules in `PROMPTS_RULES.md`:
 - [ ] Structure (ST): PRMT-ST-01 through PRMT-ST-05
 - [ ] Sequence (SQ): PRMT-SQ-01 through PRMT-SQ-05
 - [ ] Content (CT): PRMT-CT-01 through PRMT-CT-14
-- [ ] Self-Contained (SC): PRMT-SC-01 (self-contained opening), PRMT-SC-02 (no conversation dependency), PRMT-SC-03 (idempotency constraint), PRMT-SC-04 (max 10 implementation prompts per file), PRMT-SC-05 (effort and model specification, model-data checks against the `MODEL_INVENTORY.md` row), PRMT-SC-06 (planning document reference), PRMT-SC-08 (session anchor with absolute paths)
+- [ ] Self-Contained (SC): PRMT-SC-01 (self-contained opening), PRMT-SC-02 (no conversation dependency), PRMT-SC-03 (idempotency via card 00), PRMT-SC-04 (max 10 implementation prompts per file), PRMT-SC-05 (effort and model specification, model-data checks against the `MODEL_INVENTORY.md` row), PRMT-SC-06 (planning document reference), PRMT-SC-08 (session anchor with absolute paths)
 - [ ] Execution (EX): PRMT-EX-01 (one prompt per turn), PRMT-EX-02 (no self-execution), PRMT-EX-03 (execution authority)
-- [ ] Hang Safety (HS): PRMT-HS-01 through PRMT-HS-11
-- [ ] Robustness (RB): PRMT-RB-01 through PRMT-RB-08 (findings card designated, directive in every implementation prompt, card read at startup, glitches filed before commit, entry format, card system integration, PROBLEMS.md distinction, Fails card + one runtime-check line per implementation prompt)
+- [ ] Standing Constraints (ST): PRMT-ST-02 (two inline lines in every implementation prompt)
+- [ ] Hang Safety (HS): PRMT-HS-01 through PRMT-HS-11 (rules live in card 00)
+- [ ] Robustness (RB): PRMT-RB-01 through PRMT-RB-08 (findings card designated in card 00, start/end protocol calls in every implementation prompt, glitches filed before `end`, entry format, card system integration, PROBLEMS.md distinction, Fails card used by `start`)
 - [ ] Naming (NM): PRMT-NM-01 (filename pattern `_PROMPTS_[NN]-[Topic].md`), PRMT-NM-02 (Topic describes purpose), PRMT-NM-03 ([NN] zero-padded sequence number), PRMT-NM-04 (Topic contains domain prefix ensuring [NN]-[Topic] uniqueness across session; topic under 30 chars)
 
 ### Step 5b: Workflow Call Formatting Pass
