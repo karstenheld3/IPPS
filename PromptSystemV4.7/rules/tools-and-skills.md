@@ -19,6 +19,8 @@ Before executing any multi-step operation (file processing, deployment, transcri
 3. **If workflow/skill exists**: MUST follow it step-by-step. No improvisation, no shortcuts.
 4. **If not found**: Proceed with best judgment
 
+**Near-miss check**: a narrower workflow description doesn't rule it out. Check its "Required Skills" `SKILL.md` files before concluding no match - the skill may support more than the workflow text says.
+
 Before installing Python or PowerShell modules: Check existing skills and workflows for established dependencies, venvs, and tool preferences first.
 
 Violation = automatic CRITICAL in FAILS.md. No exceptions.
@@ -57,6 +59,8 @@ Workflow calls (`/deep-research`, `/go`, `/verify`, etc.) MUST be standalone lin
 
 Skills are in `[AGENT_FOLDER]/skills/`. Each has a `SKILL.md` with usage instructions. The agent MUST discover available skills by listing the `[AGENT_FOLDER]/skills/` directory and reading each `SKILL.md` frontmatter `description` field. Do not rely on a hardcoded list - skills may be added, removed, or customized per workspace.
 
+**Non-text input**: images, screenshots, scans, audio, or video input makes this scan mandatory before any ad-hoc/manual handling - never skip it because the task looks simple.
+
 ## Tool Locations
 
 Executable tools outside the workspace:
@@ -85,6 +89,12 @@ The Devin / Cascade chat panel renders a backticked workspace-relative path as a
 - If a multi-edit tool is available, prefer it: multiple small edits in one tool call are more reliable than one large write
 - The agent-specific rule file may override this section in its section Tool-Call Payload Limit
 - This section (or the agent-specific override) is the single source for agent-tool limits. Prompt sequences copy it verbatim into the robustness card `## Agent tool limits` (PRMT-HS-11); prompts never restate token numbers
+
+## Unicode and Encoding
+
+**Goal**: Keep non-ASCII characters intact across file reads, writes, tool calls, and folder creation.
+
+Unicode and encoding rules live in @skills:coding-conventions `UNICODE_RULES.md` (file I/O, BOM, normalization, process boundaries). Reference that skill when writing, reviewing, or debugging code that handles non-ASCII text.
 
 ## Batch Operations
 
