@@ -1,26 +1,51 @@
 # Runs one agent tmp script inside a process-tree container and writes a log the agent reads with read_file.
 # No deadline: work that makes progress runs to its end. The runner reports liveness (ALIVE lines); the agent decides whether the script hangs.
 # Containment is done by processkit (Windows Job Object); this script only wires it: log, empty stdin, unbuffered output, exit code, stop file.
-# Usage: pwsh -NoProfile -NonInteractive -File [AGENT_FOLDER]/skills/terminal-robustness/run-supervised.ps1 -Script _agentwork/.tmp_[purpose].ps1 -Expected 60 -Topic [TOPIC]
-# Writes beside the script (live while running): .tmp_[purpose]_log.txt (START, ALIVE every -AliveSeconds, one end line: DONE, KILLED, or ERROR), _out.txt, _err.txt (UTF-8)
-# End a hang: create .tmp_[purpose]_stop.txt (first line = reason); the runner kills the whole process tree and writes KILLED
-# Kill script: .tmp_kill_[Topic].ps1 beside the script (.tmp_kill.ps1 without -Topic) holds one line per running runner call of that topic (living process IDs of its tree).
-# -Topic names the source (prompt file or STRUT topic), so several sequences sharing one _agentwork folder keep separate kill scripts. The runner removes its line at the end and deletes the empty file.
+# Usage: runner parameters first (named), then the script's own arguments without a keyword:
+#   pwsh -NoProfile -NonInteractive -File [AGENT_FOLDER]/skills/terminal-robustness/run-supervised.ps1 -Script [script] -Expected 60 -Topic [TOPIC] -LogFolder _agentwork --input-pdf "C:\a b.pdf" --phase run
+# Reserved flag names: a script flag must never equal or abbreviate a runner parameter (Script, Expected, AliveSeconds, Topic, ProcessKit, LogFolder, Arguments)
+#   or a PowerShell common parameter (Verbose, Debug, ErrorAction, WarningAction, InformationAction, ProgressAction, ErrorVariable, WarningVariable, InformationVariable, OutVariable, OutBuffer, PipelineVariable).
+# -LogFolder empty (default): file names derive from the script path without extension, as before.
+# -LogFolder set: a folder is created there; file name = '.tmp_' + script base name (leading '.tmp_' stripped) + '_' + HHmmss, with a 'b'..'z' suffix on a same-second collision; the kill script lives in that folder too.
+# Writes beside $base (live while running): _log.txt (START, ALIVE every -AliveSeconds, one end line: DONE, KILLED, or ERROR), _out.txt, _err.txt (UTF-8)
+# End a hang: create [base]_stop.txt (first line = reason); the runner kills the whole process tree and writes KILLED
+# Kill script: .tmp_kill_[Topic].ps1 in the folder of $base (.tmp_kill.ps1 without -Topic) holds one line per running runner call of that topic (living process IDs of its tree).
+# -Topic names the source (prompt file or STRUT topic), so several sequences sharing one folder keep separate kill scripts. The runner removes its line at the end and deletes the empty file.
 # After a cancelled runner the line stays: `pwsh -NoProfile -File .tmp_kill_[Topic].ps1` ends the leftover processes (agent or human); the next runner start in the folder logs LEFTOVER while they live
 # Exit codes: script exit code; 124 = killed on stop file; 2 = runner error before start (ERROR line)
+[CmdletBinding(PositionalBinding = $false)]
 param(
   [Parameter(Mandatory)][string]$Script,
   [int]$Expected = 0,
   [int]$AliveSeconds = 30,
   [string]$Topic = '',
-  [string]$ProcessKit = ''
+  [string]$ProcessKit = '',
+  [string]$LogFolder = '',
+  [Parameter(ValueFromRemainingArguments)][string[]]$Arguments = @()
 )
 $ErrorActionPreference = 'Stop'
 $scriptPath = [System.IO.Path]::GetFullPath($Script, (Get-Location).Path)
-$base = $scriptPath -replace '\.(ps1|py)$', ''
+if ($LogFolder) {
+  $logFolderPath = [System.IO.Path]::GetFullPath($LogFolder, (Get-Location).Path)
+  if (-not (Test-Path -LiteralPath $logFolderPath)) {
+    try { $null = New-Item -ItemType Directory -Path $logFolderPath -Force } catch { Write-Output "ERROR reason=logfolder-not-creatable log="; exit 2 }
+  }
+  $scriptBaseName = (Split-Path -Leaf $scriptPath) -replace '\.(ps1|py)$', '' -replace '^\.tmp_', ''
+  $stamp = Get-Date -Format 'HHmmss'
+  $base = $null
+  # Reserve the name atomically (CreateNew throws if another parallel runner just claimed it): avoids a Test-Path/write race between two same-second calls
+  foreach ($suffix in @('') + @([char[]]('b'..'z') | ForEach-Object { [string]$_ })) {
+    $candidate = Join-Path $logFolderPath ".tmp_${scriptBaseName}_${stamp}${suffix}"
+    try { $reserveStream = [System.IO.File]::Open("${candidate}_log.txt", 'CreateNew', 'Write'); $reserveStream.Dispose(); $base = $candidate; break }
+    catch [System.IO.IOException] { continue }
+  }
+  if (-not $base) { Write-Output 'ERROR reason=name-collision log='; exit 2 }
+} else {
+  $base = $scriptPath -replace '\.(ps1|py)$', ''
+}
 $logFile = "${base}_log.txt"; $outFile = "${base}_out.txt"; $errFile = "${base}_err.txt"; $inFile = "${base}_in.txt"; $stopFile = "${base}_stop.txt"
 $killName = if ($Topic -replace '[^\w-]', '') { ".tmp_kill_$($Topic -replace '[^\w-]', '').ps1" } else { '.tmp_kill.ps1' }
-$killFile = Join-Path (Split-Path -Parent $scriptPath) $killName
+$killFile = Join-Path (Split-Path -Parent $base) $killName
 $killTag = "# runner=$PID script=$(Split-Path -Leaf $scriptPath)"
 
 function Write-Log([string]$Text) { Add-Content -LiteralPath $logFile -Value "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $Text" -Encoding utf8 }
@@ -89,10 +114,20 @@ if ($scriptPath -like '*.py') {
     $pythonExe = $pythonCommand.Source
   }
   $env:PYTHONIOENCODING = 'utf-8'
-  $command = @($pythonExe, '-u', $scriptPath)
+  $command = @($pythonExe, '-u', $scriptPath) + $Arguments
 } else {
   $quotedScript = $scriptPath -replace "'", "''"
-  $childCommand = "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new(`$false); `$global:LASTEXITCODE = 0; & '$quotedScript'; exit `$LASTEXITCODE"
+  # Each script argument becomes one token: a parameter name (-Name) unquoted so PowerShell binds it, every other value single-quoted with ' doubled
+  function ConvertTo-PowerShellTokens([string[]]$Values) {
+    $retVal = @()
+    foreach ($value in $Values) {
+      if ($value -match '^-[A-Za-z][A-Za-z0-9-]*$') { $retVal += $value }
+      else { $retVal += "'" + ($value -replace "'", "''") + "'" }
+    }
+    return $retVal
+  }
+  $argTokens = (ConvertTo-PowerShellTokens $Arguments) -join ' '
+  $childCommand = "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new(`$false); `$global:LASTEXITCODE = 0; & '$quotedScript' $argTokens; exit `$LASTEXITCODE"
   $command = @($pwshExe, '-NoProfile', '-NonInteractive', '-Command', $childCommand)
 }
 
@@ -108,9 +143,10 @@ Set-Content -LiteralPath $inFile -Value '' -NoNewline
 $env:PYTHONUNBUFFERED = '1'
 if (-not $useProcessKit) { Write-Log 'WARN processkit not found, fallback Kill($true) misses orphaned grandchildren' }
 # Leftover check over every kill script of the folder, so a cancelled command of another topic is reported too
-$killFiles = @(Get-ChildItem -LiteralPath (Split-Path -Parent $scriptPath) -Filter '.tmp_kill*.ps1' -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+$killFiles = @(Get-ChildItem -LiteralPath (Split-Path -Parent $killFile) -Filter '.tmp_kill*.ps1' -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
 foreach ($path in $killFiles) { foreach ($message in @(Update-KillScript $path '' $true)) { Write-Log $message } }
 Write-Log "START expected=${Expected}s pid=$PID script=$(Split-Path -Leaf $scriptPath)"
+Write-Output "START: log='$($logFile -replace "'", "''")', stop='$($stopFile -replace "'", "''")'"
 
 if ($useProcessKit) { $exe = $ProcessKit; $arguments = @('run', '--kill-on-parent-death', '--') + $command }
 else { $exe = $command[0]; $arguments = $command[1..($command.Count - 1)] }
@@ -181,7 +217,27 @@ $null = Update-KillScript $killFile '' $false
 
 $status = if ($killReason) { 'KILLED' } else { 'DONE' }
 $reasonText = if ($killReason) { " reason=$killReason" } else { '' }
-Write-Log "$status exit=$exitCode elapsed=${elapsed}s expected=${Expected}s$reasonText"
-Write-Output "$status exit=$exitCode elapsed=${elapsed}s log=$logFile"
+$overrunText = ''
+if ($Expected -gt 0 -and $elapsed -gt (3 * $Expected) -and $elapsed -gt ($Expected + 30)) { $overrunText = ' OVERRUN' }
+Write-Log "$status exit=$exitCode elapsed=${elapsed}s expected=${Expected}s$reasonText$overrunText"
+Write-Output "$status exit=$exitCode elapsed=${elapsed}s log=$logFile$overrunText"
+
+# Echo the script's own contract lines (MODE:/GUARD:/DATA:/RESULT:) so the agent decides from the tool output alone, without a second read_file call
+function Write-ContractEcho([string]$Path) {
+  if (-not (Test-Path -LiteralPath $Path)) { return }
+  $utf8Strict = [System.Text.UTF8Encoding]::new($false, $false)
+  $text = [System.IO.File]::ReadAllText($Path, $utf8Strict)
+  $lines = $text -split "`r?`n"
+  $total = 0; $shown = 0
+  foreach ($line in $lines) {
+    if ($line -match '^(MODE|GUARD|DATA|RESULT): ') {
+      $total++
+      if ($shown -lt 200) { Write-Output $line; $shown++ }
+    }
+  }
+  if ($total -gt 200) { Write-Output "WARNING: Echo truncated -> 200 of $total contract lines shown, see '$Path'." }
+}
+Write-ContractEcho $outFile
+
 foreach ($path in @($inFile, $stopFile)) { Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue }
 exit $exitCode

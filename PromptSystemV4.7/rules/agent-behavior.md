@@ -110,14 +110,14 @@ Inline: simple, bounded, local commands (reads, listings, file operations, `git 
 
 Runner steps:
 1. Write the work into `_agentwork/.tmp_[purpose]_[HHmmss].ps1` (or `.py`) of the working folder (`[WORKSPACE_FOLDER]/_agentwork/` in PROJECT-MODE); existing project scripts are called from it unchanged
-2. Run: `pwsh -NoProfile -NonInteractive -File [AGENT_FOLDER]/skills/terminal-robustness/run-supervised.ps1 -Script _agentwork/.tmp_[purpose]_[HHmmss].ps1 -Expected [seconds] -Topic [TOPIC]` - expected = Robustness card value, else your estimate (state it first); `[TOPIC]` = topic of the running prompt file or STRUT, in chat the session topic
-3. Finished = `DONE`, `KILLED`, or `ERROR` line in `_log.txt`, never the tool's status. Read `_log.txt` (`ALIVE` every 30 s: `cpu=`, `out=`, `err=`), `_out.txt`, `_err.txt` with `read_file`
+2. Run: `pwsh -NoProfile -NonInteractive -File [AGENT_FOLDER]/skills/terminal-robustness/run-supervised.ps1 -Script [script] -Expected [seconds] -Topic [TOPIC]` (skill script: skip step 1, add `-LogFolder _agentwork [script args]`) - expected = Robustness card value, else your estimate (state it first); `[TOPIC]` = topic of the running prompt file or STRUT, in chat the session topic
+3. Finished = `DONE`, `KILLED`, or `ERROR` line in tool output or `_log.txt`, never the tool's status. Result = that line plus echoed `GUARD`/`RESULT` lines; `_out.txt` only without `RESULT` or after `Echo truncated`. Read the `ALIVE` lines (every 30 s) of `_log.txt`
 4. No end line yet: keep waiting while `cpu=`, `out=`, `err=` or the work's own files grow, however long
-5. Hang verdict, the ONLY reason to end a command: (a) the output ends in a wait that cannot end (prompt, pager, key, lock); (b) past the expected runtime, no `ALIVE` value changed for 5 minutes, and no known silent phase (network call, sleep, wait for another process); (c) above 3x expected, 10 minutes of only `cpu=` growth, no output or file change. Then create `_agentwork/.tmp_[purpose]_[HHmmss]_stop.txt` (line 1 = reason): the runner kills the whole tree and logs `KILLED`. In doubt, wait
-6. After the end line: failure = `KILLED`, `ERROR`, unexpected exit. `DONE` above both 3x expected and expected + 30 s = overrun: use the result, never re-run, record the cause, correct the card's expected runtime
-7. Before each command check "Never again" in `_agentwork/__CARD_[TOPIC]-Fails.md`; record every failure and overrun there at once (card rules: @skills:terminal-robustness `ROBUSTNESS_CARD_SKELETON.md`). Same failure twice: stop the prompt or task with a PROBLEMS.md entry naming the Fails ID. First `WARN` log line (processkit missing): self-repair per @skills:terminal-robustness `SETUP.md`, tell the user in one line; one PROBLEMS.md entry only when the repair fails
-8. `LEFTOVER` log line or a cancel: run `pwsh -NoProfile -File _agentwork/.tmp_kill_[TOPIC].ps1` (ends all running commands of the topic; run it only when none of yours runs)
+5. Hang verdict, the ONLY reason to end a command: (a) the output ends in a wait that cannot end (prompt, pager, key, lock); (b) past the expected runtime, no `ALIVE` value changed for 5 minutes, and no known silent phase (network call, sleep, wait for another process); (c) above 3x expected, 10 minutes of only `cpu=` growth, no output or file change. Then create the `stop=` file of the `START` line (line 1 = reason). In doubt, wait
+6. `OVERRUN`: use the result, never re-run, record the cause, correct the card's expected runtime
+7. First `WARN` line (processkit missing): repair per @skills:terminal-robustness `SETUP.md`, one-line user note, PROBLEMS.md entry only if the repair fails
+8. `LEFTOVER` log line or a cancel: run `pwsh -NoProfile -File _agentwork/.tmp_kill_[TOPIC].ps1` (ends all running commands of the topic; only when none of yours runs)
 9. Delete script and outputs once consumed
 
 Hard bans: (1) `2>&1` - redirect stderr to a file; (2) unbounded background children (`--watch`, dev servers); (3) stdin/pager waits (`Read-Host`, `pause`, `Get-Content -Wait`).
-Tool specifics: `devin-cascade.md` Terminal Limits. Mechanisms, cards: @skills:terminal-robustness. Project bans: `_agentwork/__CARD_*-Robustness.md`.
+Tool specifics: `devin-cascade.md` Terminal Limits. Mechanisms, cards: @skills:terminal-robustness.

@@ -163,7 +163,7 @@ Two folders for workspace-level documents. Enforceable rules: WS-DP-01 through W
 STRUT plans use structured notation for progress tracking: steps `[ ] Px-Sy`, deliverables `[ ] Px-Dy`, checkbox `[x]` done or `[N]` done N times, transitions to `[PHASE-NAME]`, `[CONSULT]` (escalate to [ACTOR]), or `[END]`. Create them with `/write-strut`.
 
 - **Execute**: perform the first unchecked step, update its checkbox, check deliverables, follow the transition at the phase boundary
-- **Verification gates**: run `/verify` after creating a STRUT plan and before every phase transition. Only `/verify` has authority to approve autonomous phase transitions
+- **Verification gates**: run `/verify` after creating a STRUT plan and before a transition after judgement output; fact deliverables pass on checkboxes plus guard lines
 - **Resume**: continue at the first unchecked step that feeds the first unchecked deliverable
 <!-- END: Skill: write-documents -->
 
