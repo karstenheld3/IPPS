@@ -15,6 +15,12 @@ Agent-specific rules for the Cascade agent (Windsurf/Devin IDE chat panel agent)
 - The `ask_user_question` tool is FORBIDDEN. This includes all interactive prompt mechanisms. The only exception: when two interpretations lead to destructive, irreversible, and materially different outcomes
 - `gesetze-im-internet.de`: Playwright only. `search_web` / `read_url_content` on this domain crash the conversation. Repeat this ban in prompts that research German law
 
+## Path Retrieval
+
+**Goal**: Ensure every path passed to PowerShell matches the filesystem's actual bytes, not the string inferred from tool output, so folder creation and moves land on the intended item.
+
+`list_dir`, Explorer, and other tools may return a path whose Unicode normalization or escaping differs from what PowerShell needs. Before using any path in `New-Item`/`Move-Item` or passing it to another command, retrieve the item through the filesystem (`Get-Item`/`Get-ChildItem`), use the exact returned path for creation, and verify the result with `Get-ChildItem`. For `/transcribe`, resolve `[SOURCE_FOLDER]` before creating `_markdown` so the child is created under the existing source folder.
+
 ## Terminal Limits
 
 **Cascade terminal limit (2026-03-09):** Max 4 concurrent terminals. Additional terminals are queued/delayed.
