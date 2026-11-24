@@ -49,7 +49,7 @@ Prompt shape (read from the row; compute nothing else):
 
 ## 3. Model Table
 
-Top rung: G13 (2026-11-18)
+Top rung: G13 (2026-11-24)
 
 Model resolution: match `intended_model` by longest prefix (same rule as `model_id_startswith` in `model-registry.json`). Devin display names map by family (`Claude Opus 5.5 Medium` → `claude-opus-5-5`, effort Medium).
 
@@ -81,7 +81,7 @@ Row set: every text model in `model-registry.json` except `status: retired` (ima
 | gemini-4-argon               | G10        | 166.6     | 8     | 1048K   | L M H      | 2.00   | 0.10      | 10.00   | ★★★★★ (5.0) | 2026-10-13 | E3 > gpt-5.4-pro; UC-2; 166.6 [163.9-169.5]; Status no_access; $2/$10 through 2026-11-30, $4/$20 from 2026-12-01                                    |
 | gpt-5.5-cyber                | G10        | -         | 8     | -       | L M H X    | 12.50  | 1.25      | 75.00   | ★★☆☆☆ (2.2) | 2026-04    | E1 > gpt-5.5; UC-1; no Epoch score; API untested                                                                                                    |
 | gpt-5.5-pro                  | G10        | 162.8     | 8     | 1050K   | L M H X    | 30.00  | -         | 180.00  | ★☆☆☆☆ (1.0) | 2026-04    | E1 > gpt-5.5; UC-1; 162.8 [160.1-165.8]                                                                                                             |
-| gpt-5.6-sol                  | G10        | 163.1     | 8     | 1050K   | L M H X    | 4.00   | 0.40      | 20.00   | ★★★★☆ (4.0) | 2026-07-09 | E1 > gpt-5.6-terra; UC-2; 163.1 [160.8-165.6]; Max 4.0 in Devin only                                                                                |
+| gpt-5.6-sol                  | G10        | 163.1     | 8     | 1050K   | L M H X    | 5.00   | 0.50      | 30.00   | ★★★⯪☆ (3.5) | 2026-07-09 | E1 > gpt-5.6-terra; UC-2; 163.1 [160.8-165.6]; Max 4.0 in Devin only                                                                                |
 | gpt-6-sol                    | G10        | 163.8     | 8     | 1050K   | L M H X MX | 2.00   | 0.20      | 10.00   | ★★★★★ (5.0) | 2026-09-22 | E2 >= gpt-5.6-sol; UC-2; 163.8 [161.4-166.6]; API untested                                                                                          |
 | gpt-6.1-sol                  | G10        | 168.6     | 8     | 1050K   | L M H X MX | 2.00   | 0.10      | 10.00   | ★★★★★ (5.0) | 2026-10-08 | E3 > gpt-5.4-pro; UC-2; 168.6 [165.7-171.9]; API untested                                                                                           |
 | claude-opus-5                | G09        | 164.7     | 6     | 1000K   | L M H X MX | 5.00   | 0.50      | 25.00   | ★★★☆☆ (3.2) | 2026-07-24 | E3 > gpt-5.2-pro; UC-2; 164.7 [162.3-167.7]; API untested; adaptive: Medium may skip reasoning (TBLF E1)                                            |

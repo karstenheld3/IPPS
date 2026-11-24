@@ -17,6 +17,8 @@ Fetch current model data from Anthropic and OpenAI provider websites, update can
   - `verify-and-distribute-registry.ps1` — Deterministic runner for Gates 1, 2, 5, 6, 7, 9, 9.4, `VerifyAll`, and Phase 9 distribution
   - `layer-generation-ladder.py` — Append-only generation layering (insert-only per run; `--bootstrap` used once on 2026-11-02); regression test `test-layer-generation-ladder.py` (8 cases, NFR-01)
   - `format-model-registry.py` — Re-serializes `model-registry.json` to the 1-line-per-entry layout (`--check` for verify-only). Run after every scripted registry write; never write the registry with `json.dump(indent=N)` or `ConvertTo-Json`
+  - `format-model-pricing.py` — Re-serializes `model-pricing.json` to the 1-line-per-model layout (`--check` for verify-only). Run after every scripted pricing write
+- **Procedures**: `SOPS.md` (this folder) — 5 scenarios: full update, individual provider update, individual price update, model removal, model discontinuation (status/enabled semantics)
 - **Canonical JSONs**: `[PROMPTSYSTEM_FOLDER]/skills/llm-tools/` (since 2026-10-29; was `skills/llm-evaluation/` with a replica in `skills/llm-transcription/`)
   - `model-registry.json`
   - `model-pricing.json`
@@ -34,6 +36,14 @@ Fetch current model data from Anthropic and OpenAI provider websites, update can
 4) STOP
 
 ## Current Phase
+
+**[2026-11-24 11:02]** Second full `sync.ps1 -execute` run to all configured downstream repos after `-diff` preview. Applied 2 modified files per target: `rules/agent-behavior.md`, `rules/core-conventions.md`. One file skipped on `Hera-V1\dist\.agent`: `skills/llm-tools/llm-tools-selftest.py` (never_overwrite). Hera-V1 `.agent` via its own config had 0 changes (already synced via Hera-V1-Dev config). All target `promptsystem-sync.json` `last_sync` timestamps updated.
+
+**[2026-11-24 10:39]** Full `sync.ps1 -execute` run to all configured downstream repos after `-diff` preview: KarstensWorkspace `.devin`, USTVA `.devin`, Lana-V1 `.agent`, Lana-V1-Dev `.devin`, Hera-V1-Dev `.devin`, Hera-V1 `.agent` and `Hera-V1\dist\.agent` (via Hera-V1-Dev config), and Hera-V1 `.agent` again via its own config. Applied 3 modified files per target: `workflows/transcribe.md`, `skills/llm-tools/transcription/transcribe-image-to-markdown.py`, `skills/llm-tools/transcription/TRANSCRIPTION.md`; `model-pricing.json` was already in sync from the earlier direct copy. One file skipped on `Hera-V1\dist\.agent`: `skills/llm-tools/llm-tools-selftest.py` (never_overwrite). All target `promptsystem-sync.json` `last_sync` timestamps updated.
+
+**[2026-11-24 09:29]** `model-pricing.json` reformatted to canonical 1-line-per-model layout (`format-model-pricing.py` added to session). Removed duplicate `last_updated` key that had been introduced by the earlier edit (kept top value `2026-11-24`). Deleted the `_v01` backup files; session policy now: no versioned backup files on routine price/registry updates (DD-25). Data unchanged; `MODEL_INVENTORY.md` not regenerated because prices are identical. Mirrored the reformatted file to `.devin/skills/llm-tools/` and `.claude/skills/llm-tools/`. Downstream sync bypassed for the full `.devin` tree to avoid propagating unrelated pre-existing changes in `.devin/workflows/transcribe.md`; instead, `model-pricing.json` was copied directly to KarstensWorkspace, USTVA, Lana-V1, Lana-V1-Dev, Hera-V1-Dev, Hera-V1 (and its `Hera-V1\dist\.agent` target), and each target's `promptsystem-sync.json` `last_sync` was updated. OpenAI-BackendTools, PRXL/src, and LLM-Research do not include `skills/llm-tools/model-pricing.json` in their trees.
+
+**[2026-11-24 08:41]** OpenAI `gpt-5.6-sol` prices updated to standard pricing effective 2026-12-01 ($5.00/$0.50/$30.00 per 1M tokens; promotional pricing $4.00/$0.40/$20.00 retired). `model-pricing.json` `last_updated` added (required by `update-model-inventory.py`); unverified `long_context` block removed to match `gpt-6.2-sol` structure. `gpt-6.2-sol` already matched the stated standard pricing ($2.00/$0.10/$10.00). `MODEL_INVENTORY.md` regenerated (124 rows, Top rung G13, value for `gpt-5.6-sol` recalculated to 3.5). Backups: `PromptSystemV4.7/skills/llm-tools/model-pricing_v01.json`, `MODEL_INVENTORY_v01.md`. Mirrored to `.devin/skills/llm-tools/` and `.claude/skills/llm-tools/`. Cross-repo sync executed: KarstensWorkspace, USTVA, Lana-V1, Lana-V1-Dev, Hera-V1-Dev (and its Hera-V1\.agent and Hera-V1\dist\.agent targets) each received 2 modified files; OpenAI-BackendTools, PRXL/src, LLM-Research, Hera-V1 had no changes.
 
 **[2026-11-18 17:55]** `Released` column added before `Notes` in Sections 3.1 and 3.2 of `MODEL_INVENTORY.md` (DD-24, user request). Registry `1.15.0`: `release_date` is `YYYY-MM-DD` or `YYYY-MM`, `release_date_assumed` retired (46 dates cut to the month, 86 keep the day; backup `_backup/2026-11-18_Released_before_model-registry.json`). Template: DOM extracts carry `released[]` (Prompts 2, 3), Prompt 5 reconciles and writes `release_corrections[]`, Prompt 6 writes `release_date` and runs new Gate 5.4, Prompt 7 prints `Released`. Scripts: `update-model-inventory.py`, `match-epoch-eci.py` (`released_in_dom`, `release_conflicts`), `layer-generation-ladder.py` (month-only ordering), `verify-and-distribute-registry.ps1` (Gates 5.4 and 9.4). INFO `LLMCAPCLS-IN01` Section 5.8, SPEC FR-14, DD-13, IG-07. Tests: ladder 8/8, Gates 5, 5.2, 5.3, 5.4, 6, 7, 9.4 and Gate 9 PASS, DOM conflict test (Gate 5.4 FAIL then PASS). Not committed; Lana-V1 and `.claude` copies not updated; first run with real `released[]` data is the next update run.
 **[2026-11-18 16:30]** Rung renamed Depth -> Generation (user decisions GEN-01 option 2, GEN-02 option 1, GEN-03 option 1; sequence `_agentwork/_PROMPTS_01-MdlGen-DepthToGeneration.md`, findings in `_agentwork/__CARD_MDLGENLBL-Findings.md`). Labels `G01`-`G13`, registry `1.14.0` keys `generation`, `generation_evidence`, `generation_estimated`, `higher_than`, scripts `layer-generation-ladder.py` and `test-layer-generation-ladder.py`, edges file `[DATE]_Generation-Edges.json`, SPEC `_SPEC_MDLRGUP-MDLINVNTRY-01_GenerationLadder.md`. Rung values unchanged (124 models). Gate 9.4 and Gate 9 PASS. History entries below keep the old names (`D[n]`, `depth`). Not committed; `.claude` not rebuilt; Lana-V1 config copy still on 1.13.3 keys until the next run with `-IncludeExternal`.
@@ -66,6 +76,7 @@ Fetch current model data from Anthropic and OpenAI provider websites, update can
 
 ## Key Decisions
 
+- **[2026-11-24] DD-25** (user request): routine price/registry updates do NOT produce versioned backup files (no `_vNN` suffixes in canonical skill folders). Git history is the rollback mechanism. Any agent creating `_v01` backups must delete them and record this decision.
 - **[2026-11-18] DD-24** (user request): the inventory column `Released` shows `YYYY-MM-DD`, or `YYYY-MM` when no source prints the day; the registry stores the same precision, `release_date_assumed` is retired (SPEC DD-13, INFO Section 5.8)
 - **[2026-11-02 14:26] DD-14 = 2** (user: "entire update chain must be run by prompts file"): Phase 9.3 external distribution runs unattended inside the prompts file, no confirmation gate. External target corrected from non-existent `e:\Dev\Lana-V1\config`, `e:\Dev\Lana-V2\config` (silent no-op since 2026-09-05, Lana copies stuck at registry 1.9.0) to `e:\Dev\Lana-V1\.agent-data\config` (git-tracked runtime config); `verify-and-distribute-registry.ps1` now fails on missing target folder/file instead of skipping. Final checkpoint commits the 3 JSONs in repo `e:\Dev\Lana-V1` by explicit path
 - **[2026-11-02 13:37] DD-13 = 1** (user): implement the depth ladder (SP01) before the first ladder run; run executes with `glm-5.2` (high, 1000k)
@@ -110,6 +121,24 @@ Fetch current model data from Anthropic and OpenAI provider websites, update can
 - Deleted `model-sources/` from both DevSystemV4.2 and .devin
 
 ## Significant Prompts Log
+
+[2026-11-24 08:33] User reloaded the session and forwarded an OpenAI pricing reminder, asking to update OpenAI prices everywhere and run sync to other repos
+````text
+/session-load E:\dev\IPPS\_Sessions\!ModelRegistryUpdate
+
+Update OpenAI prices everywhere and run sync to other repos
+
+---
+I'm reaching out with a reminder about GPT-5.6 Sol pricing. The promotional pricing introduced on August 21 will remain available through November 30, 2026.
+
+Starting December 1, standard pricing for GPT-5.6 Sol will be $5 per million input tokens, $0.50 per million cached input tokens, and $30 per million output tokens.*
+
+We recommend evaluating GPT-6.2 Sol for your workloads. Its Standard pricing is $2 per million input tokens, $0.10 per million cached input tokens, and $10 per million output tokens.*
+
+If you have any questions, feel free to reach out on the OpenAI Developer Forum.
+
+*Prices shown are for Standard processing  with up to 272,000 input tokens. Account-specific terms may apply.
+````
 
 [2026-11-18 13:56] User reloaded the session and asked to fact-check all context window size values and effort levels in MODEL_INVENTORY.md
 ````text
