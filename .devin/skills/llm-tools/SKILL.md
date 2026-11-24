@@ -1,6 +1,6 @@
 ---
 name: llm-tools
-description: Single source of truth for all skill-based LLM activities - shared LLM call scripts (single, batch, worker-limit probe), canonical model data (model-registry.json, model-pricing.json, model-parameter-mapping.json, MODEL_INVENTORY.md), and three functions - evaluation (LLM-as-judge pipelines, cost analysis), transcription (image/audio to markdown), computer-use (desktop automation via LLM vision). Apply when calling LLM APIs from scripts, looking up model capabilities, context windows, effort levels, prices, generation rungs, or Items for PROMPTS/TASKS planning, evaluating LLM output quality, transcribing images or audio, or automating the desktop with an LLM.
+description: Single source of truth for all skill-based LLM activities - transcription (images, screenshots, scans, photos, e.g. phone logs or receipts, and audio, to markdown), evaluation (LLM-as-judge pipelines, cost analysis), computer-use (desktop automation via LLM vision), shared LLM call scripts (single, batch, worker-limit probe), and canonical model data (model-registry.json, model-pricing.json, model-parameter-mapping.json, MODEL_INVENTORY.md). Apply when extracting text or counting items from images/scans, transcribing audio, evaluating LLM output quality, automating the desktop with an LLM, calling LLM APIs from scripts, or looking up model capabilities, context windows, effort levels, prices, generation rungs, or Items for PROMPTS/TASKS planning.
 ---
 
 # LLM Tools Skill

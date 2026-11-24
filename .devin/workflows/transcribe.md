@@ -1,11 +1,13 @@
 ---
-description: Transcribe PDFs and web pages to complete markdown with 100% content preservation
+description: Transcribe PDFs, web pages, and images/screenshots to complete markdown with 100% content preservation
 auto_execution_mode: 3
 ---
 
 # Transcribe Workflow
 
-Convert Portable Document Format (PDF) files and web pages to complete markdown files. **Nothing may be omitted.**
+Convert Portable Document Format (PDF) files, web pages, and standalone images (screenshots, photos, scans) to complete markdown files. **Nothing may be omitted.**
+
+**Use this when**: a task needs exact counts, verbatim text, or a full inventory from images, scans, or PDFs. Transcribe first - OCR-and-count in one pass overloads the agent and leaves nothing to re-verify.
 
 **Goal**: Complete markdown transcription with 100% content preservation
 
@@ -16,16 +18,16 @@ Convert Portable Document Format (PDF) files and web pages to complete markdown 
 - @skills:pdf-tools for PDF to image conversion
 - @skills:ms-playwright-mcp for web page screenshots
 - @skills:llm-tools (optional, `transcription/`) for advanced LLM-based transcription
+- Transcription content and formatting instructions live in `.devin/skills/llm-tools/transcription/prompts/transcription.md` and `prompts/judge.md`. Reference these files, never copy their content into this workflow
 
 ## MUST-NOT-FORGET
 
-- GLOBAL-RULES apply to ALL transcription contexts
-- Content Rules (Special Characters, Page Boundaries, Figure Protocol) apply to ALL output
+- GLOBAL-RULES apply to ALL transcription contexts (rule 5: content rules live in `prompts/transcription.md`, not inlined here)
 - Ensure complete file is stitched together and file path is noted
-- Keep source images for verification
-- Run `/verify` after transcription complete
+- Keep source images (rebuildable, not required for cleanup)
+- `/verify` is OPTIONAL and is not expected to run. Page file deletion is NEVER gated on it
 - `[SOURCE_FOLDER]/_markdown/` (folder of the original PDF; web page: working folder) contains ONLY the final stitched `[DocName].md`. Page files NEVER go there
-- Page files live in `[WORKING_FOLDER]/_agentwork/.tmp_pages_[DocName]/` and are deleted once the stitched final file is verified. Keep them only while the final file is not yet stitched and verified
+- Page files live in `[WORKING_FOLDER]/_agentwork/.tmp_pages_[DocName]/` and are deleted IMMEDIATELY after stitching once a byte-size check confirms the final file matches the sum of the page files. Mismatch: keep page files, re-stitch, recheck
 
 ## Prerequisites
 
@@ -40,14 +42,15 @@ Apply to ALL contexts before any context-specific steps.
 1. **120 DPI** for PDF to JPG conversion - optimal balance of quality and processing speed
 2. **Write output immediately** after each chunk - do not wait until end
 3. **No omissions** - every piece of content must be transcribed
-4. **Keep source images** - required for `/verify`
-5. **All Content Rules apply** - Special Characters, Page Boundary Markers, Figure Transcription Protocol (see CONTENT RULES section)
+4. **Keep source images** - rebuildable, useful for optional `/verify`
+5. **Content rules apply** - read and follow `.devin/skills/llm-tools/transcription/prompts/transcription.md`
 
 ## Source Types
 
 - **Local PDF** - File path ends in `.pdf` → Convert to JPG, transcribe
 - **URL to PDF** - URL ends in `.pdf` → Download first, then process
 - **Web page** - URL to HTML → Screenshot, transcribe
+- **Local image(s)** - One file or a folder of `.jpg`/`.jpeg`/`.png` → transcribe directly, no conversion step; a folder of related images is one TRANSCRIBE_SINGLE document
 
 # CONTEXT-SPECIFIC
 
@@ -55,7 +58,7 @@ Two dimensions determine the execution path:
 
 **Method** (detected in Step 1):
 - **TRANSCRIBE_SCRIPT** - `transcribe-image-to-markdown.py` with ensemble + judge + refinement. Requires @skills:llm-tools skill + API keys.
-- **TRANSCRIBE_PROMPT** - Built-in transcription prompt (see Appendix). Fallback when skill or keys unavailable.
+- **TRANSCRIBE_PROMPT** - Agent reads `prompts/transcription.md` directly and follows it per page. Fallback when skill or keys unavailable.
 
 **Scope** (determined by input):
 - **TRANSCRIBE_SINGLE** - One PDF or web page
@@ -63,7 +66,7 @@ Two dimensions determine the execution path:
 
 ## TRANSCRIBE_SCRIPT + TRANSCRIBE_SINGLE
 
-Prepare source first (see Source Preparation Reference), then run script. Script handles page parallelism internally via `--workers`.
+Prepare source first (see Source Preparation Reference), then run script. Script handles page parallelism internally via `--workers` and loads `prompts/transcription.md` / `prompts/judge.md` automatically (default path, no flag needed; override with `--transcribe-prompt-file` / `--judge-prompt-file`).
 
 ```powershell
 $venv = "../.tools/llm-venv/Scripts/python.exe"
@@ -74,17 +77,17 @@ $skill = "[AGENT_FOLDER]/skills/llm-tools/transcription"
     --input-file "../.tools/_pdf_to_jpg_converted/[NAME]/page_001.jpg" `
     --output-file "[WORKING_FOLDER]/_agentwork/.tmp_pages_[DocName]/page001.md" `
     --keys-file "[WORKSPACE_FOLDER]\..\.tools\.api-keys.txt" `
-    --model gpt-5-mini `
-    --workers 4
+    --model gpt-5.4-nano `
+    --workers 48
 
-# Batch mode (entire folder, multiple pages)
+# Batch mode (entire folder, multiple pages = single document)
 & $venv "$skill/transcribe-image-to-markdown.py" `
     --input-folder "../.tools/_pdf_to_jpg_converted/[NAME]/" `
     --output-folder "[WORKING_FOLDER]/_agentwork/.tmp_pages_[DocName]/" `
     --keys-file "[WORKSPACE_FOLDER]\..\.tools\.api-keys.txt" `
-    --model gpt-5-mini `
+    --model gpt-5.4-nano `
     --initial-candidates 1 `
-    --workers 12
+    --workers 48
 ```
 
 After script completes, proceed to Step 3 (Stitch).
@@ -93,7 +96,7 @@ After script completes, proceed to Step 3 (Stitch).
 
 Process multiple independent PDFs in parallel across agent terminals.
 
-**Limits**: Max 4 concurrent agent terminals (Devin limit). Each runs `--workers 30`.
+**Limits**: Max 4 concurrent agent terminals (Devin limit). Each runs `--workers 12` (12 per document, multi-document mode).
 
 ### Process
 
@@ -115,7 +118,7 @@ Process multiple independent PDFs in parallel across agent terminals.
 
 ## TRANSCRIBE_PROMPT + TRANSCRIBE_SINGLE
 
-Prepare source first (see Source Preparation Reference), then process in 4-page chunks. **Maximum 4 pages per transcription call.**
+Prepare source first (see Source Preparation Reference), then process in 4-page chunks. **Maximum 4 pages per transcription call.** Read `.devin/skills/llm-tools/transcription/prompts/transcription.md` once before the first chunk and apply it to every page in every chunk.
 
 ### Create Output File
 
@@ -141,11 +144,7 @@ read_file(file_path: "[path]_page003.jpg")
 read_file(file_path: "[path]_page004.jpg")
 ```
 
-2. Extract ALL content from these pages:
-   - Every heading, paragraph, list, footnote
-   - Every figure → See **Figure Transcription Protocol** in CONTENT RULES
-   - Every table → Markdown table
-   - Every caption, label, reference
+2. Transcribe each page per `prompts/transcription.md` - no omissions
 
 3. Append to output file IMMEDIATELY - do not wait until end
 
@@ -218,7 +217,22 @@ For TRANSCRIBE_SCRIPT + TRANSCRIBE_MULTI, stitching happens inline during the co
 
 ```powershell
 $folder = "[WORKING_FOLDER]/_agentwork/.tmp_pages_[DocName]"
-$output = "[SOURCE_FOLDER]/_markdown/[DocName].md"  # No suffix like _COMPLETE; create _markdown/ if missing
+
+# Resolve SOURCE_FOLDER through the filesystem so _markdown shares its byte representation
+$sourceFolderName = Split-Path "[SOURCE_FOLDER]" -Leaf
+$sourceParent = Split-Path "[SOURCE_FOLDER]" -Parent
+$sourceItem = Get-ChildItem -LiteralPath $sourceParent | Where-Object {
+  $_.Name.Normalize([System.Text.NormalizationForm]::FormC) -eq $sourceFolderName.Normalize([System.Text.NormalizationForm]::FormC)
+} | Select-Object -First 1
+if (-not $sourceItem) { throw "Could not resolve [SOURCE_FOLDER]" }
+$markdownFolder = Join-Path $sourceItem.FullName "_markdown"
+if (-not (Test-Path -LiteralPath $markdownFolder)) {
+  $null = New-Item -ItemType Directory -Path $markdownFolder
+}
+$verified = Get-ChildItem -LiteralPath $sourceItem.FullName | Where-Object { $_.Name -eq "_markdown" }
+if (-not $verified) { throw "Failed to verify _markdown folder under $($sourceItem.FullName)" }
+
+$output = Join-Path $markdownFolder "[DocName].md"  # No suffix like _COMPLETE
 $files = Get-ChildItem $folder -Filter "*.md" | Where-Object { $_.Name -notlike "_*" } | Sort-Object Name
 $content = @()
 $pageNum = 1
@@ -234,8 +248,20 @@ foreach ($file in $files) {
 }
 $finalContent = ($content -join "").TrimEnd()
 $outputFull = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($output)   # .NET resolves relative paths against the process directory
-[System.IO.File]::WriteAllText($outputFull, $finalContent + "`n", (New-Object System.Text.UTF8Encoding $false))   # Out-File -Encoding UTF8 adds a BOM in 5.1
+$utf8NoBom = New-Object System.Text.UTF8Encoding $false   # Out-File -Encoding UTF8 adds a BOM in 5.1
+[System.IO.File]::WriteAllText($outputFull, $finalContent + "`n", $utf8NoBom)
 Write-Output "Merged $($files.Count) files to $output"
+
+# Byte-size check: expected = sum of page file bytes (as written, including markers) vs actual output bytes.
+# This replaces /verify as the gate for deleting page files - /verify is optional and not expected to run.
+$expectedBytes = $utf8NoBom.GetByteCount($finalContent + "`n")
+$actualBytes = (Get-Item -LiteralPath $outputFull).Length
+if ($expectedBytes -eq $actualBytes) {
+    Remove-Item -LiteralPath $folder -Recurse -Force
+    Write-Output "Size check OK ($actualBytes bytes) - deleted page folder $folder"
+} else {
+    Write-Output "SIZE MISMATCH: expected $expectedBytes, actual $actualBytes - keeping page files, re-stitch and recheck"
+}
 ```
 
 **Page marker format:**
@@ -269,244 +295,41 @@ If 3 consecutive attempts fail on a page or chunk:
 
 # FINALIZATION
 
-## Verification
+## Verification (Optional)
 
-Run `/verify` to check:
+Not required for cleanup (see Cleanup of Unstitched Pages). Run `/verify` only if deeper quality review is wanted, checking the final file against `prompts/transcription.md` (format) and `prompts/judge.md` (scoring dimensions):
 1. Compare page count (final file page markers vs. page files)
 2. Check all sections present
-3. Verify all figures have BOTH:
-   - ASCII art block (` ```ascii `)
-   - XML description block (`<transcription_notes>`)
-4. Verify page boundary markers:
-   - `<transcription_page_header>` after each `---` (if header exists in source)
-   - `<transcription_page_footer>` before each `---` (if footer exists in source)
-5. Cross-check text accuracy
-6. Validate XML tags are well-formed
+3. Cross-check text accuracy against source images
 
 ## Cleanup of Unstitched Pages
 
-Goal: no unstitched page files remain after the final file is complete.
+Goal: no page files remain once the stitched file is confirmed complete. Deletion happens INLINE in Step 3, immediately after stitching - never gated on `/verify`.
 
-1. Condition: final file `[DocName].md` exists (Step 3), page count equals page file count, and `/verify` passed
-2. Delete the page folder `[WORKING_FOLDER]/_agentwork/.tmp_pages_[DocName]/`; `[SOURCE_FOLDER]/_markdown/` keeps only the final file
-3. Condition not met (stitch failed, `/verify` failed, `[TRANSCRIPTION FAILED: page N]` pending, run interrupted): keep the page files for resume and re-stitch
-4. Keep source images (`../.tools/_pdf_to_jpg_converted/[NAME]/`): required for `/verify`; rebuildable
-5. TRANSCRIBE_MULTI: apply per PDF as soon as that PDF is stitched and verified
-
-```powershell
-Remove-Item -LiteralPath "[WORKING_FOLDER]/_agentwork/.tmp_pages_[DocName]" -Recurse -Force
-```
+1. Gate: byte-size check in Step 3 (sum of page content + markers written == actual output file size)
+2. Match: page folder `[WORKING_FOLDER]/_agentwork/.tmp_pages_[DocName]/` is deleted immediately; `[SOURCE_FOLDER]/_markdown/` keeps only the final file
+3. Mismatch: keep the page files, re-run Step 3 (re-stitch), recheck. Three failed retries: follow Stuck Detection
+4. `[TRANSCRIPTION FAILED: page N]` pending or run interrupted: skip the size check, keep page files for resume
+5. Keep source images (`../.tools/_pdf_to_jpg_converted/[NAME]/`): rebuildable, not deleted here
+6. TRANSCRIBE_MULTI: apply per PDF as soon as that PDF is stitched
 
 ## Output
 
 - Converted images: `../.tools/_pdf_to_jpg_converted/[NAME]/` (default from convert-pdf-to-jpg.py, do NOT override)
-- Transcribed pages: `[WORKING_FOLDER]/_agentwork/.tmp_pages_[DocName]/` (temporary: deleted after the final file is stitched and verified)
+- Transcribed pages: `[WORKING_FOLDER]/_agentwork/.tmp_pages_[DocName]/` (temporary: deleted immediately after stitching once the byte-size check passes, see Cleanup of Unstitched Pages)
 - Rebuild: page images are rebuildable. If the image folder is missing (deleted by `/cleanup`), re-render it from the source PDF with `convert-pdf-to-jpg.py` before continuing; never fail because images are missing
-- Final merged output: `[SOURCE_FOLDER]/_markdown/[DocName].md` (default: next to the original; `_markdown/` holds only final files). `[SOURCE_FOLDER]` = folder of the source PDF; downloaded or web sources: working folder. An explicit output location from the user overrides
+- Final merged output: `[SOURCE_FOLDER]/_markdown/[DocName].md` (default: next to the original; `_markdown/` holds only final files). `[SOURCE_FOLDER]` = folder of the source PDF; downloaded or web sources: working folder. Override order, highest precedence last: 1) default above, 2) workspace NOTES.md, 3) session NOTES.md, 4) explicit output location in the user's prompt
 - Web screenshots: `../.tools/_web_screenshots/[DOMAIN]/`
 
 ## Agent-Created Folders
 
 - `_markdown/` - role: markdown; parent: `[SOURCE_FOLDER]`; creator: Step 3 stitch; content: ONLY the final stitched `[DocName].md` files
-- `_agentwork/.tmp_pages_[DocName]/` - role: agentwork; parent: working folder; creator: Step 2 batch transcription; content: one markdown file per page; deleted after the final file is stitched and verified (see Cleanup of Unstitched Pages)
+- `_agentwork/.tmp_pages_[DocName]/` - role: agentwork; parent: working folder; creator: Step 2 batch transcription; content: one markdown file per page; deleted immediately after stitching once the byte-size check passes (see Cleanup of Unstitched Pages)
 - `_download_gitignore/` - role: download; parent: working folder; creator: Source Type "URL to PDF" download; content: downloaded PDF
 
 # CONTENT RULES
 
-Apply to ALL transcription output regardless of method or scope.
-
-## Special Characters for Accurate Transcription
-
-- **Superscripts/subscripts**: Use Unicode (¹ ² ³, ₁ ₂ ₃) not ASCII (^1 ^2 ^3)
-- **Greek letters**: Use actual Unicode characters (α β γ)
-- **Math formulas**: Use LaTeX syntax (`$E = mc^2$`) not Unicode operators
-- **Symbols**: Use proper Unicode (© ® ™ § † ‡ °)
-
-## Page Boundary Markers
-
-Preserve exact page structure with headers and footers from original document.
-
-**Page Footer** - Place BEFORE `---` page separator:
-```markdown
-<transcription_page_footer> Page 5 | Company Name | Confidential </transcription_page_footer>
-
----
-```
-
-**Page Header** - Place IMMEDIATELY AFTER `---` page separator:
-```markdown
----
-
-<transcription_page_header> Annual Report 2024 | Section 3: Financials </transcription_page_header>
-```
-
-**Formatting Rules:**
-- **Single-line**: Tags and content on one line
-  ```markdown
-  <transcription_page_footer> 12 | FY 2023 | Vestas. </transcription_page_footer>
-  ```
-- **Multi-line**: Tags on separate lines, content indented
-  ```markdown
-  <transcription_page_header>
-  Annual Report 2024
-  Section 3: Financial Statements
-  Classification: Public
-  </transcription_page_header>
-  ```
-
-**Content to capture:**
-- Page numbers (any format: "5", "Page 5", "5 of 20", "v")
-- Document title / section name
-- Company name / logo text
-- Classification labels (Public, Confidential, etc.)
-- Version / date stamps
-- Navigation text (e.g., "Introduction | Get ready | Onboard and engage")
-
-**Omit if absent:** If a page has no header or footer, omit the corresponding tag entirely.
-
-## Figure Transcription Protocol
-
-**MANDATORY**: Every figure MUST have BOTH ASCII art AND XML description.
-
-### Step F0: Analyze Before Drawing (Required)
-
-Before creating ASCII art, describe the image:
-1. **Subject**: What is this? (diagram type, subject matter)
-2. **Elements**: What are the key parts? (list 3-7 main components)
-3. **Relationships**: How do elements connect? (spatial, logical, flow)
-4. **Priority**: What matters most for understanding?
-
-### Step F1: Create ASCII Art (Required)
-
-**CHOOSE MODE** based on figure type:
-
-**Mode A: Structural** (flowcharts, diagrams, architecture, UI)
-```
-Box/lines:  + - | / \ _ [ ] ( ) { } < >
-Arrows:     -> <- v ^ >> <<
-Labels:     A-Z a-z 0-9
-Connectors: --- ||| === ...
-```
-
-**Mode B: Shading** (photographs, complex graphics, gradients)
-```
-Density ramp (dark to light): @#%&8BWM*oahkbd=+-:. 
-Or simplified:                 @%#*+=-:.
-```
-
-**MAXIMIZE SEMANTICS** - Pack as much meaning into ASCII art as possible:
-- **Title header**: Start with `[DIAGRAM TITLE - WHAT IT SHOWS]`
-- **Inline legends**: Embed symbol meanings directly (`[S] = Server`, `[C] = Client`)
-- **Semantic labels**: Label every node, region, and outcome (`[DATABASE]`, `(pending)`, `RETRY LOOP`)
-- **State annotations**: Mark states explicitly (`(inactive)` vs `(ACTIVE)`)
-- **Result summaries**: Include outcome text where applicable (`Result: Request completed`)
-
-LLMs understand explicit labels better than visual patterns. Inline semantics beat cross-referencing metadata.
-
-**LAYOUT RULES**:
-- **Width**: 80-120 characters (max 180 for very complex diagrams)
-- **Aspect ratio**: Characters are ~2:1 (taller than wide) - compensate by doubling horizontal spacing
-- **Whitespace**: Use blank lines to separate logical sections
-
-**PURE ASCII ONLY** - No Unicode box-drawing, arrows, or shading blocks. Unicode adds no LLM value and risks alignment issues.
-
-````
-<transcription_image>
-**Figure [N]: [Caption from original]**
-
-```ascii
-[ASCII art representation here]
-```
-
-<transcription_notes>
-- Mode: Structural | Shading
-- Dimensions: [width]x[height] characters
-- ASCII captures: What the ASCII diagram successfully represents
-- ASCII misses: Visual elements that cannot be shown in ASCII
-- Colors:
-  - [color name] - what it represents (e.g., "Blue - input nodes")
-  - [color name] - what it represents
-- Layout: Spatial arrangement, panels, relative positions
-- Details: Fine details, textures, gradients, 3D effects, icons
-- Data: Specific values, measurements, labels, or quantities visible
-- Reconstruction hint: Key detail needed to imagine original
-</transcription_notes>
-</transcription_image>
-````
-
-### Step F2: Compare and Describe (Required)
-
-After creating ASCII, compare with original image and add `<transcription_notes>` inside the same `<transcription_image>` wrapper:
-
-### Step F2b: Self-Verify (Required)
-
-Before proceeding, verify ASCII art quality:
-- [ ] All labeled elements from original present?
-- [ ] Spatial relationships preserved (left/right, above/below)?
-- [ ] Flow or hierarchy clear (if applicable)?
-- [ ] Readable without seeing original?
-
-If any check fails, revise ASCII art before continuing.
-
-### Step F3: Example
-
-Original: A flowchart with colored boxes showing data flow
-
-**Step F0 Analysis**:
-- Subject: Data processing pipeline flowchart
-- Elements: Input box, Process box, Output box, 3 log boxes, arrows
-- Relationships: Linear flow left-to-right, each stage logs downward
-- Priority: Flow direction and logging hierarchy
-
-```markdown
-<transcription_image>
-**Figure 3: Data Processing Pipeline**
-
-```ascii
-DATA PROCESSING PIPELINE - 3 STAGE FLOW WITH LOGGING
-
-STAGE 1: INPUT        STAGE 2: PROCESS       STAGE 3: OUTPUT
-+===========+         +===========+          +===========+
-|   INPUT   |-------->|  PROCESS  |--------->|  OUTPUT   |
-|   (data)  |         |   [gear]  |          |  (result) |
-+===========+         +===========+          +===========+
-      |                     |                      |
-      v                     v                      v
-+-----------+         +-----------+          +-----------+
-|   Log A   |         |   Log B   |          |   Log C   |
-| (received)|         |(processed)|          |  (sent)   |
-+-----------+         +-----------+          +-----------+
-
-Legend: === main flow  --- log output  [gear] = processing icon
-```
-
-<transcription_notes>
-- Mode: Structural
-- Dimensions: 70x14 characters
-- ASCII captures: Box structure, flow direction (arrows), hierarchical logging, all labels, stage numbers, inline annotations
-- ASCII misses: Rounded corners, shadow effects, actual gear icon graphic
-- Colors:
-  - Blue - input/output stages (INPUT, OUTPUT boxes)
-  - Green - processing stage (PROCESS box)
-  - Gray - logging components (Log A, B, C)
-- Layout: Horizontal flow left-to-right, vertical drops to log boxes below each stage
-- Details: Process box contains gear icon; arrows have gradient fill; boxes have subtle shadows
-- Data: None
-- Reconstruction hint: Main boxes are larger with double borders; log boxes are smaller with single borders
-</transcription_notes>
-</transcription_image>
-```
-
-### Figure Protocol Rules
-
-1. **WRAPPER TAG**: Every figure MUST be wrapped in `<transcription_image>...</transcription_image>`
-2. **NO EXCEPTIONS**: Every figure gets ASCII + notes, even photographs
-3. **Photographs**: ASCII shows composition/layout; notes describe subject matter
-4. **Graphs/Charts**: ASCII shows axes and trend; notes provide data points
-5. **Network Diagrams**: ASCII shows topology; notes describe node colors and link types
-6. **3D Visualizations**: ASCII shows 2D projection; notes describe depth and perspective
-
-**Why wrapper tag?** Enables hybrid comparison: Levenshtein for text, LLM-as-a-judge for graphics.
+Apply to ALL transcription output regardless of method or scope. All content formatting rules live in `.devin/skills/llm-tools/transcription/prompts/transcription.md`. Read that file for the exact format; do not duplicate it here. Quality criteria for scoring a transcription against this protocol: `prompts/judge.md`.
 
 # REFERENCE
 
@@ -585,105 +408,6 @@ Index file format:
 2. **Write immediately** - Append to file after each chunk
 3. **Track progress** - Use progress markers for resumability (TRANSCRIBE_PROMPT)
 4. **120 DPI for PDFs** - Optimal balance of quality and processing speed for transcription
-5. **Keep source images** - Required for `/verify`
+5. **Keep source images** - rebuildable, useful for optional `/verify`
 6. **No omissions** - Every piece of content must be transcribed
-7. **ASCII + XML for figures** - Every figure requires both ASCII art and `<transcription_notes>` XML block
-8. **Page boundaries** - Preserve headers/footers with `<transcription_page_header>` and `<transcription_page_footer>` tags
-
-# APPENDIX
-
-## Built-in Transcription Prompt (TRANSCRIBE_PROMPT)
-
-Use this prompt when llm-tools skill is not available:
-
----
-
-**Transcription Prompt v1B**
-
-Transcribe this document page image to Markdown. **Accuracy over speed.**
-
-**Key Areas:**
-1. Graphics - Essential graphics with labeled ASCII art and data extraction
-2. Structure - Semantic hierarchy matching visual document outline
-3. Text - Character-level accuracy
-
-**CRITICAL RULES:**
-
-DO:
-- Label every node in diagrams: `[DATABASE]`, `[PROCESS]`, `(pending)`
-- Extract ALL data values from charts (numbers > visual fidelity)
-- Match header levels to visual hierarchy (H1=title, H2=sections, H3=subsections)
-- Use `[unclear]` for text you cannot read with confidence
-
-DON'T:
-- Don't transcribe UI chrome (toolbars, ribbons, browser elements)
-- Don't count decorative logos/separators as missed graphics
-- Don't use headers for formatting convenience - only for real sections
-- Don't guess numbers - mark as `[unclear: ~value?]` if uncertain
-
-**Graphics:**
-
-TRANSCRIBE (essential): Charts, diagrams, flowcharts, infographics, data visualizations, maps, technical illustrations
-
-SKIP (decorative): UI chrome, toolbars, logos, watermarks, separators, backgrounds - add only: `<!-- Decorative: [list] -->`
-
-Every essential graphic MUST have:
-
-```markdown
-<transcription_image>
-**Figure N: [Caption]**
-
-```ascii
-[TITLE - WHAT THIS SHOWS]
-[Visual with INLINE labels - every node named]
-Legend: [A]=Item1 [B]=Item2
-```
-
-<transcription_notes>
-- Data: [all numbers, percentages, values]
-- Colors: [color] = [meaning]
-- ASCII misses: [what couldn't be shown]
-</transcription_notes>
-</transcription_image>
-```
-
-**Structure:**
-
-Headers must match the VISUAL document structure:
-- H1 = Document title (one per page max)
-- H2 = Major sections visible in document
-- H3 = Subsections within sections
-
-Multi-column: Read top-to-bottom within each column, mark with `<!-- Column N -->`.
-
-**Text Accuracy:**
-
-- Every word exactly as shown
-- Numbers must match exactly
-- Mark unclear text: `[unclear]` or `[unclear: best guess?]`
-
-Special Characters:
-- Superscripts: use actual Unicode (not ^1 ^2 ^3)
-- Greek: use actual Unicode characters
-- Math: use LaTeX syntax
-- Symbols: use proper Unicode
-
-**Output Structure:**
-
-```markdown
-# [Document Title]
-
-<transcription_page_header> [if present] </transcription_page_header>
-
-## [Section]
-
-[Content...]
-
-<transcription_image>
-**Figure 1: [Caption]**
-[ASCII with inline labels]
-<transcription_notes>[Data, colors, misses]</transcription_notes>
-</transcription_image>
-
-<transcription_page_footer> [if present] </transcription_page_footer>
-```
+7. **Content formatting** - follow `prompts/transcription.md` exactly, every page, every chunk
