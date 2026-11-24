@@ -184,6 +184,7 @@ Format: `[TOPIC]-[DOC]-SC-[SOURCE_ID]-[SOURCE_REF]`
 - **LLMEV** - LLM Evaluation Skill (generic evaluation pipeline) - 2026-01-23
 - **LLMTR** - LLM Transcription Skill (image-to-markdown, audio-to-markdown) - 2026-01-26
 - **LMWS** - LM Studio + Windsurf integration research - 2026-01-29
+- **LSTDIRBUG** - `list_dir` tool recursive item count bug investigation (gitignored folders report 0 items) - 2026-11-23
 - **MCPS** - MCP server integrations - 2026-01-22
 - **MDPDF** - Markdown to PDF Renderer (Python tool with theme.json and settings.json) - 2026-05-01
 - **MECE** - Mutually Exclusive, Collectively Exhaustive (grouping/decomposition quality principle) - 2026-04-12
@@ -218,7 +219,7 @@ Format: `[TOPIC]-[DOC]-SC-[SOURCE_ID]-[SOURCE_REF]`
 - **EFRTPRDM** - Effort Parameter Paradigm (industry-wide shift from sampling parameters to effort levels across OpenAI, Anthropic, Google, Cognition) - 2026-09-12
 - **GRUC** - Guides Rules Checks (pre-calculated compliance criteria: GUIDE, RULES, CHECKS, EXAMPLE file types) - 2026-09-12
 - **IPPSSKLS** - IPPS Skills (skill structure and GRUC implementation requirements) - 2026-09-12
-- **IPPSWFLW** - IPPS Workflows (workflow structure and GRUC consumption requirements) - 2026-09-12
+- **IPPSWFLW** - IPPS Workflows (workflow standard: structure, modes and defaults, guards, workflow scripts, reasoning score, tool-call budget, GRUC consumption) - 2026-09-12
 - **IPPSTMPL** - IPPS Templates (template structure and GRUC implementation requirements) - 2026-09-12
 - **PRMTSCN** - Prompt Self-Contained Architecture (self-contained prompts, context cards, start/end-of-prompt protocols) - 2026-09-12
 - **IPPSGAP** - IPPS Gap Analysis (LLM best practices comparison against llmbestpractices.com) - 2026-09-12
@@ -252,6 +253,7 @@ Format: `[TOPIC]-[DOC]-SC-[SOURCE_ID]-[SOURCE_REF]`
 - **PRMTHANGFIX** - Prompt Sequence Hang Prevention (root causes of hanging terminal commands in prompt sequences, FAILS card, runtime expectation checks) - 2026-11-11
 - **SLASHCMDS** - Slash Command Keywords (built-in `/[command]` keywords of 13 chatbots and coding agents; joint reserved keyword list plus per-agent lists; INFO `SLASHCMDS-IN01`) - 2026-11-17
 - **PDFTOOLS** - PDF Tools Skill (command line PDF tools Poppler, QPDF, Ghostscript, 7-Zip and the skill scripts; test suite and verified usage examples in `skills/pdf-tools/`) - 2026-11-19
+- **WFREASONING** - Workflow Reasoning Effort (incidental reasoning load of IPPS workflows, text-based reasoning score with script threshold, deterministic executable workflow design) - 2026-11-24
 - **ABTSTORY** - And-But-Therefore Story Spine writing technique (narrative friction and resolution structure) - 2026-11-02
 - **AIDA** - Attention-Interest-Desire-Action writing technique (direct-response conversion structure) - 2026-11-02
 - **AW** - AI Writing Rules (anti-AI artifact suppression and detection rules for publishing document types: articles, reports, ebooks) - 2026-11-08

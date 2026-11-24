@@ -142,8 +142,7 @@ robocopy "[PROMPTSYSTEM_FOLDER]" "[AGENT_FOLDER]" /MIR /XD .git
 - This allows swapping EDIRD for alternative phase models without rewriting workflows
 
 **Workflow-Skill Separation (from session 2026-01-17):**
-- Workflows are thin: entry point + skill refs + workflow-specific rules only
-- Skills hold knowledge: phase logic, gates, detailed procedures
+- Workflows are thin: few steps, main path complete in the workflow file; skills hold knowledge for judgement steps and failure branches
 - Plain English in workflows: AGEN verbs for rules/skills only
 - DRY check: after adding skills, review referencing workflows for duplication
 
@@ -202,6 +201,7 @@ Automatically push commits to GitHub.
 - **Temp file names**: `.tmp_[purpose]_[HHmmss].[ext]` (convention in `agent-behavior.md` `_agentwork/` Folder)
 - **Bench gate**: `_Sessions/!TerminalHangBench/README.md`; every runner change needs runner contract tests (14/14) and a bench pass (`runner` 27/27, fallback 25/27)
 - **Known tool behavior**: Cascade terminal tool can miss completion of finished commands and report running commands as done; terminals are shared between concurrent conversations; `grep_search` is unreliable (empty results) - verify negative results with `read_file`
+- **`list_dir` recursive count bug** (found 2026-11-23, session `_2026-11-23_LstDirBugInvestigation`, `[LSTDIRBUG]`): the "(N items)" recursive count shown for a subdirectory is unreliable. Rule and verification command: `.devin/rules/devin-cascade.md` Known Tool Defects. Full mechanism and evidence: `docs/_INFO_HOW_DEVIN_WORKS.md` Section 17.2
 
 ## SEO Tools Skill (2026-11-11)
 
