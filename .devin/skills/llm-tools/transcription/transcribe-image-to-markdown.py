@@ -13,7 +13,7 @@ Usage:
   python transcribe-image-to-markdown.py --input-folder images/ --output-folder out/ --workers 4
 """
 
-import os, sys, json, time, base64, asyncio, argparse
+import os, sys, json, time, base64, asyncio, argparse, subprocess
 from pathlib import Path
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -22,12 +22,63 @@ import httpx
 
 EFFORT_LEVELS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh']
 IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.gif', '.webp'}
-DEFAULT_MODEL = 'gpt-5-mini'
-DEFAULT_JUDGE_MODEL = 'gpt-5-mini'
+DEFAULT_MODEL = 'gpt-5.4-nano'
+DEFAULT_JUDGE_MODEL = 'gpt-5.4-nano'
 DEFAULT_INITIAL_CANDIDATES = 1
-DEFAULT_MIN_SCORE = 3.5
+DEFAULT_MIN_SCORE = 4.8
 DEFAULT_MAX_REFINEMENTS = 1
-DEFAULT_WORKERS = 4
+DEFAULT_WORKERS = 48
+
+# Output helpers (IS-35)
+INDENT = '  '
+UNKNOWN = '[UNKNOWN]'
+
+def format_value(value) -> str:
+  if isinstance(value, bool):
+    return 'true' if value else 'false'
+  if isinstance(value, (int, float)):
+    return str(value)
+  if value is None:
+    return UNKNOWN
+  text = str(value).replace("'", "''")
+  return f"'{text}'"
+
+def format_props(**props) -> str:
+  if not props:
+    return ''
+  return ' '.join(f"{k}={format_value(v)}" for k, v in props.items())
+
+def emit_mode(name: str, reason: str):
+  print(f"MODE: {name} (reason={format_value(reason)})", flush=True)
+
+def emit_guard(name: str, ok: bool, **props):
+  props_str = format_props(**props)
+  if ok:
+    print(f"GUARD: {name} OK.{(' ' + props_str) if props_str else ''}", flush=True)
+  else:
+    print(f"GUARD: {name} FAIL: {props_str}", flush=True)
+
+def emit_data(name: str, **props):
+  print(f"DATA: {name} {format_props(**props)}", flush=True)
+
+def emit_result(failed_count: int, output: str | None = None):
+  if failed_count == 0:
+    print(f"RESULT: PASSED{(' (output=' + format_value(output) + ')') if output is not None else ''}", flush=True)
+  else:
+    print(f"RESULT: FAILED (guards_failed={failed_count})", flush=True)
+
+def log_msg(text: str, level: int = 0):
+  prefix = INDENT * level
+  print(f"{prefix}{text}", file=sys.stderr, flush=True)
+
+def format_duration(seconds: float) -> str:
+  if seconds < 1.0:
+    return f"{int(seconds * 1000)} ms"
+  if seconds < 60.0:
+    return f"{seconds:.1f} secs"
+  mins = int(seconds // 60)
+  secs = int(seconds % 60)
+  return f"{mins} mins {secs} secs"
 
 def get_script_dir() -> Path:
   return Path(__file__).resolve().parent
@@ -186,6 +237,267 @@ def cleanup_temp_files(temp_dir: Path, prefix: str):
       f.unlink()
     except Exception:
       pass
+
+# PDF path constants and helpers (IS-25)
+JPG_DPI = 120
+POPPLER_TIMEOUT_SECONDS = 60
+
+def get_poppler_folder(keys_file: Path | None = None) -> Path:
+  """Resolve Poppler bin folder relative to the keys file or script location."""
+  if keys_file and keys_file.exists():
+    candidate = keys_file.resolve().parent.parent / 'poppler' / 'Library' / 'bin'
+    if candidate.exists():
+      return candidate
+  candidate = get_script_dir().resolve().parent.parent.parent / 'poppler' / 'Library' / 'bin'
+  return candidate
+
+def pdf_page_count(pdf_path: Path, poppler_folder: Path) -> int:
+  """Return page count from pdfinfo; 0 means missing/unreadable/encrypted."""
+  pdfinfo = poppler_folder / 'pdfinfo'
+  if not pdfinfo.exists():
+    raise FileNotFoundError(f"pdfinfo not found in '{poppler_folder}'")
+  result = subprocess.run(
+    [str(pdfinfo), str(pdf_path)],
+    capture_output=True, text=True, timeout=POPPLER_TIMEOUT_SECONDS
+  )
+  if result.returncode != 0:
+    return 0
+  for line in result.stdout.splitlines():
+    if line.startswith('Pages:'):
+      try:
+        return int(line.split(':', 1)[1].strip())
+      except ValueError:
+        return 0
+  return 0
+
+def convert_pdf(pdf_path: Path, jpg_folder: Path, poppler_folder: Path) -> int:
+  """Convert PDF to JPG page images using the pdf-tools conversion script."""
+  script = get_script_dir().parent.parent / 'pdf-tools' / 'convert-pdf-to-jpg.py'
+  if not script.exists():
+    script = get_script_dir().parent / 'convert-pdf-to-jpg.py'
+  if not script.exists():
+    raise FileNotFoundError(f"PDF conversion script not found: {script}")
+  log_msg(f"Converting {pdf_page_count(pdf_path, poppler_folder)} pages of '{pdf_path.name}' to images (timeout {POPPLER_TIMEOUT_SECONDS} secs)...")
+  venv_python = sys.executable
+  result = subprocess.run(
+    [str(venv_python), str(script), str(pdf_path), '--output', str(jpg_folder), '--dpi', str(JPG_DPI)],
+    capture_output=True, text=True, timeout=POPPLER_TIMEOUT_SECONDS
+  )
+  if result.returncode != 0:
+    raise RuntimeError(f"PDF conversion failed: {result.stderr[:500]}")
+  return len(list(jpg_folder.rglob('*.jpg')))
+
+def page_files(folder: Path, suffix: str) -> list[Path]:
+  """Return sorted page_NNN.* files in folder."""
+  return sorted(folder.glob(f'*{suffix}'))
+
+def stitch_pages(page_folder: Path, output_path: Path) -> tuple[str, int]:
+  """Merge page_NNN.md files into a single markdown file with page markers."""
+  page_files_list = page_files(page_folder, '.md')
+  parts = []
+  for page_num, page_file in enumerate(page_files_list, start=1):
+    if page_num == 1:
+      parts.append(f"<!-- Page {page_num:03d} -->\n\n")
+    else:
+      parts.append(f"\n---\n<!-- Page {page_num:03d} -->\n\n")
+    content = page_file.read_text(encoding='utf-8').rstrip()
+    parts.append(content)
+  final_content = ''.join(parts).rstrip()
+  output_path.parent.mkdir(parents=True, exist_ok=True)
+  output_path.write_text(final_content + '\n', encoding='utf-8', newline='')
+  return final_content, len(page_files_list)
+
+def expected_stitch_bytes(final_content: str) -> int:
+  """Byte count of the stitched content including final newline."""
+  return len((final_content + '\n').encode('utf-8'))
+
+def run_pdf_phase(args) -> int:
+  """Execute PDF prepare/run/finish phase. Returns exit code."""
+  poppler_folder = get_poppler_folder(args.keys_file)
+  if not poppler_folder.exists():
+    print(f"ERROR: Poppler not found at '{poppler_folder}'", file=sys.stderr)
+    emit_guard('poppler_found', False, path=str(poppler_folder))
+    return 2
+
+  pdf_path = args.input_pdf
+  doc_name = pdf_path.stem
+  working_folder = args.working_folder
+  working_folder.mkdir(parents=True, exist_ok=True)
+
+  jpg_folder = working_folder / '_agentwork' / f'.tmp_jpg_{doc_name}'
+  page_md_folder = working_folder / '_agentwork' / f'transcribe_{doc_name}'
+  output_file = pdf_path.parent / '_markdown' / f'{doc_name}.md'
+
+  failed = 0
+
+  # input_found
+  if not pdf_path.exists():
+    emit_guard('input_found', False, path=str(pdf_path), reason='file_not_found')
+    emit_result(1)
+    return 1
+  page_count = pdf_page_count(pdf_path, poppler_folder)
+  if page_count <= 0:
+    emit_guard('input_found', False, path=str(pdf_path), reason='no_pages_or_encrypted')
+    emit_result(1)
+    return 1
+  emit_guard('input_found', True, path=str(pdf_path), pages=page_count)
+
+  # prepare phase
+  if args.phase in ('prepare', 'run'):
+    jpg_folder.mkdir(parents=True, exist_ok=True)
+    actual_jpgs = convert_pdf(pdf_path, jpg_folder, poppler_folder)
+    if actual_jpgs == page_count:
+      emit_guard('pages_converted', True, expected=page_count, actual=actual_jpgs)
+    else:
+      emit_guard('pages_converted', False, expected=page_count, actual=actual_jpgs)
+      failed += 1
+
+  if args.phase == 'prepare':
+    emit_result(failed, output=str(jpg_folder))
+    return 0 if failed == 0 else 1
+
+  # run phase (TK-039): transcribe each JPG page to page_NNN.md
+  if args.phase == 'run':
+    if failed > 0:
+      emit_result(failed)
+      return 1
+
+    emit_mode('transcription', reason='agent_transcribed')
+    log_msg(f"Transcribing {page_count} page images...")
+
+    config_dir = args.config_folder if args.config_folder else get_shared_config_dir()
+    registry, mapping, pricing = load_configs(config_dir)
+    api_keys = load_api_keys(args.keys_file)
+    if not api_keys.get('OPENAI_API_KEY') and not api_keys.get('ANTHROPIC_API_KEY'):
+      emit_guard('api_keys', False, reason='no_api_keys')
+      emit_result(1)
+      return 1
+    emit_guard('api_keys', True)
+
+    prompts_dir = get_script_dir() / 'prompts'
+    if args.transcribe_prompt_file:
+      transcribe_prompt = args.transcribe_prompt_file.read_text(encoding='utf-8')
+    elif (prompts_dir / 'transcription.md').exists():
+      transcribe_prompt = (prompts_dir / 'transcription.md').read_text(encoding='utf-8')
+    else:
+      emit_guard('prompts', False, reason='transcription_prompt_missing')
+      emit_result(1)
+      return 1
+
+    if args.judge_prompt_file:
+      judge_prompt = args.judge_prompt_file.read_text(encoding='utf-8')
+    elif (prompts_dir / 'judge.md').exists():
+      judge_prompt = (prompts_dir / 'judge.md').read_text(encoding='utf-8')
+    else:
+      emit_guard('prompts', False, reason='judge_prompt_missing')
+      emit_result(1)
+      return 1
+
+    provider = detect_provider(args.model)
+    judge_provider = detect_provider(args.judge_model)
+    api_params, _, _ = build_api_params(args.model, mapping, registry,
+                       args.temperature, args.reasoning_effort, args.output_length)
+    judge_api_params, _, _ = build_api_params(args.judge_model, mapping, registry,
+                           args.temperature, args.reasoning_effort, 'medium')
+
+    page_md_folder.mkdir(parents=True, exist_ok=True)
+    jpg_files = page_files(jpg_folder, '.jpg')
+    if len(jpg_files) != page_count:
+      emit_guard('pages_converted', False, expected=page_count, actual=len(jpg_files))
+      failed += 1
+      emit_result(failed)
+      return 1
+
+    transcribed_count = 0
+    low_score_pages = []
+    results_lock = Lock()
+    temp_dir = get_temp_dir(args.temp_folder)
+
+    for idx, jpg_file in enumerate(jpg_files, start=1):
+      page_name = f"page_{idx:03d}"
+      page_md_path = page_md_folder / f"{page_name}.md"
+      if page_md_path.exists() and page_md_path.stat().st_size > 0 and not args.force:
+        log_msg(f"[ {idx} / {page_count} ] SKIP: {page_md_path.name} (exists)")
+        transcribed_count += 1
+        continue
+
+      log_msg(f"[ {idx} / {page_count} ] Transcribing: {jpg_file.name}")
+      result = process_single_image(
+        0, idx, page_count, jpg_file, page_md_path, args,
+        api_keys, api_params, judge_api_params, provider, judge_provider,
+        transcribe_prompt, judge_prompt, pricing, results_lock, temp_dir, args.keep_temp
+      )
+
+      if 'error' in result:
+        log_msg(f"[ {idx} / {page_count} ] ERROR: {result['error']}")
+        low_score_pages.append(page_name)
+      else:
+        transcribed_count += 1
+        if result.get('final_score', 0.0) < args.min_score:
+          log_msg(f"[ {idx} / {page_count} ] FAIL: score {result['final_score']:.2f} below threshold {args.min_score}")
+          low_score_pages.append(page_name)
+        else:
+          log_msg(f"[ {idx} / {page_count} ] OK. score={result['final_score']:.2f}")
+
+    if transcribed_count == page_count and not low_score_pages:
+      emit_guard('pages_transcribed', True, expected=page_count, actual=transcribed_count)
+      emit_guard('quality_scored', True, min_score=args.min_score, failed_pages=0)
+    else:
+      if transcribed_count != page_count:
+        emit_guard('pages_transcribed', False, expected=page_count, actual=transcribed_count)
+      if low_score_pages:
+        emit_guard('quality_scored', False, min_score=args.min_score, failed_pages=len(low_score_pages), pages=','.join(low_score_pages))
+      failed += 1
+
+    emit_result(failed, output=str(page_md_folder))
+    return 0 if failed == 0 else 1
+
+  # finish phase (TK-040): stitch pages, byte check, remove intermediates
+  if args.phase == 'finish':
+    emit_mode('scoring', reason='agent_transcribed')
+
+    md_files = page_files(page_md_folder, '.md')
+    non_empty = [f for f in md_files if f.stat().st_size > 0]
+    if len(non_empty) == page_count:
+      emit_guard('pages_transcribed', True, expected=page_count, actual=len(non_empty))
+    else:
+      emit_guard('pages_transcribed', False, expected=page_count, actual=len(non_empty))
+      failed += 1
+      emit_result(failed)
+      return 1
+
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+    final_content, stitched_pages = stitch_pages(page_md_folder, output_file)
+    actual_bytes = output_file.stat().st_size
+    expected_bytes = expected_stitch_bytes(final_content)
+    if actual_bytes == expected_bytes and stitched_pages == page_count:
+      emit_guard('stitch_complete', True, expected_pages=page_count, actual_pages=stitched_pages, expected_bytes=expected_bytes, actual_bytes=actual_bytes)
+    else:
+      emit_guard('stitch_complete', False, expected_pages=page_count, actual_pages=stitched_pages, expected_bytes=expected_bytes, actual_bytes=actual_bytes)
+      failed += 1
+      emit_result(failed)
+      return 1
+
+    # Remove intermediates only after all guards pass (IG-06)
+    try:
+      import shutil
+      if jpg_folder.exists():
+        shutil.rmtree(jpg_folder)
+      if page_md_folder.exists():
+        shutil.rmtree(page_md_folder)
+      temp_removed = not jpg_folder.exists() and not page_md_folder.exists()
+    except Exception as e:
+      temp_removed = False
+      log_msg(f"Temp cleanup failed: {e}")
+
+    emit_guard('temp_removed', temp_removed, jpg_folder=str(jpg_folder), page_folder=str(page_md_folder))
+    if not temp_removed:
+      failed += 1
+
+    emit_result(failed, output=str(output_file))
+    return 0 if failed == 0 else 1
+
+  return 1
 
 def retry_with_backoff(fn, retries=3, backoff=(1, 2, 4)):
   """Retry function with exponential backoff."""
@@ -601,6 +913,12 @@ Examples:
   parser.add_argument('--output-file', type=Path, help='Output markdown file')
   parser.add_argument('--input-folder', type=Path, help='Input folder for batch mode')
   parser.add_argument('--output-folder', type=Path, help='Output folder for batch mode')
+
+  parser.add_argument('--input-pdf', type=Path, help='Single input PDF file (enables phased PDF transcription)')
+  parser.add_argument('--phase', default='run', choices=['prepare', 'run', 'finish'],
+            help='PDF phase: prepare=convert to images, run=transcribe pages, finish=stitch and cleanup (default: run)')
+  parser.add_argument('--working-folder', type=Path, default=Path('.'),
+            help='Working folder for PDF intermediates and output (default: current directory)')
     
   parser.add_argument('--model', default=DEFAULT_MODEL, help=f'Transcription model (default: {DEFAULT_MODEL})')
   parser.add_argument('--judge-model', default=DEFAULT_JUDGE_MODEL, help=f'Judge model (default: {DEFAULT_JUDGE_MODEL})')
@@ -636,7 +954,11 @@ Examples:
 
 def main():
   args = parse_args()
-    
+
+  # PDF phased path (IS-25): takes precedence when --input-pdf is given
+  if args.input_pdf is not None:
+    sys.exit(run_pdf_phase(args))
+
   single_mode = args.input_file is not None
   batch_mode = args.input_folder is not None
     

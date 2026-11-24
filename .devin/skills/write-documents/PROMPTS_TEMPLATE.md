@@ -44,13 +44,13 @@ Constraints:
 - [What NOT to do]
 - [Boundaries to respect]
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: commands per `agent-behavior.md` Terminal Hang Prevention (supervised runner); bans and expected runtimes per `_agentwork/__CARD_[TOPIC]-Robustness.md`.
-- Runtime check: before each command state the expected seconds and check the "Never again" list in `_agentwork/__CARD_[TOPIC]-Fails.md`; while it runs read the `ALIVE` lines in the runner log and end it only on a hang verdict, never for its runtime; after it compare with `elapsed=`; on KILLED, ERROR, unexpected exit, or elapsed above both 3x expected and expected + 30 s, write a Fails card entry at once, fix the root cause, continue (a finished slow command is never re-run); same failure twice in this prompt: stop with a PROBLEMS.md entry naming the Fails entry ID.
-
-Findings card: Load and update `__CARD_[TOPIC]-Findings.md`. File glitches, spec-code mismatches, and unexpected findings. Read at prompt startup for unresolved entries from prior prompts.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: [Machine-checkable done criteria]
+
+Start: Run `prompt-protocol.py start --session [SESSION_FOLDER] --working [WORKING_FOLDER] --step [STEP] --prompt-file [FILE] --card __CARD_[TOPIC]-Findings.md --prior [path1] --prior [path2]`
+
+End: Run `prompt-protocol.py end --session [SESSION_FOLDER] --working [WORKING_FOLDER] --step [STEP] --prompt-file [FILE] --paths [path1] --paths [path2]`
 ```
 
 ---
@@ -84,13 +84,13 @@ Constraints:
 - All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt
 - [What NOT to do]
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: commands per `agent-behavior.md` Terminal Hang Prevention (supervised runner); bans and expected runtimes per `_agentwork/__CARD_[TOPIC]-Robustness.md`.
-- Runtime check: before each command state the expected seconds and check the "Never again" list in `_agentwork/__CARD_[TOPIC]-Fails.md`; while it runs read the `ALIVE` lines in the runner log and end it only on a hang verdict, never for its runtime; after it compare with `elapsed=`; on KILLED, ERROR, unexpected exit, or elapsed above both 3x expected and expected + 30 s, write a Fails card entry at once, fix the root cause, continue (a finished slow command is never re-run); same failure twice in this prompt: stop with a PROBLEMS.md entry naming the Fails entry ID.
-
-Findings card: Load and update `__CARD_[TOPIC]-Findings.md`. File glitches, spec-code mismatches, and unexpected findings. Read at prompt startup for unresolved entries from prior prompts.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: [Observable success criteria]
+
+Start: Run `prompt-protocol.py start --session [SESSION_FOLDER] --working [WORKING_FOLDER] --step [STEP] --prompt-file [FILE] --card __CARD_[TOPIC]-Findings.md --prior [path1] --prior [path2]`
+
+End: Run `prompt-protocol.py end --session [SESSION_FOLDER] --working [WORKING_FOLDER] --step [STEP] --prompt-file [FILE] --paths [path1] --paths [path2]`
 
 **STOP.** Report: items completed, final run status, and a clickable summary artifact list with multiple headings for each output group formatted as:
 ### [Output Group Heading]
@@ -128,17 +128,16 @@ Analyze the authentication module in src/auth/ for security vulnerabilities.
 Focus on: token validation, session management, and password hashing.
 
 Constraints:
-- All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt
 - Do not modify any code in this step
 - Limit analysis to src/auth/ directory only
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: commands per `agent-behavior.md` Terminal Hang Prevention (supervised runner); bans and expected runtimes per `_agentwork/__CARD_[TOPIC]-Robustness.md`.
-- Runtime check: before each command state the expected seconds and check the "Never again" list in `_agentwork/__CARD_[TOPIC]-Fails.md`; while it runs read the `ALIVE` lines in the runner log and end it only on a hang verdict, never for its runtime; after it compare with `elapsed=`; on KILLED, ERROR, unexpected exit, or elapsed above both 3x expected and expected + 30 s, write a Fails card entry at once, fix the root cause, continue (a finished slow command is never re-run); same failure twice in this prompt: stop with a PROBLEMS.md entry naming the Fails entry ID.
-
-Findings card: Load and update `__CARD_[TOPIC]-Findings.md`. File glitches, spec-code mismatches, and unexpected findings. Read at prompt startup for unresolved entries from prior prompts.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: Output a numbered list of findings with severity (HIGH/MEDIUM/LOW) and file location.
+
+Start: Run `prompt-protocol.py start --session E:\Dev\ProjectX\_2026-10-18_SecurityRemediation --working E:\Dev\ProjectX\_2026-10-18_SecurityRemediation --step P1-S1 --prompt-file _PROMPTS_01-SecFix-Analysis.md --card __CARD_SecFix-Findings.md`
+
+End: Run `prompt-protocol.py end --session E:\Dev\ProjectX\_2026-10-18_SecurityRemediation --working E:\Dev\ProjectX\_2026-10-18_SecurityRemediation --step P1-S1 --prompt-file _PROMPTS_01-SecFix-Analysis.md --paths _INFO_SecurityAnalysis.md`
 ```
 
 ---
@@ -168,20 +167,19 @@ try {
 ```
 
 Constraints:
-- All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt
 - Fix only the single highest-severity issue
 - Do not change the public API of any exported function
 - Do not add new dependencies
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: commands per `agent-behavior.md` Terminal Hang Prevention (supervised runner); bans and expected runtimes per `_agentwork/__CARD_[TOPIC]-Robustness.md`.
-- Runtime check: before each command state the expected seconds and check the "Never again" list in `_agentwork/__CARD_[TOPIC]-Fails.md`; while it runs read the `ALIVE` lines in the runner log and end it only on a hang verdict, never for its runtime; after it compare with `elapsed=`; on KILLED, ERROR, unexpected exit, or elapsed above both 3x expected and expected + 30 s, write a Fails card entry at once, fix the root cause, continue (a finished slow command is never re-run); same failure twice in this prompt: stop with a PROBLEMS.md entry naming the Fails entry ID.
-
-Findings card: Load and update `__CARD_[TOPIC]-Findings.md`. File glitches, spec-code mismatches, and unexpected findings. Read at prompt startup for unresolved entries from prior prompts.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: Run `pnpm test:auth`. All tests pass. The specific vulnerability from step 1 is no longer present.
 
-Promote the "Never again" lines of `_agentwork/__CARD_[TOPIC]-Fails.md` to the banned list of `_agentwork/__CARD_[TOPIC]-Robustness.md` (Fails card rules: `ROBUSTNESS_CARD_SKELETON.md`).
+Promote the "Never again" lines of `_agentwork/__CARD_SecFix-Fails.md` to the banned list of `_agentwork/__CARD_SecFix-Robustness.md` (Fails card rules: `ROBUSTNESS_CARD_SKELETON.md`).
+
+Start: Run `prompt-protocol.py start --session E:\Dev\ProjectX\_2026-10-18_SecurityRemediation --working E:\Dev\ProjectX\_2026-10-18_SecurityRemediation --step P2-S1 --prompt-file _PROMPTS_01-SecFix-Analysis.md --card __CARD_SecFix-Findings.md --prior _INFO_SecurityAnalysis.md`
+
+End: Run `prompt-protocol.py end --session E:\Dev\ProjectX\_2026-10-18_SecurityRemediation --working E:\Dev\ProjectX\_2026-10-18_SecurityRemediation --step P2-S1 --prompt-file _PROMPTS_01-SecFix-Analysis.md --paths src/auth/issuer.ts`
 
 **STOP.** Report: test pass status, final run status, and a clickable summary artifact list with multiple headings for each output group formatted as:
 ### [Output Group Heading]

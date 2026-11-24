@@ -7,7 +7,7 @@ Template for creating STRUT plans (Structured Thinking notation) that can be emb
 ## When to Use
 
 STRUT plans go to:
-- **`_agentwork/__STRUT_[TOPIC].md`** - Standalone scaffolding file in the working folder (default, deleted by `/cleanup`)
+- **`_STRUT_[TOPIC].md` in the working folder** when the user requests the STRUT (`/write-strut`, deliverable); **`_agentwork/__STRUT_[TOPIC].md`** when a workflow creates it (scaffolding, deleted by `/cleanup`)
 - **IMPL documents** - Embedded in implementation plans
 - **TASKS documents** - Embedded in task plans
 
@@ -245,8 +245,7 @@ Summary in `promptsystem-core.md` section STRUT Execution. Full rules:
 ### Verification Gates
 
 - **Planning time**: Run `/verify` after creating STRUT plans to validate structure
-- **Phase transitions**: Run `/verify` before transitioning between phases
-- **Mandate**: Only `/verify` workflow has authority to approve autonomous phase transitions
+- **Phase transitions**: deliverables that are facts (files exist, tests green, guard lines `OK.`) pass on checkboxes plus guard lines; run `/verify` before a transition after a phase with judgement output
 
 ### Resuming Interrupted Plans
 

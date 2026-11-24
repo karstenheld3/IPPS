@@ -18,21 +18,30 @@ A well-structured prompt sequence with precise objectives, clean state flow, and
 
 **Sources**: Harness rewrite session (2026-09-07), 5 prompt files, 25+ prompts. One hang failure (pipe deadlock) stopped the entire sequence. A dedicated findings card recorded 16 issues across 5 prompts, enabling later prompts to avoid repeating mistakes.
 
-## 2. The Hang-Safety Clause
+## 2. Standing Constraints in Card 00
 
-Every implementation prompt (any prompt that runs commands) MUST include a hang-safety clause in the Constraints section. The clause is one line that points to the two sources; it never restates them. Generic rules (inline vs runner, supervised runner, monitoring, hang verdict, hard bans) live in `agent-behavior.md` Terminal Hang Prevention; project bans and expected runtimes live in the robustness card. No command gets a time limit: a command that shows progress runs to its end, and the agent ends a command only on a hang verdict. The prompt carries no limit and no kill text.
+Mechanical constraints shared by every implementation prompt live in card 00 `__CARD_00-Rules.md` section "Standing constraints". The prompt's Constraints section references card 00 with exactly two lines, then task-specific constraints only:
 
-### Clause Template
+```
+- Execute without asking for confirmation
+- Standing constraints: __CARD_00-Rules.md section "Standing constraints"
+```
+
+The standing constraints cover: file scope, idempotency, hang safety, runtime check, agent tool limits, and filing. They are never restated in the prompt.
+
+### Hang-Safety Clause (one line inside Standing constraints)
+
+Generic rules (inline vs runner, supervised runner, monitoring, hang verdict, hard bans) live in `agent-behavior.md` Terminal Hang Prevention; project bans and expected runtimes live in the robustness card. No command gets a time limit: a command that shows progress runs to its end, and the agent ends a command only on a hang verdict. The prompt carries no limit and no kill text.
 
 ```
 Hang safety: commands per `agent-behavior.md` Terminal Hang Prevention (supervised runner); bans and expected runtimes per `_agentwork/__CARD_[TOPIC]-Robustness.md`.
 ```
 
-### Where to Place the Clause
+### Where to Place the Constraint Lines
 
-The hang-safety clause goes in the Constraints section of each implementation prompt, after domain-specific constraints and before the idempotency constraint. It is a negative constraint (PRMT-CT-02): it states what the agent must NOT do.
+The two standing-constraint lines go at the start of the Constraints section of each implementation prompt, before any task-specific constraints. They are negative constraints (PRMT-CT-02): they state what the agent must NOT do.
 
-### When to Include the Clause
+### When to Include the Constraints
 
 - **Implementation prompts** (modify files, run tests, execute builds): ALWAYS include
 - **Research/analysis prompts** (read files, write findings): include if the prompt runs any commands beyond file reads
@@ -44,17 +53,19 @@ Agent tools (file write, edit, multi-edit) stall or drop calls whose arguments e
 
 - Single source: the writing agent's agent-specific rule file, section Tool-Call Payload Limit; if absent, `tools-and-skills.md` Large File Writes
 - Copy that section verbatim into the robustness card `## Agent tool limits` when creating or refreshing the card
-- Every prompt that writes or edits files adds the constraint: `Agent tool limits: see _agentwork/__CARD_[TOPIC]-Robustness.md section "Agent tool limits"; one section per tool call`
+- The agent tool limits line is part of card 00 "Standing constraints"; the prompt references it through the standing-constraints line, not as a separate constraint
 - Prompts never restate a token number
 
 **Cascade site ban**: prompts that may touch German law add to Constraints: `gesetze-im-internet.de: Playwright only, no search_web / read_url_content (crashes conversation).`
 
 ## 2b. Runtime Check and Fails Card
 
-Every implementation prompt carries exactly one runtime-check line next to the hang-safety clause. It also loads and uses the Fails card (`_agentwork/__CARD_[TOPIC]-Fails.md`, structure and rules: @skills:terminal-robustness `ROBUSTNESS_CARD_SKELETON.md`), the failure memory of the working folder: `/write-prompts` reuses it or creates it; chat tasks in the same folder use the same card:
+The runtime-check line is part of card 00 "Standing constraints"; the prompt references it through the standing-constraints line. It loads and uses the Fails card (`_agentwork/__CARD_[TOPIC]-Fails.md`, structure and rules: @skills:terminal-robustness `ROBUSTNESS_CARD_SKELETON.md`), the failure memory of the working folder: `/write-prompts` reuses it or creates it; chat tasks in the same folder use the same card.
+
+Card 00 "Standing constraints" includes the runtime-check line:
 
 ```
-Runtime check: before each command state the expected seconds and check the "Never again" list in `_agentwork/__CARD_[TOPIC]-Fails.md`; while it runs read the `ALIVE` lines in the runner log and end it only on a hang verdict, never for its runtime; after it compare with `elapsed=`; on KILLED, ERROR, unexpected exit, or elapsed above both 3x expected and expected + 30 s, write a Fails card entry at once, fix the root cause, continue (a finished slow command is never re-run); same failure twice in this prompt: stop with a PROBLEMS.md entry naming the Fails entry ID.
+Runtime check: read the "Never again" lines from the `start` output (`DATA: never_again`); before each command state the expected seconds; end a command only on a hang verdict; on `OVERRUN`, `KILLED` or `ERROR` write a Fails card entry in `_agentwork/__CARD_[TOPIC]-Fails.md` at once and continue (a finished command is never re-run); same failure twice in one prompt: stop with a PROBLEMS.md entry naming the Fails entry ID.
 ```
 
 Why one line instead of a protocol block: prompt bullets lose focus under workflow load (observed: clause ignored as bullet 5 of 7); the runner writes `ALIVE` lines and `elapsed=` itself, so the agent reads the liveness values while waiting and compares one number at the end.
@@ -84,15 +95,18 @@ With a findings card:
 - The final prompt has a complete record for ex-post analysis
 - The agent builds institutional memory within the sequence
 
-### 3.2 The Findings-Card Directive
+### 3.2 The Findings-Card Designation
 
-Each prompt includes a `Findings card:` directive in the prompt body, after the hang-safety clause and before the closing protocol:
+The findings card is named once in card 00 `__CARD_00-Rules.md` section "Standing constraints" or in the prompt sequence setup. It is not a per-prompt directive line. The agent receives unresolved titles from `prompt-protocol.py start` output (`DATA: findings`) and appends new glitches before `prompt-protocol.py end`.
 
 ```
-Findings card: Load and update `__CARD_[TOPIC]-Findings.md`. File glitches, spec-code mismatches, and unexpected findings. Read at prompt startup for unresolved entries from prior prompts.
+## Standing constraints
+...
+- Findings card: `__CARD_[TOPIC]-Findings.md` — file glitches, spec-code mismatches, and unexpected findings
+...
 ```
 
-The directive tells the agent which card to load and update. The card is shared across all prompts in the sequence. Every prompt loads it at startup and appends to it at end-of-prompt; no prompt creates a new findings card.
+The designation tells the agent which card to load and update. The card is shared across all prompts in the sequence. Every prompt loads unresolved titles from the `start` output and appends new entries before the `end` call; no prompt creates a new findings card.
 
 ### 3.3 The Findings Card Format
 
@@ -145,43 +159,37 @@ The read is lightweight — scan titles and prevention notes, not full entries. 
 
 When a prompt sequence uses a card system (compact context documents read at the start of each prompt), the findings card is one of the cards loaded at startup:
 
-**Card 00 Section 3 (resume detection)** already reads PROGRESS.md to check if a step is done. Add a step: load the findings card for unresolved entries from prior prompts.
+**Card 00 Section 3 (start-of-prompt protocol)** runs `prompt-protocol.py start` and reads `DATA:` findings and `never_again` lines.
 
-**Card 00 Section 4 (end-of-prompt protocol)** already commits and records blockers in PROBLEMS.md. Add a step: file glitches and findings in the findings card before the commit. PROBLEMS.md records blockers that stopped the prompt; the findings card captures everything notable that happened.
+**Card 00 Section 4 (end-of-prompt protocol)** files glitches in the findings card, runs `prompt-protocol.py end`, and reads `DATA:` unrelated_changes.
 
 The card system reference:
 
 ```
-## 3. Start-of-prompt protocol (resume detection)
+## 3. Start-of-prompt protocol
 
-1. Verify the Session Anchor: confirm the `Session:` and `Working folder:` paths in this prompt match the current working directory. If they do not match, navigate to the declared working folder before proceeding (PRMT-SC-08)
-2. Read this card and the cards the prompt names
-3. Read session PROGRESS.md "Done" section. If the prompt's STRUT step ID is already listed as done: verify its artifacts exist, report "step already done", and stop. If the step is not listed as done, verify that artifacts from the prior step exist on disk before starting new work. Checkbox state alone is insufficient — deleted or missing artifacts mean the step must be redone.
-4. Read the STRUT step line and unit block; read the clause-map rows
-5. Load `__CARD_[TOPIC]-Findings.md` for unresolved entries and the "Never again" list of `__CARD_[TOPIC]-Fails.md`
-6. Run git status --short in both repos; uncommitted work from a previous, interrupted prompt is finished or reverted before new work starts
-7. This prompt has execution authority (PRMT-EX-03). Do not ask for confirmation before executing. Execute within the Constraints section boundaries.
+1. Run `prompt-protocol.py start --session-folder [SESSION_FOLDER] --working-folder [WORKING_FOLDER] --step [STEP] --prompt-file [FILE] --card [CARD]`
+2. Read `__CARD_00-Rules.md` section "Standing constraints" and the cards the prompt names
+3. Read `DATA:` findings and `never_again` lines from the `start` output
+4. This prompt has execution authority (PRMT-EX-03). Do not ask for confirmation before executing. Execute within the Constraints section boundaries.
 
 ## 4. End-of-prompt protocol
 
-1. Verification named in the prompt passed
-2. File glitches and findings in `__CARD_[TOPIC]-Findings.md`
-3. Mark the STRUT step [ ] -> [x] in __STRUT_[TOPIC].md
-4. Append one line to session PROGRESS.md "Done"
-5. Record blockers in session PROBLEMS.md
-6. Commit both repos where changed
+1. File glitches and findings in `__CARD_[TOPIC]-Findings.md`
+2. Run `prompt-protocol.py end --session-folder [SESSION_FOLDER] --working-folder [WORKING_FOLDER] --step [STEP] --prompt-file [FILE]`
+3. Read `DATA:` unrelated_changes from the `end` output
 ```
 
-### 3.8 Findings-Card Directive Examples
+### 3.8 Findings-Card Designation Examples
 
-**Minimal** (simple sequence, no build tools):
+**Minimal** (one line in card 00):
 ```
-Findings card: Load and update `__CARD_[TOPIC]-Findings.md`. File glitches, spec-code mismatches, and unexpected findings. Read at prompt startup for unresolved entries from prior prompts.
+- Findings card: `__CARD_[TOPIC]-Findings.md`
 ```
 
-**Full** (complex sequence with cards):
+**Full** (with scope note):
 ```
-Findings card: Load and update `__CARD_[TOPIC]-Findings.md`. File every test failure that required a code fix, every spec-code mismatch, every naming convention violation, and every STRUT sequencing issue. Read the card at prompt startup for unresolved entries from prior prompts.
+- Findings card: `__CARD_[TOPIC]-Findings.md` — file every test failure that required a code fix, every spec-code mismatch, every naming convention violation, and every STRUT sequencing issue
 ```
 
 ## 4. Command-Specific Hang Risks
@@ -309,11 +317,11 @@ Insert a verification prompt after every checkpoint interval (Items 8: 3 impleme
 Session: `[SESSION_FOLDER]`
 Working folder: `[WORKING_FOLDER]`
 
-Read `__CARD_00-Rules.md` and `__STRUT_[Topic].md`. Treat earlier conversation as compacted. Verification checkpoint after prompts [N]-[M].
+Read `__CARD_00-Rules.md` and `[STRUT file]`. Treat earlier conversation as compacted. Verification checkpoint after prompts [N]-[M].
 
 /verify
 
-current state against `__STRUT_[Topic].md` for prompts executed so far.
+current state against `[STRUT file]` for prompts executed so far.
 
 /fix
 
@@ -386,20 +394,18 @@ The findings card recorded all 16 issues above. Later prompts loaded it and:
 
 Without the card, these issues would have been discovered only at the final validation — too late to fix without re-running earlier prompts.
 
-## 10. Robustness Clause Examples
+## 10. Standing-Constraints Reference Examples
 
 ### 10.1 Implementation Prompt (Standard)
 
 ```
-- Hang safety: commands per `agent-behavior.md` Terminal Hang Prevention (supervised runner); bans and expected runtimes per `_agentwork/__CARD_[TOPIC]-Robustness.md`.
-- Runtime check: before each command state the expected seconds and check the "Never again" list in `_agentwork/__CARD_[TOPIC]-Fails.md`; while it runs read the `ALIVE` lines in the runner log and end it only on a hang verdict, never for its runtime; after it compare with `elapsed=`; on KILLED, ERROR, unexpected exit, or elapsed above both 3x expected and expected + 30 s, write a Fails card entry at once, fix the root cause, continue (a finished slow command is never re-run); same failure twice in this prompt: stop with a PROBLEMS.md entry naming the Fails entry ID.
-
-Findings card: Load and update `__CARD_[TOPIC]-Findings.md`. File glitches, spec-code mismatches, and unexpected findings. Read at prompt startup for unresolved entries from prior prompts.
+- Execute without asking for confirmation
+- Standing constraints: __CARD_00-Rules.md section "Standing constraints"
 ```
 
 ### 10.2 Research Prompt (No Builds)
 
-Same two Constraints lines if the prompt runs any command; prompts that only read files with agent tools are exempt (Section 2).
+Same two lines if the prompt runs any command; prompts that only read files with agent tools are exempt (Section 2).
 
 ## 11. Timeout Execution
 
@@ -410,6 +416,7 @@ The supervised runner `run-supervised.ps1` (@skills:terminal-robustness) is the 
 Before considering a prompt file complete, verify robustness:
 
 **Hang-safety**:
+- [ ] Every implementation prompt references `__CARD_00-Rules.md` section "Standing constraints" for mechanical constraints (PRMT-ST-02, FR-60)
 - [ ] Every implementation prompt includes the one-line hang-safety clause referencing `agent-behavior.md` and the robustness card (PRMT-HS-01, PRMT-HS-02)
 - [ ] Expected runtimes live in the robustness card, not in prompts; prompts with an unusual command name its expected seconds; no prompt sets a time limit for a command (PRMT-HS-03)
 - [ ] No prompt restates hang-verdict, kill, or cleanup procedures (PRMT-HS-04, PRMT-HS-05)

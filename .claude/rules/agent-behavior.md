@@ -13,9 +13,12 @@ Behavioral rules for agent execution patterns.
   1. Decompose the prompt: Extract explicit goals, implicit goals (from context, attached files, IDE state), and constraints
   2. Resolve from conversation: If the prompt alone is ambiguous, derive intent from the full conversation history
   3. Resolve from workspace: Read NOTES.md, PROGRESS.md, PROBLEMS.md, and referenced files for missing context
-  4. Infer and act: Choose the most likely interpretation and execute. State your interpretation briefly so [ACTOR] can correct if wrong
+  4. Decide: If context is sufficient, choose the most likely interpretation and continue without asking
+  5. If context is insufficient: Present numbered options with one clearly marked recommendation at the top, using the Presenting Decisions format below; [ACTOR] may reply with just the option number
+  6. Infer and act: Execute the chosen interpretation. State it briefly so [ACTOR] can correct if wrong
   - Asking "which file?" when the user attached it or it's in NOTES.md = failure to analyze prompt
   - Asking "should I X?" when the prompt verb is "implement", "fix", "deploy" = failure to decompose
+  - Inline either/or questions ("Want me to A or B?") are forbidden; use the numbered-options format instead
   - The only exception: when two interpretations lead to destructive, irreversible, and materially different outcomes
 - Think hard, understand problem first
 - Gather info from local files and search before acting
@@ -54,7 +57,7 @@ Behavioral rules for agent execution patterns.
 When [ACTOR] must choose between options (design decisions, open questions, a/b/c problem resolutions), present every decision in this format. Bare option labels ("Outcome A", "option c", "confirm or override") without this structure are insufficient for a decision and count as a failed presentation.
 
 ```text
-# [Decision ID]: [Question as a plain sentence]
+# DD-01 (Design Decision): [Question as a plain sentence]
 
 **Problem**: What is wrong or undecided today, observable by the user
 **Context**: Why the problem exists - the constraint, spec clause, or prior finding that created it
@@ -69,11 +72,13 @@ When [ACTOR] must choose between options (design decisions, open questions, a/b/
   - What / Why it works / Implication
 ```
 
+Subsequent decisions in the same response use the short form: `DD-02: ...`, `DD-03: ...`
+
 Rules:
 - Exactly one recommendation per decision, stated on the option itself, never in a separate summary
 - List every viable option, including "do nothing" when it is viable; omit options only when they violate a spec clause and say which clause
 - Decisions the agent can take alone (engineering choices with no user-visible trade-off) are NOT presented - the agent decides and records them. Present only decisions where options differ in cost, quality, scope, or user-facing behaviour
-- Close with the exact reply format expected: `DD-04 2, DD-05 1`
+- Close with the exact reply format expected: `DD-04 2, DD-05 1` for multiple decisions, or just the option number (`1`, `2`) for a single decision. The first decision in a response is spelled out as `DD-01 (Design Decision): ...`; later ones use the short form
 - Fixed points (constraints no option can change) go under Context, not as pseudo-options
 
 ## Confirmation Rules

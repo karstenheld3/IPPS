@@ -31,12 +31,14 @@ find_by_name Pattern="!*.md" SearchDirectory="[WORKSPACE_FOLDER]" Type="file"
 ```
 Read each file found and **summarize key points internally** to better remember content.
 
-## Step 3: Find and Read Standard Documentation
+## Step 3: Find and Read Root Documentation
 
-Search for .md files NOT starting with "_" or "!":
+Search for .md files NOT starting with "_" or "!" at depth 1 (root documents only):
 ```
-find_by_name Pattern="*.md" SearchDirectory="[WORKSPACE_FOLDER]" Type="file" Excludes=["_*", "!*"]
+find_by_name Pattern="*.md" SearchDirectory="[WORKSPACE_FOLDER]" Type="file" Excludes=["_*", "!*"] MaxDepth=1
 ```
+
+Read the root documents found. Skip subfolders; their content is loaded only when a workflow or task explicitly needs it.
 
 ## Exclusions
 

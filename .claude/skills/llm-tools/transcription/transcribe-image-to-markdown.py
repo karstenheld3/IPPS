@@ -22,12 +22,12 @@ import httpx
 
 EFFORT_LEVELS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh']
 IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.gif', '.webp'}
-DEFAULT_MODEL = 'gpt-5-mini'
-DEFAULT_JUDGE_MODEL = 'gpt-5-mini'
+DEFAULT_MODEL = 'gpt-5.4-nano'
+DEFAULT_JUDGE_MODEL = 'gpt-5.4-nano'
 DEFAULT_INITIAL_CANDIDATES = 1
-DEFAULT_MIN_SCORE = 3.5
+DEFAULT_MIN_SCORE = 4.8
 DEFAULT_MAX_REFINEMENTS = 1
-DEFAULT_WORKERS = 4
+DEFAULT_WORKERS = 48
 
 def get_script_dir() -> Path:
   return Path(__file__).resolve().parent

@@ -68,12 +68,27 @@ Some values are **lexical, not semantic** - every character matters. Addresses, 
 
 - **In documents**: `YYYY-MM-DD HH:MM` - Example: `2026-03-19 14:30`
 - **In logging**: `YYYY-MM-DD HH:MM:SS` - Example: `2026-03-19 14:30:23`
-- **In filenames**: `YYYY-MM-DD` prefix - Example: `2026-03-19_ServerMigration.md`, `2026-03-19_14-30_MeetingNotes.md`
-- **In session folders**: `YYYY-MM-DD` prefix - Example: `_2026-03-19_FixAuthBug/`
+- **In filenames and session folders discovered by date**: `YYYY-MM-DD` prefix - Example: `2026-03-19_ServerMigration.md`, `_2026-03-19_FixAuthBug/`
+- **In serial filenames discovered by name**: `YYYY-MM-DD` suffix, after the stable title/ID - Example: `OpenAI-Model-Prices_2026-06-20.md`, `OpenAI-Model-Prices_2026-06-21.md`
 - **In Document History**: `[YYYY-MM-DD HH:MM]` - Example: `**[2026-03-19 14:30]**`
 - **For months**: `YYYY-MM` - Example: `2026-03`
 
 Never use locale-dependent formats (`03/19/2026`, `19.03.2026`, `March 19, 2026`).
+
+## Filename Schemes for External Documents
+
+- date-dependent documents (conversation related, attachments): `<isodate>_<sender_organization>_<title_or_subject>_<external_id>_<recipient_or_subject_organization>.<ext>`
+- typed documents: `<isodate>_<sender_organization>_<type>_<title_or_subject>_<external_id>_<recipient_organization>.<ext>`
+  - Examples for `<type>`: email, meeting, contract, receipt, offer, quote, proposal, order, report, statement, certificate, memo, invoice
+  - omit `<title_or_subject>` when `<type>` alone is specific enough (receipts, orders, invoices)
+  - omit `<recipient_organization>` when there is no counterparty (meeting notes, certificates)
+- papers / reports / books (cited elsewhere): `<aucid>_<title_or_subject>_<external_id>.<ext>`
+
+`<isodate>` uses the `YYYY-MM-DD` format above; each named segment is PascalCase. Preserve spaces, hyphens, or other separator characters as single hyphens only when they are relevant; otherwise keep the token concatenated.
+
+`<aucid>` (Author Citation ID) = 3-7 uppercase letters (author surname or organization) + hyphen + 2-4 uppercase letters (title) + 2-4 digit year, e.g. `ORWELL-NEFO1949`. Unique within the collection; used to cite the document from other documents.
+
+Example: `2026-03-19_AcmeCorp_invoice_Ref-2026-A-1234_OmegaLtd.pdf`, `ORWELL-NEFO1949_Nineteen-Eighty-Four_1949-06-08.pdf`
 
 ## Document Structure
 

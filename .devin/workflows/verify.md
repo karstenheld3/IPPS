@@ -23,36 +23,19 @@ Invoke based on context:
 ## MUST-NOT-FORGET
 
 1. Apply fixes immediately without asking for permission - this workflow has authority to correct issues
-2. Re-read session/project documents before verifying (see Mandatory Re-read)
+2. Re-read tracking documents before verifying (Step 2)
 3. Create internal MNF checklist and verify against it in Final Steps
 4. Do not verify from memory. Search for applicable rule files, re-read them (mandatory: `core-conventions.md`), and build checklist from source before checking items. Never accept "matches existing style" as passing.
-
-## Mandatory Re-read
-
-**SESSION-MODE** - Re-read session folder documents:
-- NOTES.md
-- PROBLEMS.md
-- PROGRESS.md
-- FAILS.md
-- LEARNINGS.md (if exists)
-- If verifying within a `T##_*` topic folder: also read its tracking files
-
-**PROJECT-MODE** - Re-read workspace-level documents:
-- README.md
-- !NOTES.md or NOTES.md
-- PROBLEMS.md (if exists)
-- !PROGRESS.md or PROGRESS.md (if exists)
-- FAILS.md
-- LEARNINGS.md (if exists)
 
 ## Workflow
 
 1. First find out what the context is (Cross-Document, INFO, SPEC, IMPL, Code, TEST, Session, Workflow, Skill, Template, Prompts, Conversation, Translation Output)
-2. Read GLOBAL-RULES and Verification Labels
-3. Read the relevant Context-Specific section
-4. Create a verification task list
-5. Work through verification task list
-6. Run Final Steps
+2. Read tracking documents: SESSION-MODE → NOTES.md, PROBLEMS.md, PROGRESS.md, LEARNINGS.md (if exists), and tracking files of any `T##_*` topic folder being verified; PROJECT-MODE → README.md, !NOTES.md or NOTES.md, PROBLEMS.md (if exists), !PROGRESS.md or PROGRESS.md (if exists), LEARNINGS.md (if exists)
+3. Read GLOBAL-RULES and Verification Labels
+4. Read the relevant Context-Specific section
+5. Create a verification task list
+6. Work through verification task list
+7. Run Final Steps
 
 ## GLOBAL-RULES
 
