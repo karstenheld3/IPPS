@@ -15,15 +15,15 @@
 ## Task 1 - Baseline (MANDATORY)
 
 Run before starting any implementation:
-- [ ] Record current status of `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-5-pro`, `o3`, `o3-pro` from `model-registry.json` into `e:\dev\IPPS\_Sessions\!ModelRegistryUpdate\_2026-11-25_DISCONTINUE\2026-11-25_RunReport.md`
-- [ ] Note pre-existing failures (not caused by this feature)
-- [ ] Verify the registry is committed before gating run
+- [x] Record current status of `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-5-pro`, `o3`, `o3-pro` from `model-registry.json` into `e:\dev\IPPS\_Sessions\!ModelRegistryUpdate\_2026-11-25_DISCONTINUE\2026-11-25_RunReport.md`
+- [x] Note pre-existing failures (not caused by this feature)
+- [x] Verify the registry is committed before gating run
 
 ## Tasks
 
 ### Registry Update
 
-- [ ] **MDLRGUP-TK-001** - Check references to the six target model IDs in `higher_than[].model` and `generation_evidence`
+- [x] **MDLRGUP-TK-001** - Check references to the six target model IDs in `higher_than[].model` and `generation_evidence`
   - Files: `e:\dev\IPPS\PromptSystemV4.7\skills\llm-tools\model-registry.json`
   - Done when: reference list recorded in run report; no broken evidence chains identified
   - Verify: `Select-String -Path model-registry.json -Pattern '"model":\s*"(gpt-5|gpt-5-mini|gpt-5-nano|gpt-5-pro|o3|o3-pro)"'` and `Select-String -Path model-registry.json -Pattern '"generation_evidence":[^,}]*(gpt-5|gpt-5-mini|gpt-5-nano|gpt-5-pro|o3|o3-pro)'`
@@ -32,7 +32,7 @@ Run before starting any implementation:
   - Parallel: no
   - Est: 0.1 HWH
 
-- [ ] **MDLRGUP-TK-002** - Set `status: deprecated` and `enabled: false` for the six models
+- [x] **MDLRGUP-TK-002** - Set `status: deprecated` and `enabled: false` for the six models
   - Files: `e:\dev\IPPS\PromptSystemV4.7\skills\llm-tools\model-registry.json`
   - Done when: each model has `status: "deprecated"`, `enabled: false`, and `inventory_note: "Deprecated 2026-11-25 (retires 2026-12-11)"`
   - Verify: `Select-String -Path model-registry.json -Pattern '"model_id":\s*"(gpt-5|gpt-5-mini|gpt-5-nano|gpt-5-pro|o3|o3-pro)"'` shows `status: "deprecated"` and `enabled: false` on each line
@@ -41,7 +41,7 @@ Run before starting any implementation:
   - Parallel: no
   - Est: 0.2 HWH
 
-- [ ] **MDLRGUP-TK-003** - Reformat `model-registry.json` to canonical layout
+- [x] **MDLRGUP-TK-003** - Reformat `model-registry.json` to canonical layout
   - Files: `e:\dev\IPPS\PromptSystemV4.7\skills\llm-tools\model-registry.json`
   - Done when: `format-model-registry.py --check` reports OK
   - Verify: `python format-model-registry.py --registry-file model-registry.json --check`
@@ -52,7 +52,7 @@ Run before starting any implementation:
 
 ### Inventory and Verification
 
-- [ ] **MDLRGUP-TK-004** - Regenerate `MODEL_INVENTORY.md`
+- [x] **MDLRGUP-TK-004** - Regenerate `MODEL_INVENTORY.md`
   - Files: `e:\dev\IPPS\PromptSystemV4.7\skills\llm-tools\MODEL_INVENTORY.md`
   - Done when: inventory regenerated with `--today 2026-11-25`; deprecated rows remain visible in Section 3.1 with Notes column updated
   - Verify: `python update-model-inventory.py --skill-folder [SKILL_FOLDER] --inventory-file [INVENTORY_FILE] --today 2026-11-25`
@@ -61,7 +61,7 @@ Run before starting any implementation:
   - Parallel: no
   - Est: 0.2 HWH
 
-- [ ] **MDLRGUP-TK-005** - Run verification gates
+- [x] **MDLRGUP-TK-005** - Run verification gates
   - Files: none (read-only on canonical files)
   - Done when: `VerifyAll` reports Gate 5 PASS and Gate 9.4 PASS
   - Verify: `pwsh -File verify-and-distribute-registry.ps1 -Mode VerifyAll -RunFolder [RUN_FOLDER] -Date 2026-11-25 -SkillFolder [SKILL_FOLDER] -InventoryFile [INVENTORY_FILE]`
@@ -72,7 +72,7 @@ Run before starting any implementation:
 
 ### Distribution and Tracking
 
-- [ ] **MDLRGUP-TK-006** - Distribute changed files to `.devin` and `.claude` mirrors
+- [x] **MDLRGUP-TK-006** - Distribute changed files to `.devin` and `.claude` mirrors
   - Files: `.devin\skills\llm-tools\model-registry.json`, `.devin\skills\llm-tools\MODEL_INVENTORY.md`, `.claude\skills\llm-tools\model-registry.json`, `.claude\skills\llm-tools\MODEL_INVENTORY.md`
   - Done when: mirror hashes match canonical hashes for the two changed files
   - Verify: hash parity loop from SOPS.md Common Verification Commands
@@ -81,7 +81,7 @@ Run before starting any implementation:
   - Parallel: no
   - Est: 0.1 HWH
 
-- [ ] **MDLRGUP-TK-007** - Sync to linked repos
+- [x] **MDLRGUP-TK-007** - Sync to linked repos
   - Files: downstream `promptsystem-sync.json` timestamps, target `skills/llm-tools/*` files
   - Done when: all configured downstream repos that include llm-tools files are in sync, or direct copy workaround is documented
   - Verify: `sync.ps1 -diff` preview reviewed; `-execute` applied (or direct copy + timestamp update documented)
@@ -90,7 +90,7 @@ Run before starting any implementation:
   - Parallel: no
   - Est: 0.1 HWH
 
-- [ ] **MDLRGUP-TK-008** - Update session tracking and commit
+- [x] **MDLRGUP-TK-008** - Update session tracking and commit
   - Files: `_Sessions\!ModelRegistryUpdate\NOTES.md`
   - Done when: `Current Phase` entry added with models, old/new statuses, run folder; canonical files committed
   - Verify: `git status --short` shows only expected files; commit created
@@ -102,10 +102,10 @@ Run before starting any implementation:
 ## Task 8 - Final Verification (MANDATORY)
 
 Run after all tasks complete:
-- [ ] Compare verification results to Task 1 baseline
-- [ ] New failures = regressions (must fix)
-- [ ] Run `/verify` workflow
-- [ ] Update `PROGRESS.md` if it exists; otherwise mark TASKS checkboxes complete
+- [x] Compare verification results to Task 1 baseline
+- [x] New failures = regressions (must fix)
+- [x] Run `/verify` workflow
+- [x] Update `PROGRESS.md` if it exists; otherwise mark TASKS checkboxes complete
 
 ## Dependency Graph
 
