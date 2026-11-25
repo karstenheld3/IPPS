@@ -3,7 +3,7 @@
 **Doc ID (TDID)**: MDLRGUP-TK01
 **Feature**: openai-discontinuation-2026-12-11
 **Goal**: Partitioned tasks for disabling six OpenAI models per the 2026-12-11 discontinuation notice.
-**Source**: `_IMPL_MDLRGUP-IP01.md [MDLRGUP-IP01]`, `SOPS.md [MDLRGUP-NOTES]` Scenario 5
+**Source**: Implementation Plan (IMPL) `_IMPL_MDLRGUP-IP01.md [MDLRGUP-IP01]`, Standard Operating Procedure (SOP) `SOPS.md [MDLRGUP-NOTES]` Scenario 5
 **Strategy**: PARTITION-SEQUENTIAL
 
 ## Task Overview
@@ -63,9 +63,11 @@ Run before starting any implementation:
 
 - [x] **MDLRGUP-TK-005** - Run verification gates
   - Files: none (read-only on canonical files)
-  - Done when: `VerifyAll` reports Gate 5 PASS and Gate 9.4 PASS
-  - Verify: `pwsh -File verify-and-distribute-registry.ps1 -Mode VerifyAll -RunFolder [RUN_FOLDER] -Date 2026-11-25 -SkillFolder [SKILL_FOLDER] -InventoryFile [INVENTORY_FILE]`
-  - Guardrails: if Gate 9.4 fails, stop and investigate root cause before distribution
+  - Done when: Gate 567 reports Gates 5, 5.3, 5.4, 6, 7 PASS and Gate 94 reports Gate 9.4 PASS
+  - Verify:
+    - `pwsh -File verify-and-distribute-registry.ps1 -Mode Gate567 -RunFolder [RUN_FOLDER] -Date 2026-11-25 -SkillFolder [SKILL_FOLDER] -InventoryFile [INVENTORY_FILE]`
+    - `pwsh -File verify-and-distribute-registry.ps1 -Mode Gate94 -RunFolder [RUN_FOLDER] -Date 2026-11-25 -SkillFolder [SKILL_FOLDER] -InventoryFile [INVENTORY_FILE]`
+  - Guardrails: if any gate fails, stop and investigate root cause before distribution
   - Depends: TK-004
   - Parallel: no
   - Est: 0.15 HWH

@@ -3,19 +3,17 @@
 **Run**: `e:\dev\IPPS\_Sessions\!ModelRegistryUpdate\_2026-11-25_DISCONTINUE`
 **Date**: 2026-11-25
 **Mode**: DISCONTINUE
-**Source notice**: API access ends 2026-12-11 for GPT-5, GPT-5 mini, GPT-5 nano, GPT-5 pro, o3, o3-pro.
-**SOP**: Scenario 5 "Model Discontinuation (Keep, Disable)"
+**Source notice**: Application Programming Interface (API) access ends 2026-12-11 for GPT-5, GPT-5 mini, GPT-5 nano, GPT-5 pro, o3, o3-pro.
+**SOP**: Standard Operating Procedure (SOP) Scenario 5 "Model Discontinuation (Keep, Disable)"
 
 ## Baseline (before changes)
 
-| model_id | name | status | enabled | inventory_note |
-|---|---|---|---|---|
-| gpt-5 | GPT-5 | available | true | - |
-| gpt-5-mini | GPT-5 Mini | available | true | - |
-| gpt-5-nano | GPT-5 Nano | available | true | - |
-| gpt-5-pro | GPT-5 Pro | untested | false | - |
-| o3 | O3 | untested | false | - |
-| o3-pro | O3 Pro | untested | false | - |
+- **gpt-5** — name: GPT-5, status: available, enabled: true, inventory_note: -
+- **gpt-5-mini** — name: GPT-5 Mini, status: available, enabled: true, inventory_note: -
+- **gpt-5-nano** — name: GPT-5 Nano, status: available, enabled: true, inventory_note: -
+- **gpt-5-pro** — name: GPT-5 Pro, status: untested, enabled: false, inventory_note: -
+- **o3** — name: O3, status: untested, enabled: false, inventory_note: -
+- **o3-pro** — name: O3 Pro, status: untested, enabled: false, inventory_note: -
 
 ## Target state
 
@@ -28,12 +26,27 @@ All six models set to:
 
 References to the six target models remain intact in other models' `generation_evidence` and `higher_than` fields. Because the registry entries are preserved (only `status`/`enabled` changed), the append-only generation ladder is unaffected. Selected dependents:
 
-- `gpt-5` used by: `gpt-5-pro`, `gpt-5.2-pro`, `gpt-5.4`, `gpt-5.4-pro`, `gpt-5.5`, `gpt-5.5-pro`, `gpt-5.6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-6-luna`, `gpt-6-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, `claude-haiku-5-5`, `claude-sonnet-5-5`, `deepseek-flash`, `deepseek-v4-flash`, `deepseek-v4-pro`, `gemini-3.8-flash`, `gemini-4-argon`, `grok-4.6`, `kimi-k3`, `gpt-5-search-api`
+- `gpt-5` used by:
+  - `gpt-5-pro`, `gpt-5.2-pro`, `gpt-5.4`, `gpt-5.4-pro`, `gpt-5.5`, `gpt-5.5-pro`
+  - `gpt-5.6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-6-luna`, `gpt-6-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`
+  - `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, `claude-haiku-5-5`, `claude-sonnet-5-5`
+  - `deepseek-flash`, `deepseek-v4-flash`, `deepseek-v4-pro`, `gemini-3.8-flash`, `gemini-4-argon`, `grok-4.6`, `kimi-k3`, `gpt-5-search-api`
 - `gpt-5-mini` used by: `gpt-5`, `gpt-5-search-api`
 - `gpt-5-nano`: no external references
-- `gpt-5-pro` used by: `gpt-5.4`, `gpt-5.6-luna`, `gpt-6-luna`, `claude-opus-4-7`, `claude-opus-4-8`, `claude-haiku-5-5`, `deepseek-flash`, `deepseek-v4-flash`, `deepseek-v4-pro`, `gemini-3.8-flash`, `grok-4.6`, `kimi-k3`
-- `o3` used by: `o3-pro`, `o3-deep-research`, `o4-mini`, `o4-mini-deep-research`, `gpt-5.2`, `gpt-5.3-codex`, `claude-sonnet-4-6`, `gemini-3-flash-preview`, `gemini-3.1-flash-lite`, `gemini-3.1-pro-preview`, `gemini-3.5-flash-lite`, `gemini-3.6-flash`, `glm-5.3-flash`, `grok-4.5`, `kimi-k2.6`
-- `o3-pro` used by: `gpt-5.2`, `gpt-5.3-codex`, `o3-pro`, `claude-sonnet-4-6`, `gemini-3-flash-preview`, `gemini-3.1-pro-preview`, `gemini-3.6-flash`, `glm-5.3-flash`, `grok-4.5`, `kimi-k2.6`
+- `gpt-5-pro` used by:
+  - `gpt-5.4`, `gpt-5.6-luna`, `gpt-6-luna`
+  - `claude-opus-4-7`, `claude-opus-4-8`, `claude-haiku-5-5`
+  - `deepseek-flash`, `deepseek-v4-flash`, `deepseek-v4-pro`, `gemini-3.8-flash`, `grok-4.6`, `kimi-k3`
+- `o3` used by:
+  - `o3-pro`, `o3-deep-research`, `o4-mini`, `o4-mini-deep-research`
+  - `gpt-5.2`, `gpt-5.3-codex`, `claude-sonnet-4-6`
+  - `gemini-3-flash-preview`, `gemini-3.1-flash-lite`, `gemini-3.1-pro-preview`, `gemini-3.5-flash-lite`, `gemini-3.6-flash`
+  - `glm-5.3-flash`, `grok-4.5`, `kimi-k2.6`
+- `o3-pro` used by:
+  - `gpt-5.2`, `gpt-5.3-codex`, `o3-pro`
+  - `claude-sonnet-4-6`
+  - `gemini-3-flash-preview`, `gemini-3.1-pro-preview`, `gemini-3.6-flash`
+  - `glm-5.3-flash`, `grok-4.5`, `kimi-k2.6`
 
 No broken evidence chains. `generation`, `generation_evidence`, and `higher_than` were not changed.
 
