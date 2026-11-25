@@ -181,6 +181,10 @@ function Invoke-Gate567 {
     if ($regModel.PSObject.Properties.Name -contains "release_date_assumed") { $releaseProblems += "$($regModel.model_id): release_date_assumed is retired (day unknown = YYYY-MM)" }
     if (-not $regModel.release_date) { $releaseProblems += "$($regModel.model_id): release_date missing"; continue }
     if ([string]$regModel.release_date -notmatch $ReleaseDatePattern) { $releaseProblems += "$($regModel.model_id): release_date '$($regModel.release_date)' is neither YYYY-MM-DD nor YYYY-MM" }
+    foreach ($field in @("deprecated_date", "retires_date")) {
+      $val = $regModel.$field
+      if ($val -and ([string]$val -notmatch $ReleaseDatePattern)) { $releaseProblems += "$($regModel.model_id): $field '$val' is neither YYYY-MM-DD nor YYYY-MM" }
+    }
   }
   $domReleaseChecked = 0
   if (Test-Path $RunFolder) {
@@ -242,8 +246,8 @@ function Invoke-Gate94 {
     throw "Gate 9.4 FAIL: model-parameter-mapping.json version/date in MODEL_INVENTORY.md does not match $($m._version) ($($m._updated))"
   }
 
-  if ($inv -notmatch "\|\s*Model\s*\|\s*Generation\s*\|\s*ECI Score\s*\|\s*Items\s*\|\s*Context\s*\|\s*Efforts\s*\|\s*In USD\s*\|\s*Cache USD\s*\|\s*Out USD\s*\|\s*Value\s*\|\s*Released\s*\|\s*Notes\s*\|") {
-    throw "Gate 9.4 FAIL: MODEL_INVENTORY.md header is not 'Model | Generation | ECI Score | Items | Context | Efforts | In USD | Cache USD | Out USD | Value | Released | Notes'"
+  if ($inv -notmatch "\|\s*Model\s*\|\s*Generation\s*\|\s*ECI Score\s*\|\s*Items\s*\|\s*Context\s*\|\s*Efforts\s*\|\s*In USD\s*\|\s*Cache USD\s*\|\s*Out USD\s*\|\s*Value\s*\|\s*Released\s*\|\s*Deprecated\s*\|\s*Notes\s*\|") {
+    throw "Gate 9.4 FAIL: MODEL_INVENTORY.md header is not 'Model | Generation | ECI Score | Items | Context | Efforts | In USD | Cache USD | Out USD | Value | Released | Deprecated | Notes'"
   }
 
   # Registry: every non-retired text model has generation; every higher_than item has all five fields (FR-10, IG-03)
@@ -306,6 +310,7 @@ function Invoke-Gate94 {
     $outUsd = $cols[8]
     $valueCell = $cols[9]
     $releasedCell = $cols[10]
+    $deprecatedCell = $cols[11]
     $cost = $null
     $parsedIn = 0.0
     $parsedOut = 0.0
@@ -337,6 +342,18 @@ function Invoke-Gate94 {
       $expReleased = if ($regEntry.release_date) { [string]$regEntry.release_date } else { "-" }
       if ($releasedCell -cne $expReleased) { $mismatches += "Released mismatch on ${mid}: inv=$releasedCell vs registry=$expReleased" }
       if ($releasedCell -ne "-" -and $releasedCell -notmatch $ReleaseDatePattern) { $mismatches += "Released on ${mid} is '$releasedCell', expected YYYY-MM-DD or YYYY-MM" }
+      $expDeprecated = "-"
+      if ($regEntry.status -eq "deprecated") {
+        if ($regEntry.deprecated_date -and $regEntry.retires_date) { $expDeprecated = "Deprecated $($regEntry.deprecated_date) (retires $($regEntry.retires_date))" }
+        elseif ($regEntry.deprecated_date) { $expDeprecated = "Deprecated $($regEntry.deprecated_date)" }
+        elseif ($regEntry.retires_date) { $expDeprecated = "Deprecated (retires $($regEntry.retires_date))" }
+        else { $expDeprecated = "Deprecated" }
+      } elseif ($regEntry.status -eq "legacy") {
+        $expDeprecated = if ($regEntry.deprecated_date) { "Legacy since $($regEntry.deprecated_date)" } else { "Legacy" }
+      } elseif ($regEntry.status -eq "retired") {
+        $expDeprecated = if ($regEntry.deprecated_date) { "Retired $($regEntry.deprecated_date)" } else { "Retired" }
+      }
+      if ($deprecatedCell -cne $expDeprecated) { $mismatches += "Deprecated mismatch on ${mid}: inv=$deprecatedCell vs expected=$expDeprecated" }
       $prov = $regEntry.provider
       $pMap = $p.pricing.$prov
       $pEntry = $pMap.($regEntry.model_id)

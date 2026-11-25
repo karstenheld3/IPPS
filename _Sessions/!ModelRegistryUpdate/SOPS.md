@@ -22,7 +22,7 @@
 - `[SKILL_FOLDER]` is the only canonical location (since 2026-10-29). Never edit `[AGENT_FOLDER]` or `.claude` copies directly
 - Every scripted write to `model-registry.json` MUST go through `format-model-registry.py` immediately after; every scripted write to `model-pricing.json` MUST go through `format-model-pricing.py` immediately after. Never use `json.dump(indent=N)` or `ConvertTo-Json` to write these files — it destroys the 1-line-per-entry/model layout
 - `model-pricing.json` `last_updated` and `model-registry.json` `_updated` MUST both equal the run's `[DATE]` before Gates 5-7 pass
-- `MODEL_INVENTORY.md` Section 3.1 excludes every model with `status: "retired"` (`EXCLUDED_STATUS` in `update-model-inventory.py`). `status: "deprecated"` models still appear, with the retirement note in `inventory_note`
+- `MODEL_INVENTORY.md` Section 3.1 excludes every model with `status: "retired"` (`EXCLUDED_STATUS` in `update-model-inventory.py`). `status: "deprecated"` models still appear, with `deprecated_date` (vendor notice date) and `retires_date` (vendor shutdown date) shown in the `Deprecated` column; never write these dates into `inventory_note`
 - `generation` is append-only (`layer-generation-ladder.py`): a rung value is written once and never changed except `generation_estimated: true` → measured. Never hand-edit `generation` outside the script
 - The registry MUST be committed before each gated run — Gate 9.4 diffs the working copy against git HEAD
 - Per DD-25 (session `NOTES.md`): routine updates do NOT create versioned backup files (`_vNN`). Git history is the rollback mechanism
@@ -49,7 +49,7 @@
 1. Create run folder: `[SESSION_FOLDER]\_[DATE]_FULL\_agentwork\`
 2. Generate prompts file from `_PROMPTS_ModelInventoryUpdate_TEMPLATE.md` with `[RUN_MODE] = FULL`
 3. Execute the prompt sequence in order. It covers, in this order:
-   - DOM extraction for every provider + Devin models page (3 tabs) — Prompts 2, 3
+   - DOM extraction for every provider + Devin models page (3 tabs), including the Anthropic (`A4`) and OpenAI (`O4`) vendor deprecations pages — Prompts 2, 3
    - Full-page screenshot archive and markdown transcription — Prompt 4
    - Capability evidence: `match-epoch-eci.py` (Epoch ECI scores and 95% intervals), new-model metadata, generation edge research, `released[]` reconciliation — Prompt 5
    - Canonical JSON updates with Gate 1 (pre-flight), Gate 2 (DOM files present per provider), Gate 5 (registry structural), Gate 5.2 (`context_window` vs vendor), Gate 5.3 (pricing `context_window_k` = floor(`context_window`/1000)), Gate 5.4 (`release_date` format and DOM agreement), Gate 6 (pricing structural), Gate 7 (parameter mapping coverage) — Prompt 6
@@ -163,38 +163,44 @@ Select-String -Path "[INVENTORY_FILE]" -Pattern '<model_id>'
 
 - **`status: "available"`**, `enabled: true` — normal, callable, appears in `MODEL_INVENTORY.md` Section 3.1
 - **`status: "untested"`**, `enabled: false` — callable but not yet verified by `test-call-llm.py`; appears in Section 3.1
-- **`status: "no_access"`**, `enabled: false` — vendor requires approval this org lacks (e.g., Trusted Access); appears in Section 3.1
-- **`status: "deprecated"`**, `enabled: false` — vendor announced end-of-life, still callable until the stated date; appears in Section 3.1 with the retirement date in `inventory_note`
-- **`status: "legacy"`**, `enabled: false` — superseded model kept for historical/compatibility reference, no retirement date; appears in Section 3.1
+- **`status: "no_access"`**, `enabled: false` — vendor requires approval this org lacks (e.g., Trusted Access); appears in Section 3.1; this is an access restriction, not a vendor deprecation, so the `Deprecated` column shows `-`
+- **`status: "deprecated"`**, `enabled: false` — vendor announced end-of-life, still callable until the stated date; appears in Section 3.1, `Deprecated` column shows `deprecated_date` and `retires_date`
+- **`status: "legacy"`**, `enabled: false` — superseded model kept for historical/compatibility reference, no retirement date; appears in Section 3.1, `Deprecated` column shows `Legacy` (or `Legacy since [deprecated_date]` when known)
 - **`status: "retired"`**, `enabled: false` — vendor fully sunset the model; registry keeps the historical record, but the row is EXCLUDED from Section 3.1 (`EXCLUDED_STATUS` in `update-model-inventory.py`)
+- **`deprecated_date`** (`YYYY-MM-DD` or `YYYY-MM`, optional) — the date the VENDOR announced the retirement (the vendor's notice date, never the date this registry was edited); absent when no source states a date
+- **`retires_date`** (`YYYY-MM-DD` or `YYYY-MM`, optional) — the date the vendor states API access ends; absent when unknown or not applicable (e.g. a `legacy` model with no announced end date)
 
 ### Procedure
 
 1. Determine the correct target `status` from the list above:
-   - Vendor gave a retirement date, still callable → `"deprecated"`, add `"inventory_note": "Deprecated [DATE] (retires [RETIRE_DATE])"`
-   - Vendor fully removed the model from the API → `"retired"`, no further `inventory_note` needed (row is hidden)
-   - Access revoked for this org only (model still exists for others) → `"no_access"`
-   - Kept only for reference, no active deprecation notice → `"legacy"`
+   - Vendor gave a retirement date, still callable → `"deprecated"`, set `"deprecated_date"` to the vendor's notice date and `"retires_date"` to the vendor's stated shutdown date (both from the vendor deprecations page, e.g. Anthropic `A4` `https://platform.claude.com/docs/en/about-claude/model-deprecations`, OpenAI `O4` `https://developers.openai.com/api/docs/deprecations`; never the date this run happens to execute)
+   - Vendor fully removed the model from the API → `"retired"`, `deprecated_date` optional (the row is hidden from Section 3.1 regardless)
+   - Access revoked for this org only (model still exists for others) → `"no_access"` (no `deprecated_date`/`retires_date`: this is not a vendor deprecation)
+   - Kept only for reference, no active deprecation notice → `"legacy"` (`deprecated_date` optional)
 2. Set `"enabled": false` in `model-registry.json` for the model
-3. **Do not delete** the `model-pricing.json` or `model-parameter-mapping.json` entries — historical pricing stays queryable and other models' `generation_evidence` may still reference this model
-4. **Do not change** `generation`, `generation_evidence`, or `higher_than` — the ladder is append-only and this model's rung remains valid history
-5. Reformat `model-registry.json` with `format-model-registry.py`
-6. Regenerate `MODEL_INVENTORY.md`:
-   - `status: "deprecated" | "legacy" | "no_access" | "untested"` → row stays, `Notes` column shows the status
+3. Use `inventory_note` only for other annotations (e.g. `"Replacement: [MODEL_ID]"` when the vendor page states a recommended replacement) — never for the deprecation/retirement dates themselves, those are the structured fields in step 1
+4. **Do not delete** the `model-pricing.json` or `model-parameter-mapping.json` entries — historical pricing stays queryable and other models' `generation_evidence` may still reference this model
+5. **Do not change** `generation`, `generation_evidence`, or `higher_than` — the ladder is append-only and this model's rung remains valid history
+6. Reformat `model-registry.json` with `format-model-registry.py`
+7. Regenerate `MODEL_INVENTORY.md`:
+   - `status: "deprecated" | "legacy" | "no_access" | "untested"` → row stays, `Deprecated` column shows the derived text (see field list above), `Notes` column shows `untested`/`no_access` only
    - `status: "retired"` → row disappears from Section 3.1 automatically
-7. Run Gates 5, 9.4
-8. Distribute and sync per Scenario 1 steps 4-5
-9. Document in session `NOTES.md`: model ID, old status → new status, vendor source/date
+8. Run Gates 5, 5.4 (validates `deprecated_date`/`retires_date` format), 9.4 (validates the `Deprecated` column against the registry)
+9. Distribute and sync per Scenario 1 steps 4-5
+10. Document in session `NOTES.md`: model ID, old status → new status, `deprecated_date`, `retires_date`, vendor source/date
 
 ### Verification
 
 ```powershell
 Select-String -Path "[SKILL_FOLDER]\model-registry.json" -Pattern '"model_id": "<model_id>".*"status": "<new_status>"'
-# Expected: 1 match with enabled: false
+# Expected: 1 match with enabled: false, and (for status deprecated) deprecated_date / retires_date present
 
 # If status = retired, confirm it is hidden from inventory:
 Select-String -Path "[INVENTORY_FILE]" -Pattern '<model_id>'
 # Expected: no matches in Section 3.1 (may still appear in Document History text)
+
+# Confirm the Deprecated column text matches the registry fields:
+Select-String -Path "[INVENTORY_FILE]" -Pattern '<model_id>.*Deprecated'
 ```
 
 ## Common Verification Commands
@@ -234,6 +240,11 @@ pwsh -File "[SESSION_FOLDER]\verify-and-distribute-registry.ps1" -Mode VerifyAll
 ```
 
 ## Document History
+
+**[2026-11-25 07:50]**
+- Scenario 5 and the discontinuation field list now use structured `deprecated_date` (vendor notice date) and `retires_date` (vendor shutdown date) registry fields instead of hand-typed `inventory_note` text; `inventory_note` is reserved for other annotations (e.g. recommended replacement model)
+- Scenario 1 step 3 now scans the Anthropic (`A4`) and OpenAI (`O4`) vendor deprecations pages on every `FULL`/`PRICES` run, so a vendor discontinuation notice is caught automatically instead of requiring a manual ad hoc run
+- Gate 5.4 validates `deprecated_date`/`retires_date` format; Gate 9.4 validates the new `MODEL_INVENTORY.md` `Deprecated` column against the registry
 
 **[2026-11-24 09:35]**
 - Initial creation: 5 scenarios (full update, provider update, price update, removal, discontinuation), registry status/enabled semantics list, common verification commands

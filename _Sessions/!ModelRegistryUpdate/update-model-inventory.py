@@ -2,7 +2,7 @@
 """
 update-model-inventory.py - Regenerate the model tables of MODEL_INVENTORY.md from the llm-tools registries (MDLRGUP-MDLINVNTRY-SP01 FR-08, FR-13, IG-04).
 
-Section 3.1 columns: Model | Generation | ECI Score | Items | Context | Efforts | In USD | Cache USD | Out USD | Value | Released | Notes
+Section 3.1 columns: Model | Generation | ECI Score | Items | Context | Efforts | In USD | Cache USD | Out USD | Value | Released | Deprecated | Notes
   Generation  G[nn] from registry generation, G[nn]* when generation_estimated
   ECI Score  registry eci_score with 1 decimal, "-" when no Epoch score
   Items  registry items as [n]m (measured), else the default from the rung: G10+ 8, G07-G09 6, G04-G06 5, G01-G03 4
@@ -10,7 +10,9 @@ Section 3.1 columns: Model | Generation | ECI Score | Items | Context | Efforts 
   Value  price score within the rung (DD-20): 1 + 4 * (ln(max_cost) - ln(cost)) / (ln(max_cost) - ln(min_cost)), cost = 0.8 * In + 0.2 * Out, free models cost 0.01;
          shown as five star symbols (full, half, empty; nearest 0.5) plus the score with 1 decimal; "-" when the rung has one model, all costs are equal, or the row has no price
   Released  registry release_date as stored: YYYY-MM-DD, or YYYY-MM when the day is unknown; anything else stops the run
-  Notes  generation_evidence; UC-n; Epoch score [interval] or "no Epoch score"; status; scope guard strict; long-context price; No reasoning effort; inventory_note; CSV rows; adaptive Medium warning
+  Deprecated  registry status plus deprecated_date (vendor notice date) and retires_date (vendor shutdown date): "Deprecated YYYY-MM-DD (retires YYYY-MM-DD)" when both are known, a shorter form when only one is known,
+              bare "Deprecated" when status is deprecated with neither date known; "Legacy" or "Legacy since YYYY-MM-DD" for status legacy; "Retired" or "Retired YYYY-MM-DD" for status retired; "-" for available, untested, no_access
+  Notes  generation_evidence; UC-n; Epoch score [interval] or "no Epoch score"; status (untested, no_access only - deprecated/legacy/retired are in the Deprecated column); scope guard strict; long-context price; No reasoning effort; inventory_note; CSV rows; adaptive Medium warning
 Section 3.1: every text model not retired, sorted by 1) Generation descending, 2) Model ascending.
 Section 3.2 "Devin Model Deviations" (DD-22, only with --devin-dom-file; otherwise left unchanged): Model | Generation | Items | Efforts | In USD | Cache USD | Out USD | Released | Notes
   Released  registry release_date of the matched model; for Devin-only models devin_only[].release_date of --generation-edges-file, "-" when no source states a date
@@ -30,7 +32,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 NON_TEXT = {"computer-use-preview", "gpt-image-1.5"}
 EXCLUDED_STATUS = {"retired"}
-HEADERS_31 = ["Model", "Generation", "ECI Score", "Items", "Context", "Efforts", "In USD", "Cache USD", "Out USD", "Value", "Released", "Notes"]
+HEADERS_31 = ["Model", "Generation", "ECI Score", "Items", "Context", "Efforts", "In USD", "Cache USD", "Out USD", "Value", "Released", "Deprecated", "Notes"]
 HEADERS_32 = ["Model", "Generation", "Items", "Efforts", "In USD", "Cache USD", "Out USD", "Released", "Notes"]
 RELEASE_DATE_PATTERN = re.compile(r"^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$")
 RELEASED_COLUMN_31 = 10
@@ -95,6 +97,21 @@ def released_cell(release_date, model_name):
   if not RELEASE_DATE_PATTERN.match(str(release_date)): raise RuntimeError(f"{model_name} release_date '{release_date}' is neither YYYY-MM-DD nor YYYY-MM")
   return str(release_date)
 
+def deprecated_cell(model):
+  status = model.get("status")
+  deprecated_date, retires_date = model.get("deprecated_date"), model.get("retires_date")
+  for label, value in (("deprecated_date", deprecated_date), ("retires_date", retires_date)):
+    if value is not None and not RELEASE_DATE_PATTERN.match(str(value)):
+      raise RuntimeError(f"{model['model_id']} {label} '{value}' is neither YYYY-MM-DD nor YYYY-MM")
+  if status == "deprecated":
+    if deprecated_date and retires_date: return f"Deprecated {deprecated_date} (retires {retires_date})"
+    if deprecated_date: return f"Deprecated {deprecated_date}"
+    if retires_date: return f"Deprecated (retires {retires_date})"
+    return "Deprecated"
+  if status == "legacy": return f"Legacy since {deprecated_date}" if deprecated_date else "Legacy"
+  if status == "retired": return f"Retired {deprecated_date}" if deprecated_date else "Retired"
+  return "-"
+
 def eci_cell(model):
   retVal = "-"
   if model.get("eci_score") is not None: retVal = f"{model['eci_score']:.1f}"
@@ -110,7 +127,7 @@ def notes_for(short_id, model, pricing_entry, prefix):
   parts = [model.get("generation_evidence", "no generation"), (model.get("uc_class") or "UC-?").split(" ")[0], epoch_part(model)]
   status = model.get("status")
   if status == "untested": parts.append("API untested")
-  elif status in ("legacy", "deprecated", "no_access"): parts.append(f"Status {status}")
+  elif status == "no_access": parts.append("Status no_access")
   if model.get("scope_guard") == "strict": parts.append("scope guard strict")
   long_context = pricing_entry.get("long_context")
   if long_context and long_context.get("threshold_k"):
@@ -301,7 +318,7 @@ def main():
     entries.append((short_id, model["generation"], cost))
     prices_by_id[short_id] = (price_in, price_cache, price_out)
     row = [short_id, generation_cell, eci_cell(model), items_cell, context_cell, efforts_for(provider, prefix), fmt_price(price_in), fmt_price(price_cache), fmt_price(price_out), "-",
-           released_cell(model.get("release_date"), model_id), notes_for(short_id, model, pricing_entry, prefix)]
+           released_cell(model.get("release_date"), model_id), deprecated_cell(model), notes_for(short_id, model, pricing_entry, prefix)]
     rows_by_id[short_id] = row
     rows_31.append(row)
   values = value_cells(entries)
