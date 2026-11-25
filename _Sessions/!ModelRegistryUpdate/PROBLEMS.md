@@ -13,6 +13,8 @@
 
 ## Open
 
+- **[2026-11-25 07:52] MDLRGUP-PR-0013**: Prompt 4 item 3 (`_PROMPTS_ModelInventoryUpdate_TEMPLATE.md`) calls `transcribe-image-to-markdown.py --model gpt-5-mini`, one of the six OpenAI models deprecated 2026-06-11 (retires 2026-12-11, `MDLRGUP-NOTES` Current Phase 2026-11-25). The vendor's stated replacement is `gpt-6.1-terra`, currently `status: untested` in the registry (no confirmed live call). Switching now without verification risks silently breaking Prompt 4 transcription. Trigger: before 2026-12-11, run `test-call-llm.py --model gpt-6.1-terra`; on success, update the `--model` argument in Prompt 4 item 3 and the `TRANSCRIPTION_SCRIPT` default, then re-run a small PRICES transcription batch to confirm output quality is unchanged.
+
 - **[2026-11-16 14:30] MDLRGUP-PR-0007**: `context_window` of Anthropic, Google, Z.AI, and xAI registry models not re-verified against vendor pages after the OpenAI defect (PR-0008). `contextUnverified` in `_2026-11-11_NEWMODEL\2026-11-11_ChangeSet.json` lists `claude-fable-5-2`, `claude-mythos-5-2`, `gemini-4-carbon`. Trigger: next run (template Prompt 5 item 2 and Prompt 8 item 2 now require it), or earlier on request.
 
 - **[2026-11-17 16:10] MDLRGUP-PR-0011**: 8 DeepSeek and Kimi models are `status: untested` (no `DEEPSEEK_API_KEY`, `MOONSHOT_API_KEY` in the keys file). Body construction, parameter clamping, and detection are covered by mock checks only; no live call confirmed `reasoning_effort` values, `max_completion_tokens` for Moonshot, or the K2 `thinking` toggle. Trigger: keys added, then run `test-call-llm.py --model <id>` per model and apply Gate 8 status updates.
@@ -37,6 +39,9 @@
 - **[2026-11-11 21:00] MDLRGUP-PR-0006**: OCR models deferred by the user (2026-11-11, `DD-15`): `glm-ocr` correction (release date 2026-02-02, endpoint `/api/paas/v4/layout_parsing`, file-based limits instead of the unverified 8K context), Mistral OCR 4.1 / OCR 3, open-weights OCR models (list in `_2026-11-11_NEWMODEL\2026-11-11_NewModelScan.md` section 3). `chat-latest` (OpenAI rolling alias) not registered.
 
 ## Problems Changes
+
+**[2026-11-25 07:52]**
+- Added: `MDLRGUP-PR-0013` (Prompt 4 transcription model `gpt-5-mini` is now deprecated)
 
 **[2026-11-18 16:30]**
 - Resolved: `MDLRGUP-PR-0010` (test default registry path)
