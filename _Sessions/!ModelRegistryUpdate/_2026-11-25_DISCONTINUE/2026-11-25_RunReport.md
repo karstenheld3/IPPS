@@ -20,7 +20,9 @@
 All six models set to:
 - `status: "deprecated"`
 - `enabled: false`
-- `inventory_note: "Deprecated 2026-11-25 (retires 2026-12-11)"`
+- `deprecated_date: "2026-06-11"` (vendor notice date, fetched live from OpenAI deprecations page)
+- `retires_date: "2026-12-11"` (vendor API access end date)
+- `inventory_note: "Replacement: [MODEL_ID]"` per the vendor page
 
 ## Reference check (TK-001)
 
@@ -52,10 +54,11 @@ No broken evidence chains. `generation`, `generation_evidence`, and `higher_than
 
 ## Changes applied (TK-002..TK-004)
 
-- Registry bumped `_version` `1.15.0` → `1.15.1`, `_updated` `2026-11-18` → `2026-11-25`
-- Six models set to `status: deprecated`, `enabled: false`, `inventory_note: Deprecated 2026-11-25 (retires 2026-12-11)`
+- Registry bumped `_version` `1.15.0` → `1.16.0`, `_updated` `2026-11-18` → `2026-11-25`
+- Six models set to `status: deprecated`, `enabled: false`, `deprecated_date: 2026-06-11`, `retires_date: 2026-12-11`
+- `inventory_note` replaced with vendor-stated replacements (e.g. `Replacement: gpt-6.1-sol`)
 - `model-pricing.json` `last_updated` set to `2026-11-25` (no price data changed)
-- `MODEL_INVENTORY.md` regenerated: 124 Section 3.1 rows, Top rung G13 (2026-11-25)
+- `MODEL_INVENTORY.md` regenerated with new `Deprecated` column after `Released`: 124 Section 3.1 rows, Top rung G13 (2026-11-25)
 
 ## Verification results (TK-005)
 
@@ -79,19 +82,32 @@ No broken evidence chains. `generation`, `generation_evidence`, and `higher_than
   - `e:\dev\Hera-V1-Dev\.devin\skills\llm-tools\`
   - `e:\dev\Hera-V1\.agent\skills\llm-tools\`
   - `e:\dev\Hera-V1\dist\.agent\skills\llm-tools\`
-- Each target's `promptsystem-sync.json` `last_sync` timestamp updated to `2026-11-25T06:48:47Z`
+- Each target's `promptsystem-sync.json` `last_sync` timestamp updated to `2026-11-25T08:13:00Z`
 - Downstream repos were not committed because of pre-existing unrelated pending changes.
 
 ## Commit (TK-008)
 
-- IPPS commit created: `chore(llm-tools): deprecate OpenAI models for 2026-12-11 shutdown`
+- IPPS commit `5a4bf13`: `chore(llm-tools): deprecate OpenAI models for 2026-12-11 shutdown` (2026-11-25 07:45 run)
+- IPPS commit `d2aff16` (HEAD): `feat(llm-tools): add deprecated_date/retires_date registry fields and MODEL_INVENTORY Deprecated column` (2026-11-25 07:55 schema/workflow update)
 - Unrelated workspace changes (`Docs/_INFO_HOW_DEVIN_WORKS.md`, `PromptSystemV4.7/skills/write-documents/TRANSLATION_RULES.md`, `PromptSystemV4.7/skills/write-documents/translation.py`) left uncommitted.
 
 ## Decisions log
 
 - **[DECISION] Use `status: deprecated` instead of `retired`** — vendor notice gives a future retirement date (2026-12-11), so the models are still callable until then; `deprecated` is the correct SOP Scenario 5 status.
 - **[DECISION] Update `model-pricing.json` `last_updated` to 2026-11-25** — no price data changed, but Gate 6 and Gate 9.4 require the date to match the run date.
-- **[DECISION] Bump registry `_version` to `1.15.1`** — any canonical JSON write that changes content warrants a patch bump per semantic-versioning practice used in this session.
+- **[DECISION] Bump registry `_version` to `1.16.0`** — the schema/workflow change introducing structured `deprecated_date`/`retires_date` fields and the inventory `Deprecated` column is a minor-version bump per semantic-versioning practice used in this session.
+- **[DECISION] Use structured `deprecated_date`/`retires_date` fields instead of free-text `inventory_note`** — vendor notice dates belong in typed registry fields; `inventory_note` is reserved for other annotations such as replacement model IDs. This was applied retroactively to this run during the 2026-11-25 07:55 schema update.
 - **[DECISION] Use direct file copy + manual `last_sync` timestamp update instead of `sync.ps1 -execute`** — every downstream target repo has extensive unrelated pending changes; `sync.ps1 -execute` would have applied those unreviewed changes.
 - **[DECISION] Do not commit downstream target repos** — the commit skill restricts commits to workspace repos; downstream sync targets are excluded unless explicitly requested.
+
+## Post-distribution verification (this turn)
+
+- Re-ran `format-model-registry.py --check` → OK
+- Re-ran `format-model-pricing.py --check` → OK
+- Re-ran `verify-and-distribute-registry.ps1 -Mode Gate567` → PASS (Gates 5, 5.3, 5.4, 6, 7)
+- Re-ran `verify-and-distribute-registry.ps1 -Mode Gate94` → PASS (124 models, 124 inventory rows)
+- Canonical vs `.devin`/`.claude` mirror hash parity → OK for `model-registry.json`, `model-pricing.json`, `model-parameter-mapping.json`, `MODEL_INVENTORY.md`
+- Downstream target file parity → OK for all 7 paths across 6 repos
+- Corrected downstream `promptsystem-sync.json` `last_sync` timestamps from `2026-11-25T07:06:34Z` to `2026-11-25T08:13:00Z` to record the final direct-copy distribution
+- `git -C e:/dev/IPPS status --short` shows canonical llm-tools files committed; only unrelated workspace changes remain uncommitted
 
