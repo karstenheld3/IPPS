@@ -37,6 +37,8 @@ Fetch current model data from Anthropic and OpenAI provider websites, update can
 
 ## Current Phase
 
+**[2026-11-25 07:45]** OpenAI discontinuation notice applied: `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-5-pro`, `o3`, `o3-pro` changed to `status: "deprecated"`, `enabled: false`, with `inventory_note: "Deprecated 2026-11-25 (retires 2026-12-11)"`. Registry bumped to `1.15.1`, `_updated: 2026-11-25`; pricing `last_updated` set to `2026-11-25`; `MODEL_INVENTORY.md` regenerated (124 Section 3.1 rows, Top rung G13). Gates 5, 5.3, 5.4, 6, 7, 9.4 PASS. Distribution: `.devin` and `.claude` mirrors updated; downstream targets `KarstensWorkspace`, `USTVA`, `Lana-V1`, `Lana-V1-Dev`, `Hera-V1-Dev` (incl. `Hera-V1\.agent` and `Hera-V1\dist\.agent`) received the 3 changed files directly and their `promptsystem-sync.json` `last_sync` timestamps were updated. Downstream repos were not committed because each has unrelated pending changes. Run folder: `e:\dev\IPPS\_Sessions\!ModelRegistryUpdate\_2026-11-25_DISCONTINUE`.
+
 **[2026-11-24 11:02]** Second full `sync.ps1 -execute` run to all configured downstream repos after `-diff` preview. Applied 2 modified files per target: `rules/agent-behavior.md`, `rules/core-conventions.md`. One file skipped on `Hera-V1\dist\.agent`: `skills/llm-tools/llm-tools-selftest.py` (never_overwrite). Hera-V1 `.agent` via its own config had 0 changes (already synced via Hera-V1-Dev config). All target `promptsystem-sync.json` `last_sync` timestamps updated.
 
 **[2026-11-24 10:39]** Full `sync.ps1 -execute` run to all configured downstream repos after `-diff` preview: KarstensWorkspace `.devin`, USTVA `.devin`, Lana-V1 `.agent`, Lana-V1-Dev `.devin`, Hera-V1-Dev `.devin`, Hera-V1 `.agent` and `Hera-V1\dist\.agent` (via Hera-V1-Dev config), and Hera-V1 `.agent` again via its own config. Applied 3 modified files per target: `workflows/transcribe.md`, `skills/llm-tools/transcription/transcribe-image-to-markdown.py`, `skills/llm-tools/transcription/TRANSCRIPTION.md`; `model-pricing.json` was already in sync from the earlier direct copy. One file skipped on `Hera-V1\dist\.agent`: `skills/llm-tools/llm-tools-selftest.py` (never_overwrite). All target `promptsystem-sync.json` `last_sync` timestamps updated.
@@ -121,6 +123,25 @@ Fetch current model data from Anthropic and OpenAI provider websites, update can
 - Deleted `model-sources/` from both DevSystemV4.2 and .devin
 
 ## Significant Prompts Log
+
+[2026-11-25 07:39] User reloaded the session and forwarded an OpenAI discontinuation notice, asking to disable the listed models everywhere, create a new run, write a tasks plan, and execute with /go.
+```text
+@[/session-load] E:\dev\IPPS\_Sessions\!ModelRegistryUpdate
+
+work this in and disable these models everywhere. see sop for how to update, create a new run, @[/write-tasks-plan]
+
+and @[/go] execute it
+---
+
+We're writing with a reminder that API access to the following models will end on December 11, 2026:
+GPT-5
+GPT-5 mini
+GPT-5 nano
+GPT-5 pro
+o3
+o3-pro
+To avoid any disruption, we recommend migrating to the replacement models here before the shutdown date.
+```
 
 [2026-11-24 08:33] User reloaded the session and forwarded an OpenAI pricing reminder, asking to update OpenAI prices everywhere and run sync to other repos
 ````text

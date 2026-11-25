@@ -1,7 +1,7 @@
 {
   "_pricing_tier": "standard",
   "_context_window_k": "context window in thousands of tokens",
-  "last_updated": "2026-11-24",
+  "last_updated": "2026-11-25",
   
   "pricing": {
     "openai": {
