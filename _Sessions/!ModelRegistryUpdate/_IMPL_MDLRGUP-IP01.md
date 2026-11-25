@@ -9,11 +9,11 @@
 - `e:\dev\IPPS\.claude\skills\llm-tools\*` (mirror)
 
 **Depends on:**
-- `SOPS.md [MDLRGUP-NOTES]` Scenario 5 "Model Discontinuation (Keep, Disable)"
+- `SOPS.md [MDLRGUP-NOTES]` Standard Operating Procedure (SOP) Scenario 5 "Model Discontinuation (Keep, Disable)"
 - `NOTES.md [MDLRGUP-NOTES]` Current Phase and Key Decisions
 
 **Does not depend on:**
-- `_PROMPTS_ModelInventoryUpdate_TEMPLATE.md` — no DOM extraction needed for a status-only change
+- `_PROMPTS_ModelInventoryUpdate_TEMPLATE.md` — no Document Object Model (DOM) extraction needed for a status-only change
 
 ## Scope
 
@@ -28,7 +28,7 @@ Disable six OpenAI models announced as losing API access on 2026-12-11:
 
 ## Background
 
-The vendor notice says API access ends 2026-12-11. Before that date the models are still callable, so the correct registry status is `deprecated` with `enabled: false` and an `inventory_note` containing the retirement date. `status: retired` would be used only after the sunset date has passed.
+The vendor notice says Application Programming Interface (API) access ends 2026-12-11. Before that date the models are still callable, so the correct registry status is `deprecated` with `enabled: false` and an `inventory_note` containing the retirement date. `status: retired` would be used only after the sunset date has passed.
 
 `gpt-5`, `gpt-5-mini`, and `gpt-5-nano` are currently `available`/`enabled: true`. `gpt-5-pro`, `o3`, and `o3-pro` are already `enabled: false` with `status: untested`; they must be moved to `deprecated` so the inventory reflects the discontinuation.
 
@@ -63,8 +63,14 @@ Run `update-model-inventory.py --skill-folder [SKILL_FOLDER] --inventory-file [I
 
 ### IS-06 — Run verification gates
 
-Run `verify-and-distribute-registry.ps1 -Mode VerifyAll -RunFolder [RUN_FOLDER] -Date 2026-11-25 -SkillFolder [SKILL_FOLDER] -InventoryFile [INVENTORY_FILE]`.
-Expected: Gate 5 PASS, Gate 9.4 PASS with expected model count and status deltas documented.
+Gate 2 requires DOM extracts, which this status-only run does not produce. Run the structural and cross-check gates instead:
+
+```powershell
+pwsh -File "[SESSION_FOLDER]\verify-and-distribute-registry.ps1" -Mode Gate567 -RunFolder "[RUN_FOLDER]" -Date "2026-11-25" -SkillFolder "[SKILL_FOLDER]" -InventoryFile "[INVENTORY_FILE]"
+pwsh -File "[SESSION_FOLDER]\verify-and-distribute-registry.ps1" -Mode Gate94 -RunFolder "[RUN_FOLDER]" -Date "2026-11-25" -SkillFolder "[SKILL_FOLDER]" -InventoryFile "[INVENTORY_FILE]"
+```
+
+Expected: Gate 5, 5.3, 5.4, 6, 7 PASS; Gate 9.4 PASS with expected model count and status deltas documented.
 
 ### IS-07 — Distribute to mirrors
 
