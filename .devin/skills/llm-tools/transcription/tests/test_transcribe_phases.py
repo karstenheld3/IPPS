@@ -243,6 +243,196 @@ class TestPdfPhases(unittest.TestCase):
     self.assertFalse(jpg_folder.exists())
     self.assertFalse(page_md_folder.exists())
 
+  def test_run_resume_skips_existing(self):
+    """TC-23: run phase skips existing non-empty page files."""
+    self.tc_id = "TC-23"
+    page_md_folder = self.working / "_agentwork" / "transcribe_report"
+    page_md_folder.mkdir(parents=True)
+    (page_md_folder / "page_001.md").write_text("existing page 1", encoding="utf-8")
+
+    jpg_folder = self.working / "_agentwork" / ".tmp_jpg_report"
+    self.script.pdf_page_count = lambda pdf_path, poppler_folder: 2
+
+    def fake_convert(pdf_path, output_folder, poppler_folder):
+      output_folder.mkdir(parents=True, exist_ok=True)
+      for i in range(1, 3):
+        (output_folder / f"report_page{i:03d}.jpg").write_text("jpg", encoding="utf-8")
+      return 2
+    self.script.convert_pdf = fake_convert
+
+    processed = []
+    def fake_process(worker_id, file_idx, total_files, image_path, output_path, args, api_keys, api_params, judge_api_params, provider, judge_provider, transcribe_prompt, judge_prompt, pricing, results_lock, temp_dir, keep_temp):
+      processed.append(file_idx)
+      output_path.parent.mkdir(parents=True, exist_ok=True)
+      output_path.write_text("new page", encoding="utf-8")
+      return {"final_score": 4.9}
+    self.script.process_single_image = fake_process
+
+    import io
+    old_stdout = sys.stdout
+    sys.stdout = io.StringIO()
+    try:
+      exit_code = self.script.run_pdf_phase(self._args("run"))
+    finally:
+      captured = sys.stdout.getvalue()
+      sys.stdout = old_stdout
+    self.assertEqual(exit_code, 0, captured)
+    self.assertEqual(processed, [2])
+    self.assertEqual((page_md_folder / "page_001.md").read_text(encoding="utf-8"), "existing page 1")
+
+  def test_run_force_reprocesses(self):
+    """TC-24: run phase with --force reprocesses existing page files."""
+    self.tc_id = "TC-24"
+    page_md_folder = self.working / "_agentwork" / "transcribe_report"
+    page_md_folder.mkdir(parents=True)
+    (page_md_folder / "page_001.md").write_text("existing page 1", encoding="utf-8")
+
+    jpg_folder = self.working / "_agentwork" / ".tmp_jpg_report"
+    self.script.pdf_page_count = lambda pdf_path, poppler_folder: 1
+
+    def fake_convert(pdf_path, output_folder, poppler_folder):
+      output_folder.mkdir(parents=True, exist_ok=True)
+      (output_folder / "report_page001.jpg").write_text("jpg", encoding="utf-8")
+      return 1
+    self.script.convert_pdf = fake_convert
+
+    def fake_process(worker_id, file_idx, total_files, image_path, output_path, args, api_keys, api_params, judge_api_params, provider, judge_provider, transcribe_prompt, judge_prompt, pricing, results_lock, temp_dir, keep_temp):
+      output_path.parent.mkdir(parents=True, exist_ok=True)
+      output_path.write_text("reprocessed page", encoding="utf-8")
+      return {"final_score": 4.9}
+    self.script.process_single_image = fake_process
+
+    import io
+    old_stdout = sys.stdout
+    sys.stdout = io.StringIO()
+    try:
+      exit_code = self.script.run_pdf_phase(self._args("run", {"force": True}))
+    finally:
+      captured = sys.stdout.getvalue()
+      sys.stdout = old_stdout
+    self.assertEqual(exit_code, 0, captured)
+    self.assertEqual((page_md_folder / "page_001.md").read_text(encoding="utf-8"), "reprocessed page")
+
+  def test_prepare_conversion_count_mismatch_fails(self):
+    """TC-25: prepare phase fails pages_converted when JPG count mismatches."""
+    self.tc_id = "TC-25"
+    self.script.pdf_page_count = lambda pdf_path, poppler_folder: 3
+
+    def fake_convert(pdf_path, output_folder, poppler_folder):
+      output_folder.mkdir(parents=True, exist_ok=True)
+      for i in range(1, 3):
+        (output_folder / f"report_page{i:03d}.jpg").write_text("jpg", encoding="utf-8")
+      return 2
+    self.script.convert_pdf = fake_convert
+
+    import io
+    old_stdout = sys.stdout
+    sys.stdout = io.StringIO()
+    try:
+      exit_code = self.script.run_pdf_phase(self._args("prepare"))
+    finally:
+      captured = sys.stdout.getvalue()
+      sys.stdout = old_stdout
+    self.assertEqual(exit_code, 1, captured)
+    lines = captured.splitlines()
+    assert_guard(lines, "pages_converted", "FAIL", expected=3, actual=2)
+
+  def test_run_missing_jpgs_fails(self):
+    """TC-26: run phase fails when JPG folder does not match page count."""
+    self.tc_id = "TC-26"
+    self.script.pdf_page_count = lambda pdf_path, poppler_folder: 3
+
+    def fake_convert(pdf_path, output_folder, poppler_folder):
+      output_folder.mkdir(parents=True, exist_ok=True)
+      for i in range(1, 3):
+        (output_folder / f"report_page{i:03d}.jpg").write_text("jpg", encoding="utf-8")
+      return 2
+    self.script.convert_pdf = fake_convert
+
+    import io
+    old_stdout = sys.stdout
+    sys.stdout = io.StringIO()
+    try:
+      exit_code = self.script.run_pdf_phase(self._args("run"))
+    finally:
+      captured = sys.stdout.getvalue()
+      sys.stdout = old_stdout
+    self.assertEqual(exit_code, 1, captured)
+    lines = captured.splitlines()
+    assert_guard(lines, "pages_converted", "FAIL", expected=3, actual=2)
+
+  def test_finish_stitch_mismatch_keeps_temps(self):
+    """TC-27: finish phase keeps intermediates when stitch byte check fails."""
+    self.tc_id = "TC-27"
+    page_md_folder = self.working / "_agentwork" / "transcribe_report"
+    page_md_folder.mkdir(parents=True)
+    (page_md_folder / "page_001.md").write_text("Page 1 content", encoding="utf-8")
+    jpg_folder = self.working / "_agentwork" / ".tmp_jpg_report"
+    jpg_folder.mkdir(parents=True)
+
+    self.script.pdf_page_count = lambda pdf_path, poppler_folder: 1
+    # Corrupt the byte check by writing a different file size behind the scenes
+    original_stitch = self.script.stitch_pages
+    def corrupt_stitch(page_folder, output_path):
+      output_path.parent.mkdir(parents=True, exist_ok=True)
+      output_path.write_text("corrupt output\nextra bytes", encoding="utf-8", newline="")
+      return "corrupt output\nextra bytes", 1
+    self.script.stitch_pages = corrupt_stitch
+
+    import io
+    old_stdout = sys.stdout
+    sys.stdout = io.StringIO()
+    try:
+      exit_code = self.script.run_pdf_phase(self._args("finish"))
+    finally:
+      captured = sys.stdout.getvalue()
+      sys.stdout = old_stdout
+    self.assertEqual(exit_code, 1, captured)
+    lines = captured.splitlines()
+    assert_guard(lines, "stitch_complete", "FAIL")
+    self.assertTrue(jpg_folder.exists())
+    self.assertTrue(page_md_folder.exists())
+
+  def test_finish_missing_page_files_fails(self):
+    """TC-28: finish phase fails pages_transcribed when page files are missing."""
+    self.tc_id = "TC-28"
+    page_md_folder = self.working / "_agentwork" / "transcribe_report"
+    page_md_folder.mkdir(parents=True)
+    (page_md_folder / "page_001.md").write_text("Page 1 content", encoding="utf-8")
+    jpg_folder = self.working / "_agentwork" / ".tmp_jpg_report"
+    jpg_folder.mkdir(parents=True)
+
+    self.script.pdf_page_count = lambda pdf_path, poppler_folder: 2
+    import io
+    old_stdout = sys.stdout
+    sys.stdout = io.StringIO()
+    try:
+      exit_code = self.script.run_pdf_phase(self._args("finish"))
+    finally:
+      captured = sys.stdout.getvalue()
+      sys.stdout = old_stdout
+    self.assertEqual(exit_code, 1, captured)
+    lines = captured.splitlines()
+    assert_guard(lines, "pages_transcribed", "FAIL", expected=2, actual=1)
+
+  def test_contract_line_format(self):
+    """TC-77/TC-78: contract lines follow expected format."""
+    self.tc_id = "TC-77"
+    self.script.pdf_page_count = lambda pdf_path, poppler_folder: 0
+    import io
+    old_stdout = sys.stdout
+    sys.stdout = io.StringIO()
+    try:
+      self.script.run_pdf_phase(self._args("prepare"))
+    finally:
+      captured = sys.stdout.getvalue()
+      sys.stdout = old_stdout
+    lines = captured.splitlines()
+    self.assertTrue(any(line.startswith("GUARD: ") for line in lines))
+    self.assertTrue(any(line.startswith("RESULT: ") for line in lines))
+    parsed = contract_lines(lines)
+    self.assertIn("input_found", parsed["guards"])
+
 
 if __name__ == "__main__":
   run_unittest_main("Transcription PDF Phase Tests")
