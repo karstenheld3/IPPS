@@ -363,7 +363,7 @@ The engineering team optimized database queries to cut latency. (9 words; lard f
 
 ## ART-ED-02 [TYPE-OWNED]: Style Sheet Consistency Across Terminology and Conventions
 
-Key terms, acronyms, product names, numbers, and dates must be consistent with the document's style sheet throughout the text.
+Key terms, acronyms, product names, numbers, and dates must be consistent with the document's style sheet throughout the text. Ambiguous acronym repetition frequency follows APAPL-PR-14 (once per chapter).
 
 **BAD:**
 ```markdown

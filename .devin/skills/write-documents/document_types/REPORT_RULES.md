@@ -395,7 +395,7 @@ The executive committee decided to evaluate the system. (8 words; lard factor = 
 
 ## RPT-ED-02 [TYPE-OWNED]: Style Sheet Consistency Across Terminology, Units, and Numbering
 
-Terminology, acronym definitions, currency symbols, numerical formats, and exhibit numbers must be consistent with the DRAFT style sheet throughout the report.
+Terminology, acronym definitions, currency symbols, numerical formats, and exhibit numbers must be consistent with the DRAFT style sheet throughout the report. Ambiguous acronym repetition frequency follows APAPL-PR-14 (once per chapter).
 
 **BAD:**
 ```markdown
