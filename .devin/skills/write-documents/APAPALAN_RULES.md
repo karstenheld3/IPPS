@@ -24,6 +24,7 @@ Precision (PR) - Priority 1
 - APAPL-PR-11: Labels decodable at point of use (full word, legend, or mnemonic)
 - APAPL-PR-12: Explain domain jargon and idioms on first use
 - APAPL-PR-13: Authoritative literals reproduced character-for-character (no Unicode normalization, no abbreviation, no reformatting)
+- APAPL-PR-14: Acronym repetition frequency follows ambiguity test (paragraph/chapter, by audience)
 
 Brevity (BR) - Priority 2
 - APAPL-BR-01: Single line for single statements
@@ -440,6 +441,19 @@ SW1A1AA         (space removed from UK SW1A 1AA)
 - **Script/romanization mixing**: Kanji address rewritten in romaji, Devanagari transliterated, Arabic addresses reversed (RTL)
 - **Postal code reformatting**: spaces added/removed (`1000-001` → `1000001`), country-specific formats broken (UK: `SW1A 1AA`, India 6-digit PIN, Japan `〒100-0000`)
 - **"Looks right" hallucination**: Model fills gaps with plausible-but-wrong values (invents house numbers, "corrects" postal codes to nearby valid ones)
+
+### APAPL-PR-14: Acronym Repetition Frequency Follows Ambiguity Test
+
+After first expansion (APAPL-PR-06), run:
+
+1. Audience = agent-only (prompt/workflow/rule file) -> acronym-only for rest of document. STOP.
+2. Ambiguity Test: "What does '<ACRONYM>' mean?" (`search_web`, or reasoned judgement if impractical; uncertain = FAIL)
+   - PASS (one meaning, matches context) -> acronym-only for rest of document. STOP.
+   - FAIL (multiple / no / conflicting meanings) -> continue.
+3. Document is chaptered (Article, Report, Ebook, Company Profile) -> re-expand once per chapter (heading level 1-4 to next same/higher heading) before acronym-only use in that chapter.
+4. Else -> re-expand once per paragraph before acronym-only use in that paragraph.
+
+**Example:** `MD` (Managing Director) fails step 2 (also = Doctor of Medicine) -> flat SPEC: re-expand every paragraph | Report: re-expand every chapter | workflow.md: untouched (step 1).
 
 ## Brevity Rules (BR)
 

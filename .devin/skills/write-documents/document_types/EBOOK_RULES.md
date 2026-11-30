@@ -382,7 +382,7 @@ The administrator must adjust broker configuration to prevent socket termination
 
 ## EBK-ED-02 [TYPE-OWNED]: Style Sheet Series Bible and Running Chapter Summaries Memory
 
-Manuscript drafting must maintain consistency via the Style Sheet and Chapter Summaries sections of the DRAFT file. Recurring terminology, units, capitalization, and cross-reference formats must follow the Style Sheet. Every completed chapter must possess a 3-5 sentence entry in Chapter Summaries documenting established facts, introduced terms, and open threads.
+Manuscript drafting must maintain consistency via the Style Sheet and Chapter Summaries sections of the DRAFT file. Recurring terminology, units, capitalization, and cross-reference formats must follow the Style Sheet. Every completed chapter must possess a 3-5 sentence entry in Chapter Summaries documenting established facts, introduced terms, and open threads. Ambiguous acronym repetition frequency follows APAPL-PR-14 (once per chapter).
 
 **BAD:**
 ```markdown

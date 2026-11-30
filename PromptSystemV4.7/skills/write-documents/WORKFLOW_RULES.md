@@ -33,7 +33,7 @@ References (RF)
 
 Content (CT)
 - WF-CT-01: Avoid AGEN verbs in prose descriptions
-- WF-CT-02: Write out acronyms on first usage
+- WF-CT-02: Write out acronyms on first usage (agent-only audience, APAPL-PR-14 does not apply)
 - WF-CT-03: Avoid Markdown tables - use lists
 - WF-CT-04: Avoid emojis - use text equivalents
 - WF-CT-05: Product names spelled correctly

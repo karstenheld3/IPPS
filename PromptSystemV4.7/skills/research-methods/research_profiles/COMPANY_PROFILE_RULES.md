@@ -19,7 +19,7 @@ Header (HD)
 
 Summary (SM)
 - CP-SM-01: 3-5 sentences covering activity, founding, HQ, size, position, stage
-- CP-SM-02: Acronyms expanded on first use (AuM, ARR, SaaS, etc.)
+- CP-SM-02: Acronyms expanded on first use; repetition frequency for ambiguous acronyms follows APAPL-PR-14 chaptered-document tier
 
 Data (DT)
 - CP-DT-01: Legal form and registration included when available

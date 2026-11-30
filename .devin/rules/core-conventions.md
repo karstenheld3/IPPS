@@ -147,22 +147,22 @@ Documents may opt-in to use Markdown tables or emojis by adding a PromptSystem t
 
 When [ACTOR] must choose between options (design decisions, open questions, a/b/c problem resolutions), present every decision in this format. Bare option labels ("Outcome A", "option c", "confirm or override") without this structure count as a failed presentation.
 
-```text
-# DD-01 (Design Decision): [Question as a plain sentence]
+Template shape (reproduce as plain Markdown in the actual response, never inside a code fence):
 
-**Problem**: What is wrong or undecided today, observable by the user
-**Context**: Why the problem exists - the constraint, spec clause, or prior finding that created it
-**Review**: Clickable links to the files and sections the user needs to decide, e.g. `path/to/file.md` section "Heading" (line N)
-
-**Options**
-- **1) [Short name]** (recommended - only one option carries this)
-  - What: The concrete change or behaviour
-  - Why it works: The mechanism or evidence that makes it solve the problem
-  - Implication: Cost, side effects, what breaks or must be reverse-updated
-  - Why recommended: One sentence, only on the recommended option
-- **2) [Short name]**
-  - What / Why it works / Implication
-```
+> # DD-01 (Design Decision): [Question as a plain sentence]
+>
+> **Problem**: What is wrong or undecided today, observable by the user
+> **Context**: Why the problem exists - the constraint, spec clause, or prior finding that created it
+> **Review**: Clickable links to the files and sections the user needs to decide, e.g. `path/to/file.md` section "Heading" (line N)
+>
+> **Options**
+> - **1) [Short name]** (recommended - only one option carries this)
+>   - What: The concrete change or behaviour
+>   - Why it works: The mechanism or evidence that makes it solve the problem
+>   - Implication: Cost, side effects, what breaks or must be reverse-updated
+>   - Why recommended: One sentence, only on the recommended option
+> - **2) [Short name]**
+>   - What / Why it works / Implication
 
 Subsequent decisions in the same response use the short form: `DD-02: ...`, `DD-03: ...`
 
