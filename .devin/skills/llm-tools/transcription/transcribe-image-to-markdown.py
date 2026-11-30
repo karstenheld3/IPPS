@@ -242,20 +242,64 @@ def cleanup_temp_files(temp_dir: Path, prefix: str):
 JPG_DPI = 120
 POPPLER_TIMEOUT_SECONDS = 60
 
-def get_poppler_folder(keys_file: Path | None = None) -> Path:
-  """Resolve Poppler bin folder relative to the keys file or script location."""
-  if keys_file and keys_file.exists():
-    candidate = keys_file.resolve().parent.parent / 'poppler' / 'Library' / 'bin'
-    if candidate.exists():
+def _find_tools_folder_upward(start: Path) -> Path | None:
+  """Walk upward from start, checking for a '.tools' child directory at every level (cheap: one stat per level)."""
+  current = start.resolve()
+  if not current.is_dir():
+    current = current.parent
+  for _ in range(12):
+    candidate = current / '.tools'
+    if candidate.is_dir():
       return candidate
-  candidate = get_script_dir().resolve().parent.parent.parent / 'poppler' / 'Library' / 'bin'
-  return candidate
+    parent = current.parent
+    if parent == current:
+      break
+    current = parent
+  return None
+
+def _find_poppler_bin_shallow(tools_folder: Path) -> Path | None:
+  """Scan only immediate children of tools_folder for Poppler's bin folder (no recursion into any child)."""
+  try:
+    children = [c for c in tools_folder.iterdir() if c.is_dir()]
+  except OSError:
+    return None
+  for child in children:
+    for sub in (child / 'Library' / 'bin', child / 'bin'):
+      if (sub / 'pdftoppm.exe').exists():
+        return sub
+  return None
+
+def get_poppler_folder(keys_file: Path | None = None) -> Path:
+  """Resolve Poppler bin folder. Fast path: fixed offsets (single stat). Fallback: upward '.tools' search + shallow scan."""
+  # Fast path - fixed offsets, max speed when the expected layout is present
+  if keys_file and keys_file.exists():
+    candidate = keys_file.resolve().parent / 'poppler' / 'Library' / 'bin'
+    if (candidate / 'pdftoppm.exe').exists():
+      return candidate
+  fallback_guess = get_script_dir().resolve().parents[4] / '.tools' / 'poppler' / 'Library' / 'bin' \
+    if len(get_script_dir().resolve().parents) > 4 else get_script_dir().resolve().parent.parent.parent / 'poppler' / 'Library' / 'bin'
+  if (fallback_guess / 'pdftoppm.exe').exists():
+    return fallback_guess
+  # Smart fallback - bounded upward search for '.tools', then a shallow (non-recursive) scan for Poppler
+  for start in (keys_file.parent if keys_file else None, get_script_dir()):
+    if start is None:
+      continue
+    tools_folder = _find_tools_folder_upward(start)
+    if tools_folder:
+      found = _find_poppler_bin_shallow(tools_folder)
+      if found:
+        return found
+  return fallback_guess
 
 def pdf_page_count(pdf_path: Path, poppler_folder: Path) -> int:
   """Return page count from pdfinfo; 0 means missing/unreadable/encrypted."""
   pdfinfo = poppler_folder / 'pdfinfo'
   if not pdfinfo.exists():
-    raise FileNotFoundError(f"pdfinfo not found in '{poppler_folder}'")
+    pdfinfo_exe = poppler_folder / 'pdfinfo.exe'
+    if pdfinfo_exe.exists():
+      pdfinfo = pdfinfo_exe
+    else:
+      raise FileNotFoundError(f"pdfinfo not found in '{poppler_folder}'")
   result = subprocess.run(
     [str(pdfinfo), str(pdf_path)],
     capture_output=True, text=True, timeout=POPPLER_TIMEOUT_SECONDS
@@ -285,7 +329,17 @@ def convert_pdf(pdf_path: Path, jpg_folder: Path, poppler_folder: Path) -> int:
   )
   if result.returncode != 0:
     raise RuntimeError(f"PDF conversion failed: {result.stderr[:500]}")
-  return len(list(jpg_folder.rglob('*.jpg')))
+  # convert-pdf-to-jpg.py always creates its own per-PDF subfolder inside --output;
+  # flatten it so jpg_folder holds the page images directly (flat, as the rest of this script expects).
+  nested = jpg_folder / pdf_path.stem
+  if nested.is_dir() and nested != jpg_folder:
+    for f in nested.glob('*.jpg'):
+      f.replace(jpg_folder / f.name)
+    try:
+      nested.rmdir()
+    except OSError:
+      pass
+  return len(list(jpg_folder.glob('*.jpg')))
 
 def page_files(folder: Path, suffix: str) -> list[Path]:
   """Return sorted page_NNN.* files in folder."""
