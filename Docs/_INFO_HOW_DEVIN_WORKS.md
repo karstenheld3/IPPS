@@ -3,7 +3,7 @@
 **Doc ID**: DVDT-IN01
 **Goal**: Comprehensive reference for Devin Desktop (formerly Windsurf) - agent harnesses, AI models, customization, developer tools, enterprise controls, and architecture internals
 **Version scope**: Devin Desktop 3.10.67+ / Devin Local 2026.5.26+ / Devin Next 3.8.1020 and 3.9.1018
-**Timeline**: Created 2026-08-27, Updated 8 times (2026-08-27 - 2026-11-03)
+**Timeline**: Created 2026-08-27, Updated 9 times (2026-08-27 - 2026-11-23)
 
 ## Summary
 
@@ -55,6 +55,7 @@
 - Running user-scope Windows install as Administrator disables updates entirely (inherited VS Code OSS behavior) [TESTED 2026-09-17]
 - Agent Windows are untitled workspaces (`workbenchMode: windsurf-agent-window`) restored by Devin's own `WindsurfWindowsMainManager`, not by VS Code `window.restoreWindows` [TESTED 2026-09-26]
 - Chat link formatting: Markdown links whitelist only http, https, mailto, tel; file:/// and raw HTML are stripped to empty href with preventDefault (unclickable). Clickable file links in chat require backticked workspace-relative paths (`path/file.ext`) or @citations (@/path), which Devin converts to cci: URIs with openFilePointer editor jumps [TESTED 2026-11-03]
+- `list_dir` recursive "(N items)" count silently reports 0 via 2 proven, independent mechanisms: (A) any folder outside the active workspace root, regardless of gitignore status (proven on a non-git folder with 25,064 real files), (B) a folder inside the workspace matching that workspace's `.gitignore`, cascading to nested subfolders (proven on 5- and 1014-file folders); `rg.exe --files --no-ignore --hidden` or `Get-ChildItem -Recurse -Force` give the trustworthy count [TESTED 2026-11-23]
 
 **Version Differences (3.8.1020 vs 3.9.1018):**
 - 3.9 adds multimodal support: DocumentData, VideoData protobuf types, ChatMessagePrompt fields 20-21, ModelFeatures fields 27-30 [VERIFIED]
@@ -83,6 +84,7 @@
 16. [Settings and Configuration](#16-settings-and-configuration)
 17. [Architecture Internals](#17-architecture-internals)
     - [17.1 Chat Markdown and Link Formatting (Devin / Cascade UI)](#171-chat-markdown-and-link-formatting-devin--cascade-ui)
+    - [17.2 list_dir Recursive Item Count Defect](#172-list_dir-recursive-item-count-defect)
 18. [Version Differences: 3.8 vs 3.9](#18-version-differences-38-vs-39)
 19. [Sources](#19-sources)
 20. [Document History](#20-document-history)
@@ -1424,6 +1426,24 @@ Before Markdown rendering, assistant messages pass through a message transformer
 - **Web URLs:** Use standard Markdown links: `[label](https://...)` or plain `https://...`.
 - **Banned:** Never output `file:///` URLs, raw HTML `<a>` tags, or `[label](file:///...)` in chat; they are stripped by the protocol whitelist and remain dead/unclickable.
 
+### 17.2 `list_dir` Recursive Item Count Defect
+
+The `list_dir` agent tool's recursive "(N items)" count for a subdirectory entry is unreliable and reads `(0 items)` under 2 distinct conditions, independent of each other:
+
+**Outside the active workspace root:**
+- Any folder outside the currently open workspace reports `(0 items)` for every one of its subfolders, regardless of real content, git status, or presence of a `.gitignore`
+- Applies equally to ordinary, non-git folders with tens of thousands of real files [TESTED 2026-11-23]
+
+**Inside the workspace, matching `.gitignore`:**
+- A folder inside the active workspace whose path matches a pattern in that workspace's own `.gitignore` (e.g. `*_gitignore/`) reports `(0 items)` for its recursive count, regardless of real content (observed up to 1014 real files)
+- The defect cascades to every subfolder nested inside it, arbitrarily deep
+- A direct `list_dir` call that targets the matched folder itself still returns its real, correct direct children - only the recursive count annotation shown in the PARENT's listing is wrong
+- Consistent with the same `.gitignore`-respecting recursive walker as the bundled `rg.exe` noted above, but without ripgrep's "explicitly given path overrides ignore rules" behavior one level below the path given [TESTED 2026-11-23]
+
+**Exact count formula:** Not fully determined. A `.gitignore`-respecting file count (`rg --files`, no `--hidden`) matches `list_dir`'s reported count on simple folders, but a 1-file discrepancy appears on at least one folder containing a gitignored subfolder - the precise internal computation remains unconfirmed.
+
+**Guidance:** A `list_dir` result of `(0 items)` is never proof that a folder is empty. Verify with `rg.exe --files --no-ignore --hidden <path>` or `Get-ChildItem -Recurse -Force <path>` before relying on it to skip, archive, or delete content.
+
 ## 18. Version Differences: 3.8 vs 3.9
 
 Binary and source analysis of Devin Next 3.8.1020 vs 3.9.1018. All findings from reverse-engineering minified extension.js and Go binary string extraction. [TESTED 2026-09-09]
@@ -1626,8 +1646,19 @@ The client extension never checks these fields to show/hide Cascade UI. Cascade 
 - `DVDT-IN01-SC-LOCAL-WS`: `workbench.desktop.main.js` Cascade view registration analysis [TESTED 2026-09-09]
 - `DVDT-IN01-SC-LOCAL-ADM`: User-scope install launched as Administrator - update-disabled notification observed on Devin Desktop [TESTED 2026-09-17]
 - `DVDT-IN01-SC-LOCAL-WIN`: Devin Next 3.8.1020 `main.js` string extraction (`WindsurfWindowsMainManager`, `windsurfAgentWindowMainService`, `getRestoreWindowsSetting`), `main.log`, `storage.json`, `Workspaces\*\workspace.json` - double-window launch investigation [TESTED 2026-09-26]
+- `DVDT-IN01-SC-LOCAL-LSD`: `list_dir` tool output vs `Get-ChildItem -Recurse -Force` and `rg.exe --files` (E:\Dev\.tools\ripgrep, ripgrep 15.0.0) ground truth, across 5 reproductions inside and outside the workspace - recursive item count bug investigation, full log at `_Sessions/_2026-11-23_LstDirBugInvestigation/_LOG_LSTDIRBUG.md` [TESTED 2026-11-23]
 
 ## 20. Document History
+
+**[2026-11-23 14:15]**
+- Fixed: Section 17.2 retitled "Two Independent Mechanisms" and rewritten -- the prior "unanchored `.gitignore` pattern crosses the workspace boundary" explanation was tested against a counter-example (`E:\Dev\Delphios\knowledge`, 25,064 real files, no `.git`/`.gitignore` at all) and REFUTED: it still reports `(0 items)` with no gitignore rule in play. Replaced with 2 separately proven mechanisms: (A) any folder outside the active workspace root always reports 0 recursively regardless of gitignore, (B) a folder inside the workspace matching that workspace's own `.gitignore` reports 0, cascading to nested children. Added an explicit "NOT fully proven" note on the exact numeric formula (1-file residual gap between `list_dir` and `rg --files` on `.devin`, unexplained)
+- Changed: Summary "Architecture" bullet to describe both mechanisms instead of the single refuted cause
+
+**[2026-11-23 13:55]**
+- Added: Section 17.2 `list_dir` Recursive Item Count Bug (`.gitignore` Scoping) -- WHEN (folder matches active workspace `.gitignore`, unanchored patterns apply outside the workspace root, defect cascades to nested subfolders) and WHY (recursive counter behaves like a `.gitignore`-aware walker consistent with the bundled `rg.exe` noted in Section 17, missing ripgrep's "explicit path overrides ignore" behavior) it fails, with practical verification guidance
+- Added: Summary "Architecture" bullet and Section 19 local investigation source `DVDT-IN01-SC-LOCAL-LSD`
+- Added: ToC entry for Section 17.2
+- Changed: Timeline updated from 8 to 9 updates
 
 **[2026-11-03 11:30]**
 - Added: Section 17.1 Chat Markdown and Link Formatting (Devin / Cascade UI) -- reverse-engineered protocol whitelist (`Oko`, `eDo`, `Bka`, `Nko`), click interception (`dT`), file link stripping (`file:///` -> dead link), pre-render message transformation (`OMa`, `ZTa`, `FDo`, `PDo`, `tlr`), `cci:` URI resolution, and `openFilePointer` editor jumping
