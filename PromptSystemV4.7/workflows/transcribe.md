@@ -51,7 +51,7 @@ Apply to ALL contexts before any context-specific steps.
 - **[IMAGE]** - Single image file (`--input-file`) or folder of images (`--input-folder`) for direct transcription; uses the existing image path unchanged
 - **[WORKING_FOLDER]** - Session folder if a session is active, otherwise workspace folder
 - **[KEYS_FILE]** - Default `[WORKSPACE_FOLDER]/../.tools/.api-keys.txt`
-- **[MODEL]** - Default `gpt-5.4-nano`
+- **[MODEL]** - Default `gpt-6-luna` (switched 2026-12-02 from `gpt-5.4-nano` after `GLOB-FL-0011`)
 - **[WORKERS]** - Default `48`; use `12` per PDF when 2+ PDFs run in parallel
 - **[MIN_SCORE]** - Default script value (`4.8`)
 

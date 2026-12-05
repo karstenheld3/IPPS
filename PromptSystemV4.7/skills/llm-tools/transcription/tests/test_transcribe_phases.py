@@ -2,6 +2,8 @@
 
 import importlib.util
 import sys
+import threading
+import time
 import types
 import unittest
 from pathlib import Path
@@ -26,6 +28,35 @@ def load_script():
   sys.modules["transcribe_script"] = module
   spec.loader.exec_module(module)
   return module
+
+
+class ConcurrencyProbe:
+  """Records overlapping fake page calls; each call waits until target_active calls overlap or wait_seconds pass."""
+
+  def __init__(self, target_active, wait_seconds):
+    self.lock = threading.Lock()
+    self.all_started = threading.Event()
+    self.target_active = target_active
+    self.wait_seconds = wait_seconds
+    self.active = 0
+    self.max_active = 0
+    self.worker_ids = []
+    self.file_indexes = []
+
+  def enter(self, worker_id, file_idx):
+    with self.lock:
+      self.active += 1
+      self.worker_ids.append(worker_id)
+      self.file_indexes.append(file_idx)
+      if self.active > self.max_active:
+        self.max_active = self.active
+      if self.active >= self.target_active:
+        self.all_started.set()
+    self.all_started.wait(timeout=self.wait_seconds)
+
+  def leave(self):
+    with self.lock:
+      self.active -= 1
 
 
 class TestPdfPhases(unittest.TestCase):
@@ -53,11 +84,12 @@ class TestPdfPhases(unittest.TestCase):
       "input_pdf": self.pdf_file,
       "phase": phase,
       "working_folder": self.working,
+      "output_folder": None,
       "keys_file": self.keys_file,
       "config_folder": None,
       "temp_folder": self.working / ".tmp",
-      "model": "gpt-5.4-nano",
-      "judge_model": "gpt-5.4-nano",
+      "model": "gpt-6-luna",
+      "judge_model": "gpt-6-luna",
       "transcribe_prompt_file": None,
       "judge_prompt_file": None,
       "initial_candidates": 1,
@@ -158,7 +190,7 @@ class TestPdfPhases(unittest.TestCase):
       return 2
     self.script.convert_pdf = fake_convert
 
-    def fake_process(worker_id, file_idx, total_files, image_path, output_path, args, api_keys, api_params, judge_api_params, provider, judge_provider, transcribe_prompt, judge_prompt, pricing, results_lock, temp_dir, keep_temp):
+    def fake_process(worker_id, file_idx, total_files, image_path, output_path, args, api_keys, api_params, judge_api_params, provider, judge_provider, method, judge_method, transcribe_prompt, judge_prompt, pricing, results_lock, temp_dir, keep_temp):
       output_path.parent.mkdir(parents=True, exist_ok=True)
       output_path.write_text("page text", encoding="utf-8")
       return {
@@ -195,7 +227,7 @@ class TestPdfPhases(unittest.TestCase):
       return 2
     self.script.convert_pdf = fake_convert
 
-    def fake_process(worker_id, file_idx, total_files, image_path, output_path, args, api_keys, api_params, judge_api_params, provider, judge_provider, transcribe_prompt, judge_prompt, pricing, results_lock, temp_dir, keep_temp):
+    def fake_process(worker_id, file_idx, total_files, image_path, output_path, args, api_keys, api_params, judge_api_params, provider, judge_provider, method, judge_method, transcribe_prompt, judge_prompt, pricing, results_lock, temp_dir, keep_temp):
       output_path.parent.mkdir(parents=True, exist_ok=True)
       output_path.write_text("page text", encoding="utf-8")
       score = 4.5 if file_idx == 2 else 4.9
@@ -261,7 +293,7 @@ class TestPdfPhases(unittest.TestCase):
     self.script.convert_pdf = fake_convert
 
     processed = []
-    def fake_process(worker_id, file_idx, total_files, image_path, output_path, args, api_keys, api_params, judge_api_params, provider, judge_provider, transcribe_prompt, judge_prompt, pricing, results_lock, temp_dir, keep_temp):
+    def fake_process(worker_id, file_idx, total_files, image_path, output_path, args, api_keys, api_params, judge_api_params, provider, judge_provider, method, judge_method, transcribe_prompt, judge_prompt, pricing, results_lock, temp_dir, keep_temp):
       processed.append(file_idx)
       output_path.parent.mkdir(parents=True, exist_ok=True)
       output_path.write_text("new page", encoding="utf-8")
@@ -296,7 +328,7 @@ class TestPdfPhases(unittest.TestCase):
       return 1
     self.script.convert_pdf = fake_convert
 
-    def fake_process(worker_id, file_idx, total_files, image_path, output_path, args, api_keys, api_params, judge_api_params, provider, judge_provider, transcribe_prompt, judge_prompt, pricing, results_lock, temp_dir, keep_temp):
+    def fake_process(worker_id, file_idx, total_files, image_path, output_path, args, api_keys, api_params, judge_api_params, provider, judge_provider, method, judge_method, transcribe_prompt, judge_prompt, pricing, results_lock, temp_dir, keep_temp):
       output_path.parent.mkdir(parents=True, exist_ok=True)
       output_path.write_text("reprocessed page", encoding="utf-8")
       return {"final_score": 4.9}
@@ -432,6 +464,132 @@ class TestPdfPhases(unittest.TestCase):
     self.assertTrue(any(line.startswith("RESULT: ") for line in lines))
     parsed = contract_lines(lines)
     self.assertIn("input_found", parsed["guards"])
+
+  def _prepare_pages(self, page_total):
+    """Stub page count and conversion so the run phase sees page_total JPG pages."""
+    self.script.pdf_page_count = lambda pdf_path, poppler_folder: page_total
+
+    def fake_convert(pdf_path, output_folder, poppler_folder):
+      output_folder.mkdir(parents=True, exist_ok=True)
+      for i in range(1, page_total + 1):
+        (output_folder / f"report_page{i:03d}.jpg").write_text("jpg", encoding="utf-8")
+      return page_total
+    self.script.convert_pdf = fake_convert
+
+  def _probe_process(self, probe, scores=None, crash_pages=None, delays=None):
+    """Return a fake process_single_image that reports to probe and writes 'text of <jpg name>' as page text."""
+    def fake_process(worker_id, file_idx, total_files, image_path, output_path, *other_args):
+      probe.enter(worker_id, file_idx)
+      try:
+        if delays:
+          time.sleep(delays.get(file_idx, 0.0))
+        if crash_pages and file_idx in crash_pages:
+          raise RuntimeError(f"simulated worker crash on page {file_idx}")
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(f"text of {image_path.name}", encoding="utf-8")
+        score = scores.get(file_idx, 4.9) if scores else 4.9
+        return {"final_score": score}
+      finally:
+        probe.leave()
+    return fake_process
+
+  def _run_captured(self, extra=None):
+    """Run the run phase with captured stdout; return exit code and captured stdout text."""
+    import io
+    old_stdout = sys.stdout
+    sys.stdout = io.StringIO()
+    try:
+      exit_code = self.script.run_pdf_phase(self._args("run", extra))
+    finally:
+      captured = sys.stdout.getvalue()
+      sys.stdout = old_stdout
+    return exit_code, captured
+
+  def test_run_parallel_uses_workers(self):
+    """LLMTOOLS-BG-0001-TC-01: run phase processes pages concurrently up to --workers."""
+    self.tc_id = "LLMTOOLS-BG-0001-TC-01"
+    self._prepare_pages(4)
+    probe = ConcurrencyProbe(target_active=4, wait_seconds=2.0)
+    self.script.process_single_image = self._probe_process(probe)
+
+    exit_code, captured = self._run_captured({"workers": 4})
+    self.assertEqual(exit_code, 0, captured)
+    self.assertEqual(probe.max_active, 4, f"max overlapping pages: {probe.max_active}")
+    self.assertEqual(sorted(set(probe.worker_ids)), [0, 1, 2, 3])
+    assert_guard(captured.splitlines(), "pages_transcribed", "OK", expected=4, actual=4)
+
+  def test_run_parallel_respects_worker_limit(self):
+    """LLMTOOLS-BG-0001-TC-02: run phase never runs more pages at once than --workers."""
+    self.tc_id = "LLMTOOLS-BG-0001-TC-02"
+    self._prepare_pages(6)
+    probe = ConcurrencyProbe(target_active=2, wait_seconds=1.0)
+    self.script.process_single_image = self._probe_process(probe)
+
+    exit_code, captured = self._run_captured({"workers": 2})
+    self.assertEqual(exit_code, 0, captured)
+    self.assertEqual(probe.max_active, 2, f"max overlapping pages: {probe.max_active}")
+    self.assertEqual(sorted(probe.file_indexes), [1, 2, 3, 4, 5, 6])
+
+  def test_run_parallel_keeps_page_mapping(self):
+    """LLMTOOLS-BG-0001-TC-03: page_NNN.md holds the transcription of page NNN when pages finish out of order."""
+    self.tc_id = "LLMTOOLS-BG-0001-TC-03"
+    page_md_folder = self.working / "_agentwork" / "transcribe_report"
+    self._prepare_pages(5)
+    probe = ConcurrencyProbe(target_active=5, wait_seconds=2.0)
+    delays = {1: 0.25, 2: 0.2, 3: 0.15, 4: 0.1, 5: 0.05}
+    self.script.process_single_image = self._probe_process(probe, delays=delays)
+
+    exit_code, captured = self._run_captured({"workers": 5})
+    self.assertEqual(exit_code, 0, captured)
+    for i in range(1, 6):
+      page_text = (page_md_folder / f"page_{i:03d}.md").read_text(encoding="utf-8")
+      self.assertEqual(page_text, f"text of report_page{i:03d}.jpg")
+
+  def test_run_parallel_worker_exception_marks_page_failed(self):
+    """LLMTOOLS-BG-0001-TC-04: an exception in one page worker fails that page only; other pages are written."""
+    self.tc_id = "LLMTOOLS-BG-0001-TC-04"
+    page_md_folder = self.working / "_agentwork" / "transcribe_report"
+    self._prepare_pages(3)
+    probe = ConcurrencyProbe(target_active=3, wait_seconds=2.0)
+    self.script.process_single_image = self._probe_process(probe, crash_pages={2})
+
+    exit_code, captured = self._run_captured({"workers": 3})
+    self.assertEqual(exit_code, 1, captured)
+    lines = captured.splitlines()
+    assert_guard(lines, "pages_transcribed", "FAIL", expected=3, actual=2)
+    assert_guard(lines, "quality_scored", "FAIL", failed_pages=1, pages="page_002")
+    assert_result(lines, passed=False)
+    self.assertTrue((page_md_folder / "page_001.md").exists())
+    self.assertTrue((page_md_folder / "page_003.md").exists())
+
+  def test_run_parallel_failed_pages_sorted(self):
+    """LLMTOOLS-BG-0001-TC-05: quality_scored lists failed pages in page order, not completion order."""
+    self.tc_id = "LLMTOOLS-BG-0001-TC-05"
+    self._prepare_pages(4)
+    probe = ConcurrencyProbe(target_active=4, wait_seconds=2.0)
+    scores = {1: 4.0, 3: 4.0}
+    delays = {1: 0.3, 3: 0.05}
+    self.script.process_single_image = self._probe_process(probe, scores=scores, delays=delays)
+
+    exit_code, captured = self._run_captured({"workers": 4})
+    self.assertEqual(exit_code, 1, captured)
+    assert_guard(captured.splitlines(), "quality_scored", "FAIL", failed_pages=2, pages="page_001,page_003")
+
+  def test_run_parallel_all_pages_skipped(self):
+    """LLMTOOLS-BG-0001-TC-06: run phase passes without starting workers when all pages already exist."""
+    self.tc_id = "LLMTOOLS-BG-0001-TC-06"
+    page_md_folder = self.working / "_agentwork" / "transcribe_report"
+    page_md_folder.mkdir(parents=True)
+    for i in range(1, 3):
+      (page_md_folder / f"page_{i:03d}.md").write_text(f"existing page {i}", encoding="utf-8")
+    self._prepare_pages(2)
+    probe = ConcurrencyProbe(target_active=1, wait_seconds=0.0)
+    self.script.process_single_image = self._probe_process(probe)
+
+    exit_code, captured = self._run_captured({"workers": 48})
+    self.assertEqual(exit_code, 0, captured)
+    self.assertEqual(probe.file_indexes, [])
+    assert_guard(captured.splitlines(), "pages_transcribed", "OK", expected=2, actual=2)
 
 
 if __name__ == "__main__":

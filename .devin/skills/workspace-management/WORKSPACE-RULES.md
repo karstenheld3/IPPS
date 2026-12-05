@@ -241,7 +241,7 @@ GOOD: AI_WRITING_DETECTION_RULES.md in specs/ - verifiable agent rules
 _INFO_* files may reside in specs/ only if directly referenced as a dependency by a _SPEC_* file in the same workspace via "Depends on:" header block. This exception keeps co-located INFO+SPEC pairs together.
 
 BAD: _INFO_MNF_TECHNIQUE.md in specs/ - no SPEC lists it as Depends on
-GOOD: _INFO_TRANSCRIPTION_EVALUATION.md in specs/ - _SPEC_LLM_TRANSCRIPTION_SKILL.md lists it in Depends on
+GOOD: _INFO_TRANSCRIPTION_EVALUATION.md in specs/ - _SPEC_IPPS_LLM_TOOLS_SKILL_TRANSCRIPTION.md lists it in Depends on
 
 ## WS-DP-06: Folder Enforcement Tiers
 

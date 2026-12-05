@@ -22,8 +22,8 @@ import httpx
 
 EFFORT_LEVELS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh']
 IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.gif', '.webp'}
-DEFAULT_MODEL = 'gpt-5.4-nano'
-DEFAULT_JUDGE_MODEL = 'gpt-5.4-nano'
+DEFAULT_MODEL = 'gpt-6-luna'
+DEFAULT_JUDGE_MODEL = 'gpt-6-luna'
 DEFAULT_INITIAL_CANDIDATES = 1
 DEFAULT_MIN_SCORE = 4.8
 DEFAULT_MAX_REFINEMENTS = 1
@@ -380,7 +380,8 @@ def run_pdf_phase(args) -> int:
 
   jpg_folder = working_folder / '_agentwork' / f'.tmp_jpg_{doc_name}'
   page_md_folder = working_folder / '_agentwork' / f'transcribe_{doc_name}'
-  output_file = pdf_path.parent / '_markdown' / f'{doc_name}.md'
+  output_folder = args.output_folder if args.output_folder else pdf_path.parent / '_markdown'
+  output_file = output_folder / f'{doc_name}.md'
 
   failed = 0
 
@@ -449,9 +450,9 @@ def run_pdf_phase(args) -> int:
 
     provider = detect_provider(args.model)
     judge_provider = detect_provider(args.judge_model)
-    api_params, _, _ = build_api_params(args.model, mapping, registry,
+    api_params, method, _ = build_api_params(args.model, mapping, registry,
                        args.temperature, args.reasoning_effort, args.output_length)
-    judge_api_params, _, _ = build_api_params(args.judge_model, mapping, registry,
+    judge_api_params, judge_method, _ = build_api_params(args.judge_model, mapping, registry,
                            args.temperature, args.reasoning_effort, 'medium')
 
     page_md_folder.mkdir(parents=True, exist_ok=True)
@@ -467,6 +468,7 @@ def run_pdf_phase(args) -> int:
     results_lock = Lock()
     temp_dir = get_temp_dir(args.temp_folder)
 
+    pending_pages = []
     for idx, jpg_file in enumerate(jpg_files, start=1):
       page_name = f"page_{idx:03d}"
       page_md_path = page_md_folder / f"{page_name}.md"
@@ -474,24 +476,39 @@ def run_pdf_phase(args) -> int:
         log_msg(f"[ {idx} / {page_count} ] SKIP: {page_md_path.name} (exists)")
         transcribed_count += 1
         continue
+      pending_pages.append((idx, jpg_file, page_name, page_md_path))
 
+    def transcribe_page(page):
+      idx, jpg_file, page_name, page_md_path = page
       log_msg(f"[ {idx} / {page_count} ] Transcribing: {jpg_file.name}")
-      result = process_single_image(
-        0, idx, page_count, jpg_file, page_md_path, args,
-        api_keys, api_params, judge_api_params, provider, judge_provider,
+      return process_single_image(
+        (idx - 1) % args.workers, idx, page_count, jpg_file, page_md_path, args,
+        api_keys, api_params, judge_api_params, provider, judge_provider, method, judge_method,
         transcribe_prompt, judge_prompt, pricing, results_lock, temp_dir, args.keep_temp
       )
 
-      if 'error' in result:
-        log_msg(f"[ {idx} / {page_count} ] ERROR: {result['error']}")
-        low_score_pages.append(page_name)
-      else:
-        transcribed_count += 1
-        if result.get('final_score', 0.0) < args.min_score:
-          log_msg(f"[ {idx} / {page_count} ] FAIL: score {result['final_score']:.2f} below threshold {args.min_score}")
-          low_score_pages.append(page_name)
-        else:
-          log_msg(f"[ {idx} / {page_count} ] OK. score={result['final_score']:.2f}")
+    if pending_pages:
+      log_msg(f"Processing {len(pending_pages)} pages with {min(args.workers, len(pending_pages))} workers")
+      with ThreadPoolExecutor(max_workers=min(args.workers, len(pending_pages))) as executor:
+        futures = {executor.submit(transcribe_page, page): page for page in pending_pages}
+        for future in as_completed(futures):
+          idx, jpg_file, page_name, page_md_path = futures[future]
+          try:
+            result = future.result()
+          except Exception as e:
+            result = {'error': str(e)}
+
+          if 'error' in result:
+            log_msg(f"[ {idx} / {page_count} ] ERROR: {result['error']}")
+            low_score_pages.append(page_name)
+          else:
+            transcribed_count += 1
+            if result.get('final_score', 0.0) < args.min_score:
+              log_msg(f"[ {idx} / {page_count} ] FAIL: score {result['final_score']:.2f} below threshold {args.min_score}")
+              low_score_pages.append(page_name)
+            else:
+              log_msg(f"[ {idx} / {page_count} ] OK. score={result['final_score']:.2f}")
+    low_score_pages.sort()
 
     if transcribed_count == page_count and not low_score_pages:
       emit_guard('pages_transcribed', True, expected=page_count, actual=transcribed_count)
@@ -620,6 +637,49 @@ async def call_openai_vision(model: str, image_data: str, media_type: str,
     'model': result.get('model', model)
   }
 
+async def call_openai_vision_responses(model: str, image_data: str, media_type: str,
+                    prompt: str, api_key: str, api_params: dict,
+                    client) -> dict:
+  """Call OpenAI Responses API for reasoning-effort models (gpt-5.x, gpt-6.x, o-series) using shared async client.
+  These models reject 'max_tokens' on /chat/completions (code 'unsupported_parameter') and must use /responses."""
+  headers = {
+    'Authorization': f'Bearer {api_key}',
+    'Content-Type': 'application/json'
+  }
+
+  content = [
+    {'type': 'input_text', 'text': prompt},
+    {'type': 'input_image', 'image_url': f'data:{media_type};base64,{image_data}'}
+  ]
+
+  payload = {
+    'model': model,
+    'input': [{'role': 'user', 'content': content}]
+  }
+  if 'reasoning_effort' in api_params:
+    payload['reasoning'] = {'effort': api_params['reasoning_effort']}
+  if 'max_tokens' in api_params:
+    payload['max_output_tokens'] = api_params['max_tokens']
+
+  response = await client.post('https://api.openai.com/v1/responses',
+                 headers=headers, json=payload)
+  response.raise_for_status()
+  result = response.json()
+
+  output_text = ''
+  for item in result.get('output', []):
+    for part in (item.get('content') or []):
+      if part.get('type') == 'output_text':
+        output_text += part.get('text', '')
+
+  usage = result.get('usage', {})
+  return {
+    'content': output_text,
+    'input_tokens': usage.get('input_tokens', 0),
+    'output_tokens': usage.get('output_tokens', 0),
+    'model': result.get('model', model)
+  }
+
 async def call_anthropic_vision(model: str, image_data: str, media_type: str,
                  prompt: str, api_key: str, api_params: dict,
                  client) -> dict:
@@ -665,9 +725,9 @@ async def call_anthropic_vision(model: str, image_data: str, media_type: str,
   }
 
 async def call_vision_api(model: str, image_data: str, media_type: str, prompt: str,
-              api_keys: dict, api_params: dict, provider: str,
+              api_keys: dict, api_params: dict, provider: str, method: str,
               client) -> dict:
-  """Call appropriate vision API based on provider using shared client."""
+  """Call appropriate vision API based on provider and method using shared client."""
   if provider == 'anthropic':
     api_key = api_keys.get('ANTHROPIC_API_KEY')
     if not api_key:
@@ -679,15 +739,19 @@ async def call_vision_api(model: str, image_data: str, media_type: str, prompt: 
     api_key = api_keys.get('OPENAI_API_KEY')
     if not api_key:
       raise ValueError("OPENAI_API_KEY not found")
+    if method == 'reasoning_effort':
+      return await async_retry_with_backoff(
+        lambda: call_openai_vision_responses(model, image_data, media_type, prompt, api_key, api_params, client)
+      )
     return await async_retry_with_backoff(
       lambda: call_openai_vision(model, image_data, media_type, prompt, api_key, api_params, client)
     )
 
 async def generate_transcription_async(image_data: str, media_type: str, prompt: str,
                     model: str, api_keys: dict, api_params: dict,
-                    provider: str, client=None) -> dict:
+                    provider: str, method: str, client=None) -> dict:
   """Generate transcription using shared client."""
-  return await call_vision_api(model, image_data, media_type, prompt, api_keys, api_params, provider, client)
+  return await call_vision_api(model, image_data, media_type, prompt, api_keys, api_params, provider, method, client)
 
 def parse_judge_response(content: str) -> dict:
   """Parse JSON from judge response, handling markdown fences."""
@@ -713,7 +777,7 @@ def calculate_weighted_score(judge_data: dict) -> float:
 
 async def judge_transcription_async(image_data: str, media_type: str, transcription: str,
                    judge_prompt: str, judge_model: str, api_keys: dict,
-                   api_params: dict, provider: str, client=None) -> dict:
+                   api_params: dict, provider: str, method: str, client=None) -> dict:
   """Judge a transcription using shared client."""
   full_prompt = f"""{judge_prompt}
 
@@ -728,7 +792,7 @@ async def judge_transcription_async(image_data: str, media_type: str, transcript
 """
     
   result = await generate_transcription_async(
-    image_data, media_type, full_prompt, judge_model, api_keys, api_params, provider, client
+    image_data, media_type, full_prompt, judge_model, api_keys, api_params, provider, method, client
   )
     
   try:
@@ -753,7 +817,7 @@ async def process_image_ensemble(image_data: str, media_type: str,
                   transcribe_prompt: str, judge_prompt: str,
                   model: str, judge_model: str, initial_candidates: int,
                   api_keys: dict, api_params: dict, judge_api_params: dict,
-                  provider: str, judge_provider: str,
+                  provider: str, judge_provider: str, method: str, judge_method: str,
                   min_score: float, max_refinements: int,
                   worker_id: int, file_idx: int, total_files: int) -> dict:
   """Run ensemble + judge + select + maybe refine pipeline with shared client."""
@@ -763,12 +827,12 @@ async def process_image_ensemble(image_data: str, media_type: str,
   ) as client:
     return await _run_ensemble(image_data, media_type, transcribe_prompt, judge_prompt,
                   model, judge_model, initial_candidates, api_keys,
-                  api_params, judge_api_params, provider, judge_provider,
+                  api_params, judge_api_params, provider, judge_provider, method, judge_method,
                   min_score, max_refinements, worker_id, file_idx, total_files, client)
 
 async def _run_ensemble(image_data, media_type, transcribe_prompt, judge_prompt,
             model, judge_model, initial_candidates, api_keys,
-            api_params, judge_api_params, provider, judge_provider,
+            api_params, judge_api_params, provider, judge_provider, method, judge_method,
             min_score, max_refinements, worker_id, file_idx, total_files, client):
   """Inner ensemble logic with shared client."""
   total_input_tokens = 0
@@ -777,7 +841,7 @@ async def _run_ensemble(image_data, media_type, transcribe_prompt, judge_prompt,
   log(worker_id, file_idx, total_files, f"Transcribing ({initial_candidates} candidates)...")
   transcription_tasks = [
     generate_transcription_async(image_data, media_type, transcribe_prompt,
-                    model, api_keys, api_params, provider, client)
+                    model, api_keys, api_params, provider, method, client)
     for _ in range(initial_candidates)
   ]
   transcriptions = await asyncio.gather(*transcription_tasks, return_exceptions=True)
@@ -796,7 +860,7 @@ async def _run_ensemble(image_data, media_type, transcribe_prompt, judge_prompt,
   log(worker_id, file_idx, total_files, f"Judging {len(valid_transcriptions)} candidates...")
   judge_tasks = [
     judge_transcription_async(image_data, media_type, t['content'], judge_prompt,
-                   judge_model, api_keys, judge_api_params, judge_provider, client)
+                   judge_model, api_keys, judge_api_params, judge_provider, judge_method, client)
     for t in valid_transcriptions
   ]
   judge_results = await asyncio.gather(*judge_tasks, return_exceptions=True)
@@ -845,14 +909,14 @@ Please improve the transcription based on the judge feedback above.
         
     try:
       refined = await generate_transcription_async(
-        image_data, media_type, refinement_prompt, model, api_keys, api_params, provider, client
+        image_data, media_type, refinement_prompt, model, api_keys, api_params, provider, method, client
       )
       total_input_tokens += refined['input_tokens']
       total_output_tokens += refined['output_tokens']
             
       refined_judge = await judge_transcription_async(
         image_data, media_type, refined['content'], judge_prompt,
-        judge_model, api_keys, judge_api_params, judge_provider, client
+        judge_model, api_keys, judge_api_params, judge_provider, judge_method, client
       )
       total_input_tokens += refined_judge['input_tokens']
       total_output_tokens += refined_judge['output_tokens']
@@ -880,7 +944,7 @@ Please improve the transcription based on the judge feedback above.
 def process_single_image(worker_id: int, file_idx: int, total_files: int,
              image_path: Path, output_path: Path, args,
              api_keys: dict, api_params: dict, judge_api_params: dict,
-             provider: str, judge_provider: str,
+             provider: str, judge_provider: str, method: str, judge_method: str,
              transcribe_prompt: str, judge_prompt: str,
              pricing: dict | None, results_lock: Lock,
              temp_dir: Path, keep_temp: bool) -> dict:
@@ -897,7 +961,7 @@ def process_single_image(worker_id: int, file_idx: int, total_files: int,
     result = asyncio.run(process_image_ensemble(
       image_data, media_type, transcribe_prompt, judge_prompt,
       args.model, args.judge_model, args.initial_candidates,
-      api_keys, api_params, judge_api_params, provider, judge_provider,
+      api_keys, api_params, judge_api_params, provider, judge_provider, method, judge_method,
       args.min_score, args.max_refinements,
       worker_id, file_idx, total_files
     ))
@@ -1068,9 +1132,9 @@ def main():
   provider = detect_provider(args.model)
   judge_provider = detect_provider(args.judge_model)
     
-  api_params, _, _ = build_api_params(args.model, mapping, registry,
+  api_params, method, _ = build_api_params(args.model, mapping, registry,
                      args.temperature, args.reasoning_effort, args.output_length)
-  judge_api_params, _, _ = build_api_params(args.judge_model, mapping, registry,
+  judge_api_params, judge_method, _ = build_api_params(args.judge_model, mapping, registry,
                          args.temperature, args.reasoning_effort, 'medium')
     
   temp_dir = get_temp_dir(args.temp_folder)
@@ -1080,7 +1144,7 @@ def main():
   if single_mode:
     result = process_single_image(
       0, 1, 1, args.input_file, args.output_file, args,
-      api_keys, api_params, judge_api_params, provider, judge_provider,
+      api_keys, api_params, judge_api_params, provider, judge_provider, method, judge_method,
       transcribe_prompt, judge_prompt, pricing, results_lock, temp_dir, args.keep_temp
     )
     results.append(result)
@@ -1104,7 +1168,7 @@ def main():
         return {'input': str(image_file), 'skipped': True}
       return process_single_image(
         idx % args.workers, idx + 1, len(image_files), image_file, output_file, args,
-        api_keys, api_params, judge_api_params, provider, judge_provider,
+        api_keys, api_params, judge_api_params, provider, judge_provider, method, judge_method,
         transcribe_prompt, judge_prompt, pricing, results_lock, temp_dir, args.keep_temp
       )
         
