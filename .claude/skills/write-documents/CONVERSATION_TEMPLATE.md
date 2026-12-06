@@ -40,6 +40,9 @@
 - QUESTIONS/CTA IN OWN PARAGRAPH: Every question and call-to-action in its own paragraph, separated by blank lines, labeled (Question:/Request:), fully self-contained - APAPL-CM-02
 - ACCOUNTABLE COMMITMENTS: Every commitment states action, deliverable, and timing - APAPL-CM-01
 - TIME PRECISION: Weekday + ISO date, HH:MM with timezone when scheduling; periods include year - APAPL-CM-03
+- ARCHIVE FILENAME: `CONVERSATION_[COUNTERPARTY]_ARCHIVE-[NN]_[YYYY-MM-DD]_to_[YYYY-MM-DD].md` - `[NN]` is a 2-digit sequence counter starting at `01`, dates are the covered Log/History date range - CV-AR-01
+- ARCHIVE SECTION: Main file has an `## Archives` heading, placed after `## Status` and before `### Todos and Deliverables`. One `### Archive [NN] - [YYYY-MM-DD] to [YYYY-MM-DD] ([Short Phase Name])` subsection per archive file, newest archive on top (reverse chronological, consistent with CV-DT-02). Each subsection has a relative Markdown link to the archive file, followed by 3-10 bullet points summarizing the archived milestones - CV-AR-02
+- ARCHIVE SPLIT PROCEDURE: Pick a cut datetime. Move every Log, History, and Todos entry dated before the cut into the archive file (keep its own Log/History/Todos headings and chronological order); keep entries at or after the cut in the main file. MUST-NOT-FORGET, Ignore Files, Translation Settings, Humanizing Settings, Links and shared documents, and Conversation Context sections stay in the main file only, never duplicated into the archive - CV-AR-03
 
 ## Ignore Files
 
@@ -66,6 +69,16 @@ Files matching these patterns should NOT be downloaded. If downloaded, delete th
 ## Status
 
 **Current**: [ACTIVE / AWAITING_RESPONSE / ON_HOLD / COMPLETED]
+
+## Archives
+
+### Archive 01 - 2026-01-01 to 2026-03-01 (Short Phase Name)
+
+[CONVERSATION_[COUNTERPARTY]_ARCHIVE-01_2026-01-01_to_2026-03-01.md](CONVERSATION_[COUNTERPARTY]_ARCHIVE-01_2026-01-01_to_2026-03-01.md)
+
+- Milestone 1 (YYYY-MM-DD)
+- Milestone 2 (YYYY-MM-DD)
+- Milestone 3 (YYYY-MM-DD)
 
 ### Todos and Deliverables
 

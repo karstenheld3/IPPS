@@ -1,7 +1,7 @@
 ---
+compatibility: Requires ImageMagick 7+ (magick CLI) at [WORKSPACE_FOLDER]/../.tools/magick/. Python Pillow available in llm-venv as fallback.
 name: image-tools
 description: Apply when converting, resizing, compressing, or batch-processing image files (PNG, JPG, WebP, TIFF, SVG rasterization)
-compatibility: Requires ImageMagick 7+ (magick CLI) at [WORKSPACE_FOLDER]/../.tools/magick/. Python Pillow available in llm-venv as fallback.
 disable-model-invocation: true
 ---
 

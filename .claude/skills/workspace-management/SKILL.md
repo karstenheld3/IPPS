@@ -1,7 +1,7 @@
 ---
+compatibility: PowerShell 7+ for diff/sync scripts
 name: workspace-management
 description: Manages multi-repo workspace setup, PromptSystem synchronization, and knowledge distribution. Use when configuring workspace constants, syncing between source and target repos, verifying workspace integrity, or committing across multiple repos.
-compatibility: PowerShell 7+ for diff/sync scripts
 ---
 
 # Workspace Management

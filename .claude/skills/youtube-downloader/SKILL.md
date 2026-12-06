@@ -1,7 +1,7 @@
 ---
+compatibility: Windows, PowerShell 5.1+, auto-downloads yt-dlp and ffmpeg. Python with mutagen required for ID3v2.3 tag writing.
 name: youtube-downloader
 description: Download YouTube content as MP3 or video, extract metadata, apply ID3v2.3 tags. Use when downloading YouTube videos/playlists/channels or tagging MP3 files with YouTube metadata.
-compatibility: Windows, PowerShell 5.1+, auto-downloads yt-dlp and ffmpeg. Python with mutagen required for ID3v2.3 tag writing.
 disable-model-invocation: true
 ---
 

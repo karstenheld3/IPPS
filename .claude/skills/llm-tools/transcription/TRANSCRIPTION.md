@@ -84,7 +84,7 @@ Tested on EU AI Act (144 pages, German legal text, 2024-02-04):
 
 **For legal documents**: Use `--model gpt-5-mini --dpi 120` to avoid factual errors that could have regulatory consequences. The 120 DPI setting provides optimal balance between image quality and processing speed for document transcription.
 
-**Note**: `gpt-5-mini` retires 2026-12-11 (OpenAI deprecation). The script default (`DEFAULT_MODEL` in `transcribe-image-to-markdown.py`) is now `gpt-5.4-nano` - same generation rung, cheaper, not yet benchmarked against this EU AI Act test set. Re-run this benchmark before relying on the table above for `gpt-5.4-nano`.
+**Note**: `gpt-5-mini` retires 2026-12-11 (OpenAI deprecation). The script default (`DEFAULT_MODEL` in `transcribe-image-to-markdown.py`) was `gpt-5.4-nano`, replaced 2026-12-02 by `gpt-6-luna` after `gpt-5.4-nano` produced 7 digit/text corruptions across 2 PDFs in one batch (`GLOB-FL-0011`, not caught by its own confidence/judge scoring). `gpt-6-luna` is a higher generation rung (G08 vs G05) and cheaper, but like its predecessor it is not yet benchmarked against this EU AI Act test set or against the numeric-accuracy failure class from `GLOB-FL-0011`. Re-run this benchmark before relying on the table above for `gpt-6-luna`. Open research question tracked in `e:\Dev\LLM-Research-Dev\!NOTES.md` Open Research Questions.
 
 ## Configuration
 

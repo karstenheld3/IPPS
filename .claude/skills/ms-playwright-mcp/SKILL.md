@@ -1,7 +1,7 @@
 ---
+compatibility: Requires Node.js 18+ and @playwright/mcp package via npx
 name: ms-playwright-mcp
 description: Automates browser interactions via Microsoft Playwright MCP server (@playwright/mcp). Use when navigating websites, filling forms, taking screenshots, scraping web data, testing web UI, or automating any browser-based task. Covers persistent sessions, extension mode for existing browser tabs, and 40+ browser automation tools.
-compatibility: Requires Node.js 18+ and @playwright/mcp package via npx
 ---
 
 # Playwright MCP Skill

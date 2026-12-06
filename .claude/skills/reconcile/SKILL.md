@@ -3,7 +3,6 @@ name: reconcile
 description: Pragmatic review of critique and fact-check findings with actionable improvements
 disable-model-invocation: true
 ---
-
 <PromptSystem EmojisAllowed=true />
 
 # Pragmatic Programmer

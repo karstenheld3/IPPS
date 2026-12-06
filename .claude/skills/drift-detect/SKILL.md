@@ -33,12 +33,6 @@ Usage:
 6. Detection only: Do NOT fix anything. Do NOT modify output files. Read-only analysis.
 7. Spend full budget on thorough detection. No shortcuts - check EVERY source.
 
-## Mandatory Re-read
-
-**SESSION-MODE**: NOTES.md, PROBLEMS.md, PROGRESS.md, FAILS.md
-
-**PROJECT-MODE**: !NOTES.md or NOTES.md, FAILS.md
-
 ## Prerequisites
 
 - A workflow or agent instruction has completed → proceed

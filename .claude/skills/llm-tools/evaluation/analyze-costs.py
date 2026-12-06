@@ -19,6 +19,7 @@ DEFAULT_PRICING = {
     "gpt-5.4": {"input_per_1m": 2.50, "output_per_1m": 15.00, "long_context": {"input_per_1m": 5.00, "output_per_1m": 22.50, "threshold_k": None}, "currency": "USD"},
     "gpt-5.4-mini": {"input_per_1m": 0.75, "output_per_1m": 4.50, "currency": "USD"},
     "gpt-5.4-nano": {"input_per_1m": 0.20, "output_per_1m": 1.25, "currency": "USD"},
+    "gpt-6-luna": {"input_per_1m": 0.10, "output_per_1m": 0.50, "currency": "USD"},
     "gpt-5.4-pro": {"input_per_1m": 30.00, "output_per_1m": 180.00, "long_context": {"input_per_1m": 60.00, "output_per_1m": 270.00, "threshold_k": None}, "currency": "USD"},
     "gpt-5.2": {"input_per_1m": 1.75, "output_per_1m": 14.00, "currency": "USD"},
     "gpt-5.1": {"input_per_1m": 1.25, "output_per_1m": 10.00, "currency": "USD"},
@@ -72,6 +73,10 @@ def detect_provider(model_id: str) -> str:
     return 'google'
   if model_lower.startswith('grok-'):
     return 'xai'
+  if model_lower.startswith('deepseek-'):
+    return 'deepseek'
+  if model_lower.startswith('kimi-'):
+    return 'moonshot'
   return 'unknown'
 
 def calculate_cost(model: str, input_tokens: int, output_tokens: int, pricing: dict, calls: int = 1) -> dict:

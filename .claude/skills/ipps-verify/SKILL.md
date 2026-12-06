@@ -17,43 +17,26 @@ Verify work against specs, rules, and quality standards.
 Invoke based on context:
 - @skills:write-documents for document verification
 - @skills:coding-conventions for code verification
-- @skills:terminal-robustness for robustness cards and terminal command patterns - verify `__CARD_*-Robustness.md` instances against `ROBUSTNESS_CARD_SKELETON.md` and TERMROBUSTNESS-CD rules
+- @skills:terminal-robustness for cards and terminal command patterns - verify `__CARD_*-Robustness.md` and `__CARD_*-Fails.md` instances against `ROBUSTNESS_CARD_SKELETON.md` and TERMROBUSTNESS-CD rules
 
 **CRITICAL**: Skill invocation returns instructions only. You MUST also read the supporting files listed in skill output (e.g., `PYTHON-RULES.md`, `WORKFLOW-RULES.md`) to get actual verification rules.
 
 ## MUST-NOT-FORGET
 
 1. Apply fixes immediately without asking for permission - this workflow has authority to correct issues
-2. Re-read session/project documents before verifying (see Mandatory Re-read)
+2. Re-read tracking documents before verifying (Step 2)
 3. Create internal MNF checklist and verify against it in Final Steps
-4. Do not verify from memory. Search for applicable rule files, re-read them (mandatory: `core-conventions.md`), and build checklist from source before checking items. Never accept "matches existing style" as passing.
-
-## Mandatory Re-read
-
-**SESSION-MODE** - Re-read session folder documents:
-- NOTES.md
-- PROBLEMS.md
-- PROGRESS.md
-- FAILS.md
-- LEARNINGS.md (if exists)
-- If verifying within a `T##_*` topic folder: also read its tracking files
-
-**PROJECT-MODE** - Re-read workspace-level documents:
-- README.md
-- !NOTES.md or NOTES.md
-- PROBLEMS.md (if exists)
-- !PROGRESS.md or PROGRESS.md (if exists)
-- FAILS.md
-- LEARNINGS.md (if exists)
+4. Do not verify from memory. Search for applicable rule files, re-read them (mandatory: `core-conventions.md`, `file-and-data-conventions.md`), and build checklist from source before checking items. Never accept "matches existing style" as passing.
 
 ## Workflow
 
 1. First find out what the context is (Cross-Document, INFO, SPEC, IMPL, Code, TEST, Session, Workflow, Skill, Template, Prompts, Conversation, Translation Output)
-2. Read GLOBAL-RULES and Verification Labels
-3. Read the relevant Context-Specific section
-4. Create a verification task list
-5. Work through verification task list
-6. Run Final Steps
+2. Read tracking documents: SESSION-MODE → NOTES.md, PROBLEMS.md, PROGRESS.md, LEARNINGS.md (if exists), and tracking files of any `T##_*` topic folder being verified; PROJECT-MODE → README.md, !NOTES.md or NOTES.md, PROBLEMS.md (if exists), !PROGRESS.md or PROGRESS.md (if exists), LEARNINGS.md (if exists)
+3. Read GLOBAL-RULES and Verification Labels
+4. Read the relevant Context-Specific section
+5. Create a verification task list
+6. Work through verification task list
+7. Run Final Steps
 
 ## GLOBAL-RULES
 
@@ -89,7 +72,7 @@ Apply to ALL document types and contexts:
   - Exempt: Established system labels: `[ASSUMED]`, `[VERIFIED]`, `[TESTED]`, `[PROVEN]`
   - Short label found? Check: Is a legend visible at every usage point (no scrolling)? If yes: pass. If no: replace with full word or add legend.
   - For labels 3+ characters: apply Reconstruction Test - can the full term be recovered from the short form? If not, flag as opaque abbreviation
-- **Privacy Leak Scan** (Post-generation enforcement of Pre-Write Privacy Gate from `agent-behavior.md`):
+- **Privacy Leak Scan** (Post-generation enforcement of Pre-Write Privacy Gate from `file-and-data-conventions.md`):
   - For every file in verification scope, classify by context:
     - **General-purpose document** (reusable knowledge, guides, rules, HOW-TOs, topic-independent INFO): scan ALL content for private data
     - **ILLUSTRATIVE content** in ANY file (BAD/GOOD blocks, code snippets, sample data, templates, demonstrations): scan examples for private data
@@ -107,15 +90,15 @@ Apply to ALL document types and contexts:
 
 ## Conceptual verification
 
-When reviewing architecture, design and solution strategy, apply @skills:write-documents `SOCAS_RULES.md` with the Agent Output Review subset. Look for:
-- inconsistencies (SOCAS-CR-01)
-- ambiguities (SOCAS-CR-02)
-- new solutions for already solved problems (SOCAS-CR-03)
-- overlapping concerns (SOCAS-CR-03)
-- underspecified behavior (SOCAS-CR-06)
-- unverified assumptions (SOCAS-CR-10)
-- flawed thinking and underestimated complexity (SOCAS-CR-10)
-- over-engineering and introduction of unwanted complexity (SOCAS-CR-11)
+When reviewing architecture, design and solution strategy, apply @skills:write-documents `SOCAS_RULES.md` plus the field file chosen by content type (SOCAS-AP-03: `SOCAS_WRITING_RULES.md`, `SOCAS_COMMUNICATION_RULES.md`, or @skills:coding-conventions `SOCAS_CODING_RULES.md`). Look for:
+- inconsistencies (SOCAS-GN-01, SOCAS-GN-02)
+- ambiguities (SOCAS-GN-03)
+- new solutions for already solved problems (SOCAS-GN-08)
+- overlapping concerns (SOCAS-GN-08)
+- underspecified behavior (SOCAS-CD-08 for code specifications, SOCAS-WR-11 for non-code normative documents)
+- unverified assumptions (SOCAS-GN-05)
+- flawed thinking and unsupported conclusions (SOCAS-GN-04, SOCAS-GN-05)
+- over-engineering and introduction of unwanted complexity (SOCAS-GN-16; SOCAS-CD-05 for code)
 
 ## Verification Labels
 
@@ -366,7 +349,7 @@ Detect by: filename pattern `_PROMPTS_*.md` or file starts with a fenced code bl
 
 **Read**: @skills:write-documents `PROMPTS_RULES.md` (all PRMT-* rules), `PROMPTS_GUIDES.md`, `APAPALAN_RULES.md`; @skills:llm-tools `MODEL_INVENTORY.md`
 
-- Verify against all PRMT-* rules in `PROMPTS_RULES.md` — all categories: FT, ST, SQ, CT, SC, EX, NM
+- Verify against all PRMT-* rules in `PROMPTS_RULES.md` — all categories: FT, ST, SQ, CT, SC, EX, NM, HS (hang safety), RB (robustness)
 - For PRMT-SC-05 (effort and model specification): run its model-data checks against the `MODEL_INVENTORY.md` row of `intended_model`
 - Verify against `APAPALAN_RULES.md` (precision, brevity)
 - For PRMT-CT-08/CT-10 (workflow call formatting): check every backtick-wrapped workflow name inside a fence for execution verbs (run, use, execute, call, invoke, perform, apply, do). If found → violation. If no execution verb → correct reference.

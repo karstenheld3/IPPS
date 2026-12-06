@@ -28,14 +28,6 @@ Scope: Deep problem analysis requiring multi-phase investigation. Use `/research
 - Bold reserved for status/outcome values only in log entries
 - Run `/verify` to validate log structure against INVESTIGATION_LOG_RULES
 
-## Mandatory Re-read
-
-**SESSION-MODE**:
-- NOTES.md, PROBLEMS.md, PROGRESS.md, FAILS.md
-
-**PROJECT-MODE**:
-- !NOTES.md or NOTES.md, PROBLEMS.md, FAILS.md
-
 ## Output
 
 ```

@@ -13,7 +13,7 @@ disable-model-invocation: true
 ## Required Skills
 
 - @skills:session-management for session lifecycle
-- @skills:git-conventions for final commit
+- @skills:git `GIT_CONVENTIONS.md` for final commit
 
 ## MUST-NOT-FORGET
 

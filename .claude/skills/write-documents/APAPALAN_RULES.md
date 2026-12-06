@@ -24,6 +24,7 @@ Precision (PR) - Priority 1
 - APAPL-PR-11: Labels decodable at point of use (full word, legend, or mnemonic)
 - APAPL-PR-12: Explain domain jargon and idioms on first use
 - APAPL-PR-13: Authoritative literals reproduced character-for-character (no Unicode normalization, no abbreviation, no reformatting)
+- APAPL-PR-14: Acronym repetition frequency follows ambiguity test (paragraph/chapter, by audience)
 
 Brevity (BR) - Priority 2
 - APAPL-BR-01: Single line for single statements
@@ -267,6 +268,8 @@ Response time < 200ms for 95th percentile under 100 concurrent users.
 Toast auto-dismisses after 5000ms, supports info/success/error/warning types.
 ```
 
+Impression words (fast, stale, clean, fine, done) are generic: write the measure or the checked fact (MECT-WC-11).
+
 ### APAPL-PR-08: Every Non-Obvious Rule Needs Examples
 
 Rules without examples are ambiguous. Show BAD/GOOD pairs for every format rule, naming convention, and structural pattern.
@@ -431,7 +434,28 @@ SW1A1AA         (space removed from UK SW1A 1AA)
 〒 100-0000     (space after 〒 symbol, Japan)
 ```
 
-Full corruption categories in `core-conventions.md` "Authoritative Literals" section.
+**Known GenAI corruption categories** (why this rule exists; rules and marking format in `file-and-data-conventions.md` "Authoritative Literals" section):
+- **Unicode normalization**: `o` → `º`, `.` → `ª`, straight quotes → curly quotes, half-width → full-width (CJK)
+- **Punctuation drift**: commas → dashes, spaces inserted/removed in IBANs, slash direction changed
+- **Abbreviation/expansion**: "Dto." → "D", "Apt." → "Apartment", "S/O" → "Son of"
+- **Sub-premise loss**: Floor/unit/door numbers dropped or merged into building number (critical for Indian, Portuguese, Japanese addresses where "Flat 4B, 3rd Floor" or "1.o Dto." determines deliverability)
+- **Identifier transposition**: LLM token prediction silently swaps digits in similar IDs sharing a prefix (`acct_7H9j2` → `acct_7H9j3`). Corrupted ID still parses, routes to wrong record
+- **Script/romanization mixing**: Kanji address rewritten in romaji, Devanagari transliterated, Arabic addresses reversed (RTL)
+- **Postal code reformatting**: spaces added/removed (`1000-001` → `1000001`), country-specific formats broken (UK: `SW1A 1AA`, India 6-digit PIN, Japan `〒100-0000`)
+- **"Looks right" hallucination**: Model fills gaps with plausible-but-wrong values (invents house numbers, "corrects" postal codes to nearby valid ones)
+
+### APAPL-PR-14: Acronym Repetition Frequency Follows Ambiguity Test
+
+After first expansion (APAPL-PR-06), run:
+
+1. Audience = agent-only (prompt/workflow/rule file) -> acronym-only for rest of document. STOP.
+2. Ambiguity Test: "What does '<ACRONYM>' mean?" (`search_web`, or reasoned judgement if impractical; uncertain = FAIL)
+   - PASS (one meaning, matches context) -> acronym-only for rest of document. STOP.
+   - FAIL (multiple / no / conflicting meanings) -> continue.
+3. Document is chaptered (Article, Report, Ebook, Company Profile) -> re-expand once per chapter (heading level 1-4 to next same/higher heading) before acronym-only use in that chapter.
+4. Else -> re-expand once per paragraph before acronym-only use in that paragraph.
+
+**Example:** `MD` (Managing Director) fails step 2 (also = Doctor of Medicine) -> flat SPEC: re-expand every paragraph | Report: re-expand every chapter | workflow.md: untouched (step 1).
 
 ## Brevity Rules (BR)
 

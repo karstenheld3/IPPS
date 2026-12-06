@@ -564,3 +564,25 @@ Output a JSON object:
 ```
 Each issue: `{"text": "quoted problematic text", "suggestion": "corrected text", "reason": "why"}`
 ````
+
+## Per-Language Defaults
+
+The script reads these defaults from this section. Format is `DEFAULT-[LANG]-[SETTING]: value`.
+
+- DEFAULT-DE-addressing_form: formal (Sie)
+- DEFAULT-DE-tonality: technical
+- DEFAULT-HU-addressing_form: formal (Ön)
+- DEFAULT-HU-tonality: technical
+- DEFAULT-FR-addressing_form: formal (vous)
+- DEFAULT-FR-tonality: technical
+- DEFAULT-ES-addressing_form: formal (usted)
+- DEFAULT-ES-tonality: technical
+- DEFAULT-IT-addressing_form: formal (Lei)
+- DEFAULT-IT-tonality: technical
+- DEFAULT-PL-addressing_form: formal (Państwo)
+- DEFAULT-PL-tonality: technical
+- DEFAULT-JA-addressing_form: teineigo
+- DEFAULT-JA-tonality: technical
+- DEFAULT-ZH-addressing_form: neutral
+- DEFAULT-ZH-tonality: technical
+- DEFAULT-ZH-script: simplified

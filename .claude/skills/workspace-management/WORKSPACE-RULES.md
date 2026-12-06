@@ -52,7 +52,7 @@ Document Placement (DP)
 
 Standard Folders (SF)
 - WS-SF-01: .gitignore must contain the standard folder patterns `.tmp_*`, `*_gitignore/`, `_agentwork/`
-- WS-SF-02: Agent-created utility folders must follow the name anatomy of `agent-behavior.md` section Agent-Created Folders
+- WS-SF-02: Agent-created utility folders must follow the name anatomy of `file-and-data-conventions.md` section Agent-Created Folders
 - WS-SF-03: [SESSION_ARCHIVE_FOLDER] must be `[WORKSPACE_FOLDER]/_archive_gitignore` unless the workspace NOTES.md documents another archive location
 - WS-SF-04: Workspace templates and folder trees must use the standard folder names only
 
@@ -265,7 +265,7 @@ GOOD: .gitignore with all three patterns
 
 ## WS-SF-02: Utility Folder Name Anatomy
 
-Agent-created utility folders match `[lifecycle prefix][base name][_qualifier][git suffix]` with prefix `_` or `.tmp_`, lower case base name, suffix none or `_gitignore`. Core roles and registrations are defined in `agent-behavior.md` section Agent-Created Folders.
+Agent-created utility folders match `[lifecycle prefix][base name][_qualifier][git suffix]` with prefix `_` or `.tmp_`, lower case base name, suffix none or `_gitignore`. Core roles are defined in `file-and-data-conventions.md` section Agent-Created Folders; role descriptions, allowed parents, and registrations in @skills:promptsystem `PROMPTSYSTEM_AGENT_FOLDERS.md`.
 
 BAD: `Output/`, `_Temp/`, `scratch/` (no prefix or upper case)
 GOOD: `_archive_gitignore/`, `_sources/`, `_markdown/`

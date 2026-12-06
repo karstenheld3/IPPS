@@ -35,32 +35,26 @@ Autonomous self-improvement in four phases: scan with pre-flight research, fix v
 - Research enrichment adds value through new evidence, not fault-finding
 - **Cascade: `gesetze-im-internet.de` Playwright only** - `search_web` / `read_url_content` crash the conversation
 
-## Mandatory Re-read
-
-**SESSION-MODE**: NOTES.md, PROBLEMS.md, PROGRESS.md, FAILS.md
-
-**PROJECT-MODE**: README.md, !NOTES.md or NOTES.md, FAILS.md, ID-REGISTRY.md
-
 ## GLOBAL-RULES
 
 Apply to ALL contexts before any context-specific steps.
 
 ### Issue Categories (all contexts)
 
-Apply @skills:write-documents `SOCAS_RULES.md` with context-appropriate subset. SOCAS criteria map to these categories:
+Apply @skills:write-documents `SOCAS_RULES.md` plus the field file chosen by content type (SOCAS-AP-03). SOCAS rules map to these categories:
 
-1. Contradictions (SOCAS-CR-01)
-2. Inconsistencies (SOCAS-CR-01)
-3. Ambiguities (SOCAS-CR-02)
-4. Underspecified behavior (SOCAS-CR-06)
+1. Contradictions (SOCAS-GN-01)
+2. Inconsistencies (SOCAS-GN-01, SOCAS-GN-02)
+3. Ambiguities (SOCAS-GN-03)
+4. Underspecified behavior (SOCAS-CD-08 for code specifications, SOCAS-WR-11 for non-code normative documents)
 5. Broken dependencies
-6. Incorrect/unverified assumptions (SOCAS-CR-10)
-7. Flawed logic/thinking (SOCAS-CR-10)
-8. Unnecessary complexity (SOCAS-CR-11)
-9. New solutions for already solved problems (SOCAS-CR-03)
-10. Concept overlap (SOCAS-CR-03)
+6. Incorrect/unverified assumptions (SOCAS-GN-05)
+7. Flawed logic/thinking (SOCAS-GN-04, SOCAS-GN-05)
+8. Unnecessary complexity (SOCAS-GN-16; SOCAS-CD-05 for code)
+9. New solutions for already solved problems (SOCAS-GN-08)
+10. Concept overlap (SOCAS-GN-08)
 11. Broken rules
-12. Data boundary violations: private data in general-purpose documents or illustrative examples (Pre-Write Privacy Gate, `agent-behavior.md`)
+12. Data boundary violations: private data in general-purpose documents or illustrative examples (Pre-Write Privacy Gate, `file-and-data-conventions.md`)
 13. GDPR/privacy exposure: personal data in logs, error messages, examples, or documents beyond intended audience
 
 ### Pragmatic Filter (Phase 3, applied to selected improvement)
@@ -160,7 +154,7 @@ Detection: determine context from file naming and content, then apply matching s
 
 **Phase 1 reads**: `SPEC_RULES.md`, `SPEC_TEMPLATE.md` (@skills:write-documents), source INFO documents
 
-**Phase 1 research**: Search for 1) existing products solving the same problem, 2) established frameworks, 3) tested and proven architectures, 4) implementation patterns. Goals: a) align with industry terminology, b) reduce complexity and integration problems, c) improve SPEC focus and separation of concerns, d) avoid multiplicative design decisions (too many parameter/testing dimensions). Use time-tested, value-proven sources only. Rank sources using SOCAS (Source Evaluation subset).
+**Phase 1 research**: Search for 1) existing products solving the same problem, 2) established frameworks, 3) tested and proven architectures, 4) implementation patterns. Goals: a) align with industry terminology, b) reduce complexity and integration problems, c) improve SPEC focus and separation of concerns, d) avoid multiplicative design decisions (too many parameter/testing dimensions). Use time-tested, value-proven sources only. Rank sources by source tier (@skills:research-methods Source Hierarchy) and verification label; use SOCAS (`SOCAS_RULES.md` plus `SOCAS_WRITING_RULES.md`) only to demote or exclude a source, never to rank sources against each other (SOCAS-AP-10).
 
 **Specialized issues** (in addition to GLOBAL):
 - Requirements phrased only as happy-path behavior
@@ -251,7 +245,7 @@ Detection: determine context from file naming and content, then apply matching s
 
 **Lens**: Cognitive Walkthrough Analyst (Polson/Lewis/Rieman/Wharton) - evaluate a workflow by simulating a new agent attempting each step.
 
-**Phase 1 reads**: `WORKFLOW_RULES.md`, `WORKFLOW_TEMPLATE.md` (@skills:write-documents)
+**Phase 1 reads**: `WORKFLOW_RULES.md`, `WORKFLOW_TEMPLATE.md`, `WORKFLOW_CHECKS.md` QI items (@skills:write-documents)
 
 **Phase 1 research**: Search for similar agentic workflows or skills. Evaluate a) missing edge cases, b) more robust, stable, or simplified approaches, c) good ideas to improve usefulness. Avoid overlap with other existing workflows in use. Apply pragmatic principle per finding: Is the improvement introducing enough value?
 
@@ -390,7 +384,7 @@ Detection: determine context from file naming and content, then apply matching s
 **Adversarial Collaborator techniques** (in addition to cross-context):
 - Challenge each primary claim: "What would make this false?"
 - For each evidence node: "Is there a more compelling piece of evidence available?"
-- For counter-arguments (`AW-ST-02`): "Are objections compressed into stiff Q&A instead of developing how substance and reasoning checks (`SOCAS-CR-01..03`, `SOCAS-CR-10..11`) resolve the tension?"
+- For counter-arguments (`AW-ST-02`): "Are objections compressed into stiff Q&A instead of developing how substance and reasoning checks (`SOCAS-GN-01` to `GN-04`, `SOCAS-GN-05`, `SOCAS-GN-16`) resolve the tension?"
 - For the ending: "Does this conclusion actually follow from what was proved?"
 
 **Phase 4 Quality Polish (Authored Documents addition)**: In addition to APAPALAN and MECT Writing, run a natural-flow polish pass using `AI_WRITING_RULES.md` (`AW-SY-01..05`, `AW-ST-01..04`, `AW-VO-01..04`, `AW-LX-01..03`) and the active persona's length and pacing profile (`writing_personas/[PERSONA].md`), replacing punchy, flow-breaking patterns and nominalization chains with continuous verbal prose.

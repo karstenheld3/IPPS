@@ -1,7 +1,7 @@
 ---
+compatibility: Windows, PowerShell 7+, Node.js 18+ (for Netlify/Vercel CLI). Auto-installs platform CLIs if missing.
 name: hosting
 description: Platform-specific deployment to Netlify, Vercel, Azure App Service, or SharePoint. Apply when deploying projects or creating deploy scripts.
-compatibility: Windows, PowerShell 7+, Node.js 18+ (for Netlify/Vercel CLI). Auto-installs platform CLIs if missing.
 disable-model-invocation: true
 ---
 

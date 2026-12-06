@@ -18,18 +18,19 @@ Quality Improvement (QI)
 - PRMT-QI-01: Is each prompt self-contained?
 - PRMT-QI-02: Does each file hold max 10 implementation prompts, without fragmentation into short files?
 - PRMT-QI-03: Are prompts scoped to the effort budget?
-- PRMT-QI-04: Do implementation prompts include idempotency constraints?
+- PRMT-QI-04: Does card 00 have "Standing constraints" and does every implementation prompt reference it with the two inline lines?
 - PRMT-QI-05: Does the sequence use context cards for shared state?
-- PRMT-QI-06: Does every implementation prompt include a hang-safety clause?
-- PRMT-QI-07: Does the sequence designate a findings card for inter-prompt problem filing?
+- PRMT-QI-06: Does card 00 include the hang-safety clause and runtime-check line, referenced by every implementation prompt?
+- PRMT-QI-07: Does card 00 designate a findings card and does `prompt-protocol.py start` output unresolved titles?
 - PRMT-QI-08: Do prompt bodies use agent tool directives instead of shell commands for file operations?
 - PRMT-QI-09: Do verification sections run specific test files instead of full suite during implementation?
 - PRMT-QI-10: Does every file include verification checkpoints after every checkpoint interval and a final checkpoint?
 - PRMT-QI-11: Do implementation prompts include "Execute without asking for confirmation" in Constraints?
 - PRMT-QI-12: Do Document History timestamps use request metadata, not extrapolated times?
 - PRMT-QI-13: Does the Verify section check spec-code consistency when the prompt changes code with an associated spec?
-- PRMT-QI-14: Does every prompt declare absolute session folder and working folder after the Prompt Marker?
+- PRMT-QI-14: Does card 00 include the file-scope constraint and does every prompt declare session/working folder?
 - PRMT-QI-15: Does the final prompt require a clickable summary artifact list with heading, what was done / file contents, and clickable links with descriptions?
+- PRMT-QI-16: Is the fixed overhead per implementation prompt 4 tool calls or less (2 protocol calls, 0-1 findings edit, card read)?
 
 ## Process Discipline (PD)
 
@@ -92,32 +93,41 @@ Quality Improvement (QI)
 - Question: Are prompts scoped to the effort budget? Does the prompt count match the effort level specified in frontmatter?
 - Improvement tip: At low effort, scope each prompt tighter — one file, one edit, one search. At high effort, consolidate related work into fewer, broader prompts. If the prompt count feels too high for the effort level, merge related prompts. If too low, split overloaded prompts.
 
-### PRMT-QI-04: Idempotency Quality
+### PRMT-QI-04: Standing Constraints Reference Quality
 
-- Question: Do implementation prompts include idempotency constraints? Is re-running each prompt safe?
-- Improvement tip: Add "Re-running this prompt must not corrupt state or waste cost" to the Constraints section of each implementation prompt. For prompts that create files, add: "if the output file already exists and passes validation, skip creation." For prompts that call APIs, add: "check if cached results exist before re-calling."
+- Question: Does card 00 `__CARD_00-Rules.md` have a "Standing constraints" section? Does every implementation prompt reference it with exactly the two inline lines?
+- Evidence: scan card 00 for the standing-constraints section; scan each implementation prompt Constraints for `- Execute without asking for confirmation` and `- Standing constraints: __CARD_00-Rules.md section "Standing constraints"`
+- Failure indicator: card 00 missing standing constraints; prompt missing either inline line; prompt restates idempotency, hang-safety, runtime-check, agent-tool-limits or filing constraints instead of referencing card 00
+- Improvement tip: Put mechanical constraints in card 00 once; use only the two inline lines in each implementation prompt
+- References: PRMT-ST-02, FR-60
 
 ### PRMT-QI-05: Context Card Usage
 
 - Question: Does the sequence use context cards for shared state instead of conversation references? Is shared information stored in durable files?
 - Improvement tip: Create `__CARD_*.md` files for shared information that does not have a stable home in an existing document. Each prompt reads and updates the relevant cards. Use references (document path + line numbers) when information has a stable home. Avoid duplicating content across prompts — store once, reference by path.
 
-### PRMT-QI-06: Hang-Safety Clause Quality
+### PRMT-QI-06: Hang-Safety and Runtime-Check Quality
 
-- Question: Does every implementation prompt include a hang-safety clause with project-specific banned commands, time caps, and on-cap behavior?
-- Improvement tip: Add a hang-safety clause to the Constraints section of each implementation prompt. Reference the project's `__CARD_*-Robustness.md` for the banned list instead of repeating it in every prompt. Card structure and agent defaults: @skills:terminal-robustness `ROBUSTNESS_CARD_TEMPLATE.md`.
+- Question: Does card 00 `__CARD_00-Rules.md` section "Standing constraints" include the one-line hang-safety clause and the runtime-check line? Does every implementation prompt reference card 00 instead of inlining these lines?
+- Evidence: scan card 00 for the hang-safety and runtime-check lines; scan implementation prompt Constraints for the two standing-constraint reference lines; confirm no prompt sets a time limit or restates monitoring, hang-verdict, or kill procedures
+- Failure indicator: card 00 missing hang-safety or runtime-check line; prompt inlines the clause or runtime-check text; prompt sets a time limit
+- Improvement tip: Put the hang-safety clause and runtime-check line in card 00 once; use only the two inline standing-constraint lines in each implementation prompt
+- References: PRMT-HS-01, PRMT-HS-04, PRMT-RB-08, FR-60
 
 ### PRMT-QI-07: Findings Card Quality
 
-- Question: Does the sequence designate a findings card? Do prompts load it at startup and file glitches before commit?
-- Improvement tip: Create `__CARD_[TOPIC]-Findings.md` at sequence start. Add a `Findings card:` directive to every implementation prompt. File glitches in the card before end-of-prompt commit. Use the six-field entry format (severity, expected, actual, root cause, resolution, prevention). See `PROMPTS_EXAMPLE_03-FindingsCard.md` for a complete findings card example.
+- Question: Does card 00 designate a findings card? Does `prompt-protocol.py start` output unresolved findings titles?
+- Evidence: scan card 00 for a findings-card designation; check `prompt-protocol.py start` output for `DATA:` findings titles; check that glitches are filed in the findings card before `prompt-protocol.py end`
+- Failure indicator: no findings-card designation in card 00; `start` output missing unresolved titles; glitches not filed before `end`
+- Improvement tip: Designate the findings card in card 00. Ensure the protocol outputs unresolved findings titles so the agent can load them. File glitches in the card before `prompt-protocol.py end`. Use the six-field entry format
+- References: PRMT-RB-01, PRMT-RB-03, PRMT-RB-04
 
 ### PRMT-QI-08: Tool Preference Quality
 
 - Question: Do prompt bodies use agent tool directives (grep_search, read_file, find_by_name, code_search) for file search/read operations instead of shell commands?
-- Evidence: scan prompt bodies (excluding Verify sections) for shell file-operation commands (Select-String, Get-ChildItem, Get-Content, cat, grep, find, rg.exe); none found outside Verify sections
+- Evidence: scan prompt bodies and Verify sections for shell file-operation commands (Select-String, Get-ChildItem, Get-Content, cat, grep, find); `rg.exe` only in a tmp script through the supervised runner for folders outside the workspace
 - Failure indicator: prompt body contains `Select-String -Recurse`, `Get-ChildItem -Recurse`, `Get-Content` for file reading; shell commands used where agent tools exist
-- Improvement tip: Replace shell file-operation commands in prompt bodies with agent tool directives: "Search for X using the grep_search tool", "Read `file.ts`", "Find all .ts files using the find_by_name tool". Reserve shell commands for Verify sections (residual sweeps) and process execution (builds, tests, git).
+- Improvement tip: Replace shell file-operation commands in prompt bodies with agent tool directives: "Search for X using the grep_search tool", "Read `file.ts`", "Find all .ts files using the find_by_name tool". Reserve shell commands for process execution (builds, tests, git) through the supervised runner.
 - References: PRMT-CT-12
 
 ### PRMT-QI-09: Targeted Test Scope Quality
@@ -125,7 +135,7 @@ Quality Improvement (QI)
 - Question: Do verification sections in implementation prompts run specific test files instead of the full suite?
 - Evidence: scan Verify sections for bare `bun test`, `npm test`, or equivalent full-suite commands in implementation prompts; full suite only in explicitly marked final verification
 - Failure indicator: implementation prompt Verify section contains bare `bun test` or `npm test` without specific file paths; full suite run during implementation steps
-- Improvement tip: Replace bare `bun test` with `bun test tests/unit/auth.test.ts tests/unit/token_validator.test.ts` (specific files). Reserve full suite for the final verification step of the sequence, with a time cap and non-blocking execution.
+- Improvement tip: Replace bare `bun test` with `bun test tests/unit/auth.test.ts tests/unit/token_validator.test.ts` (specific files). Reserve full suite for the final verification step of the sequence, run through the supervised runner with non-blocking execution; it runs to its end.
 - References: PRMT-HS-09
 
 ### PRMT-QI-10: Interleaved Verification Prompts Quality
@@ -160,13 +170,13 @@ Quality Improvement (QI)
 - Improvement tip: add spec-code consistency check to Verify section: "Check `_SPEC_[Name].md` section [N] still matches the code change. Update spec if drifted." (PRMT-HS-10)
 - References: PRMT-HS-10
 
-### PRMT-QI-14: Session Anchor Quality
+### PRMT-QI-14: File Scope Quality
 
-- Question: Does every prompt declare absolute session folder and working folder after the Prompt Marker? Do implementation prompts include the working-folder constraint?
-- Evidence: scan each prompt for `Session:` and `Working folder:` lines with absolute paths between the Prompt Marker and the context-loading directive; scan implementation prompt Constraints for the working-folder boundary
-- Failure indicator: prompt missing `Session:` or `Working folder:` line; paths are relative instead of absolute; implementation prompt missing working-folder constraint; anchor placed after context-loading directive instead of before it
-- Improvement tip: add `Session:` and `Working folder:` lines with absolute paths after the Prompt Marker and empty line, before the context-loading directive. Add "All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt" as first constraint in implementation prompts.
-- References: PRMT-SC-08
+- Question: Does card 00 include the file-scope constraint? Does every prompt declare absolute session folder and working folder after the Prompt Marker?
+- Evidence: scan card 00 "Standing constraints" for the file-scope line; scan each prompt for `Session:` and `Working folder:` lines with absolute paths between the Prompt Marker and the context-loading directive
+- Failure indicator: card 00 missing file-scope constraint; prompt missing `Session:` or `Working folder:` line; paths are relative instead of absolute; anchor placed after context-loading directive
+- Improvement tip: Put the file-scope constraint in card 00 once. Add `Session:` and `Working folder:` lines with absolute paths after the Prompt Marker and empty line, before the context-loading directive
+- References: PRMT-ST-02, FR-60
 
 ### PRMT-QI-15: Clickable Summary Artifact List Quality
 
@@ -175,4 +185,12 @@ Quality Improvement (QI)
 - Failure indicator: final prompt STOP directive only asks for bare status; final prompt dumps all files into a single flat list without category headings; final prompt wraps output in code fences; final prompt uses `file:///` links or raw HTML anchors (which Devin's chat sanitizer strips to dead links); final prompt missing summary of what was done and what the files contain
 - Improvement tip: update the final prompt's STOP instruction to: `**STOP.** Report: verify findings fixed / open, commit hash, final run status, and a clickable summary artifact list organized with separate headings for each output group, where each group contains: heading, summary of what was done and what the files contain, and bulleted clickable file paths with file purpose/content (- `relative/path/to/file` - <description>). Do not wrap the list in code fences, and never use file:/// links or raw HTML.` (PRMT-SQ-05)
 - References: PRMT-SQ-05
+
+### PRMT-QI-16: Fixed Tool-Call Overhead Quality
+
+- Question: Is the fixed overhead per implementation prompt 4 tool calls or less (2 protocol calls, 0-1 findings edit, card read)?
+- Evidence: count non-task tool calls in each implementation prompt: `prompt-protocol.py start`, `prompt-protocol.py end`, read `__CARD_00-Rules.md`, optional `prompt-protocol.py end` guard-triggered findings-card edit
+- Failure indicator: more than 4 fixed-overhead calls per prompt; redundant card reads or multiple protocol start/end pairs
+- Improvement tip: Use exactly one `start` and one `end` call per prompt; read card 00 once; let `start` output carry findings titles instead of loading the findings card separately
+- References: IPPSWFLW-NFR-01, PRMT-SC-03, PRMT-RB-03
 

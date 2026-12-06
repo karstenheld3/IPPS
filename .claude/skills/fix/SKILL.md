@@ -14,7 +14,9 @@ Fix any problem by reading relevant PromptSystem knowledge and applying it.
 
 ## Required Reading (Always)
 
-- `rules/promptsystem-core.md` - Core definitions, document types, workflow reference
+- `rules/promptsystem-core.md` - Core definitions, document types
+- `rules/promptsystem-workflows.md` - Workflow reference, quality pipelines
+- `rules/promptsystem-tools.md` - Tool locations, chat output, file-write limits
 - `rules/agent-behavior.md` - Attitude, communication, work patterns
 
 ## MUST-NOT-FORGET
@@ -51,7 +53,7 @@ DOCUMENT:
 DESIGN:
 - `workflows/critique.md` - Finding flaws (mindset, questions)
 - `workflows/reconcile.md` - Pragmatic evaluation
-- `rules/edird-phase-planning.md` - Phase gates
+- `skills/promptsystem/PROMPTSYSTEM_EDIRD.md` - Phase gates
 
 UNDERSTANDING:
 - `workflows/research.md` - Research principles (MEPI/MCPI)

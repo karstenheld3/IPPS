@@ -1,6 +1,6 @@
 ---
 name: travel-info
-description: Travel info lookup via country and mode reference files (cross-border trains, flight tracking)
+description: Travel Info Skill
 disable-model-invocation: true
 ---
 

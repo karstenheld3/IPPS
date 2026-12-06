@@ -44,12 +44,13 @@ Constraints:
 - [What NOT to do]
 - [Boundaries to respect]
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: no command may wait for stdin, a pager, or an unbounded child. Banned: see `__CARD_[TOPIC]-Robustness.md`. [Time cap] cap. On cap: kill, record in PROBLEMS.md, continue.
-
-Findings card: Load and update `__CARD_[TOPIC]-Findings.md`. File glitches, spec-code mismatches, and unexpected findings. Read at prompt startup for unresolved entries from prior prompts.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: [Machine-checkable done criteria]
+
+Start: Run `prompt-protocol.py start --session [SESSION_FOLDER] --working [WORKING_FOLDER] --step [STEP] --prompt-file [FILE] --card __CARD_[TOPIC]-Findings.md --prior [path1] --prior [path2]`
+
+End: Run `prompt-protocol.py end --session [SESSION_FOLDER] --working [WORKING_FOLDER] --step [STEP] --prompt-file [FILE] --paths [path1] --paths [path2]`
 ```
 
 ---
@@ -83,12 +84,13 @@ Constraints:
 - All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt
 - [What NOT to do]
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: no command may wait for stdin, a pager, or an unbounded child. Banned: see `__CARD_[TOPIC]-Robustness.md`. [Time cap] cap. On cap: kill, record in PROBLEMS.md, continue.
-
-Findings card: Load and update `__CARD_[TOPIC]-Findings.md`. File glitches, spec-code mismatches, and unexpected findings. Read at prompt startup for unresolved entries from prior prompts.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: [Observable success criteria]
+
+Start: Run `prompt-protocol.py start --session [SESSION_FOLDER] --working [WORKING_FOLDER] --step [STEP] --prompt-file [FILE] --card __CARD_[TOPIC]-Findings.md --prior [path1] --prior [path2]`
+
+End: Run `prompt-protocol.py end --session [SESSION_FOLDER] --working [WORKING_FOLDER] --step [STEP] --prompt-file [FILE] --paths [path1] --paths [path2]`
 
 **STOP.** Report: items completed, final run status, and a clickable summary artifact list with multiple headings for each output group formatted as:
 ### [Output Group Heading]
@@ -109,7 +111,7 @@ effort: high
 prompt_system: IPPS
 ---
 
-<!-- Budget (PROMPTS_GUIDES.md Section 1g): model row claude-sonnet-5, depth D8, effort high, effective rung D8, explicitness outcome, Items 6, task 1.0 HWH, 2 implementation prompts, estimated cost $3.60 -->
+<!-- Budget (PROMPTS_GUIDES.md Section 1g): model row claude-sonnet-5, generation G08, effort high, effective rung G08, explicitness outcome, Items 6, task 1.0 HWH, 2 implementation prompts, estimated cost $3.60 -->
 
 ## Prompt 1 - Security analysis
 
@@ -126,16 +128,16 @@ Analyze the authentication module in src/auth/ for security vulnerabilities.
 Focus on: token validation, session management, and password hashing.
 
 Constraints:
-- All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt
 - Do not modify any code in this step
 - Limit analysis to src/auth/ directory only
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: no command may wait for stdin, a pager, or an unbounded child. Banned: see `__CARD_[TOPIC]-Robustness.md`. [Time cap] cap. On cap: kill, record in PROBLEMS.md, continue.
-
-Findings card: Load and update `__CARD_[TOPIC]-Findings.md`. File glitches, spec-code mismatches, and unexpected findings. Read at prompt startup for unresolved entries from prior prompts.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: Output a numbered list of findings with severity (HIGH/MEDIUM/LOW) and file location.
+
+Start: Run `prompt-protocol.py start --session E:\Dev\ProjectX\_2026-10-18_SecurityRemediation --working E:\Dev\ProjectX\_2026-10-18_SecurityRemediation --step P1-S1 --prompt-file _PROMPTS_01-SecFix-Analysis.md --card __CARD_SecFix-Findings.md`
+
+End: Run `prompt-protocol.py end --session E:\Dev\ProjectX\_2026-10-18_SecurityRemediation --working E:\Dev\ProjectX\_2026-10-18_SecurityRemediation --step P1-S1 --prompt-file _PROMPTS_01-SecFix-Analysis.md --paths _INFO_SecurityAnalysis.md`
 ```
 
 ---
@@ -165,17 +167,19 @@ try {
 ```
 
 Constraints:
-- All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt
 - Fix only the single highest-severity issue
 - Do not change the public API of any exported function
 - Do not add new dependencies
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: no command may wait for stdin, a pager, or an unbounded child. Banned: see `__CARD_[TOPIC]-Robustness.md`. [Time cap] cap. On cap: kill, record in PROBLEMS.md, continue.
-
-Findings card: Load and update `__CARD_[TOPIC]-Findings.md`. File glitches, spec-code mismatches, and unexpected findings. Read at prompt startup for unresolved entries from prior prompts.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: Run `pnpm test:auth`. All tests pass. The specific vulnerability from step 1 is no longer present.
+
+Promote the "Never again" lines of `_agentwork/__CARD_SecFix-Fails.md` to the banned list of `_agentwork/__CARD_SecFix-Robustness.md` (Fails card rules: `ROBUSTNESS_CARD_SKELETON.md`).
+
+Start: Run `prompt-protocol.py start --session E:\Dev\ProjectX\_2026-10-18_SecurityRemediation --working E:\Dev\ProjectX\_2026-10-18_SecurityRemediation --step P2-S1 --prompt-file _PROMPTS_01-SecFix-Analysis.md --card __CARD_SecFix-Findings.md --prior _INFO_SecurityAnalysis.md`
+
+End: Run `prompt-protocol.py end --session E:\Dev\ProjectX\_2026-10-18_SecurityRemediation --working E:\Dev\ProjectX\_2026-10-18_SecurityRemediation --step P2-S1 --prompt-file _PROMPTS_01-SecFix-Analysis.md --paths src/auth/issuer.ts`
 
 **STOP.** Report: test pass status, final run status, and a clickable summary artifact list with multiple headings for each output group formatted as:
 ### [Output Group Heading]

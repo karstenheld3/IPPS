@@ -13,7 +13,7 @@ disable-model-invocation: true
 ## Required Skills
 
 - @skills:session-management for session file structure
-- @skills:git-conventions for commit format
+- @skills:git `GIT_CONVENTIONS.md` for commit format
 
 ## MUST-NOT-FORGET
 

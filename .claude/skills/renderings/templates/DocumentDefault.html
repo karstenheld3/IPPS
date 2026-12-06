@@ -9,11 +9,14 @@
 <style>
 {{FILE:shared/tokens.css}}
 
+@font-face { font-family: "Open Sans Condensed"; font-weight: 300 500; font-style: normal; src: url({{DATAURI:fonts/OpenSans-CondensedRegular.woff2}}) format("woff2"); }
+@font-face { font-family: "Open Sans Condensed"; font-weight: 600 800; font-style: normal; src: url({{DATAURI:fonts/OpenSans-CondensedBold.woff2}}) format("woff2"); }
+
 /* Template: document - single reading column */
 /* Print image limit = page content height 255mm minus 15mm reserve for paragraph margin and a caption line */
 :root { --print-image-max-height: 240mm; }
 @page { size: A4 portrait; margin: 20mm 18mm 22mm 18mm;
-  @bottom-center { content: "Page " counter(page) " of " counter(pages); font-family: "Segoe UI", "Noto Sans", Arial, sans-serif; font-size: 8pt; color: #536078; } }
+  @bottom-center { content: "Page " counter(page) " of " counter(pages); font-family: Inter, "Segoe UI", "Noto Sans", Arial, sans-serif; font-size: 8pt; color: #536078; } }
 @page :first { @top-center { content: none; } }
 @page wide { size: A4 landscape; margin: 16mm 18mm 18mm 18mm; }
 table.landscape { page: wide; }
@@ -34,7 +37,17 @@ main { padding: var(--s-6) 0; }
 <script>
 {{FILE:shared/render-common.js}}
 
-(function () {
+var FOOTER_LABELS = {
+  en: { page: "Page", of: "of" },
+  de: { page: "Seite", of: "von" },
+  fr: { page: "Page", of: "sur" },
+  es: { page: "Página", of: "de" },
+  pt: { page: "Página", of: "de" },
+  it: { page: "Pagina", of: "di" },
+  nl: { page: "Pagina", of: "van" }
+};
+
+embeddedFontsReady().then(function () {
   var options = readRenderOptions();
   var source = readSource();
   var parts = splitFrontMatter(source);
@@ -46,9 +59,13 @@ main { padding: var(--s-6) 0; }
   postProcess(content, options).then(function () {
     document.title = title;
     addPageHeader(title, { skipFirstPage: true });
+    var footerLabel = FOOTER_LABELS[document.documentElement.lang] || FOOTER_LABELS.en;
+    var footerOverride = document.createElement("style");
+    footerOverride.textContent = "@page { @bottom-center { content: \"" + footerLabel.page + " \" counter(page) \" " + footerLabel.of + " \" counter(pages); } }";
+    document.head.appendChild(footerOverride);
     finishRendering();
   });
-})();
+});
 </script>
 </body>
 </html>

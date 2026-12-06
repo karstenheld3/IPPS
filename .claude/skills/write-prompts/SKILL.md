@@ -23,6 +23,7 @@ Create `_PROMPTS_[NN]-[Topic].md` files containing an ordered list of prompts. E
 
 ## MUST-NOT-FORGET
 
+- Final message starts with `Deliverables`: clickable workspace-relative paths (backticked, forward slashes) of main output files + short purpose (`agent-behavior.md` Deliverables first)
 - First non-empty line MUST be an opening fence, Commentary (heading/notes), or optional Execution Frontmatter (per PRMT-FT-08). No other YAML frontmatter.
 - Optional Execution Frontmatter (PRMT-FT-08): YAML block at file start with `intended_model`, `context_window_size`, `effort`, `prompt_system`. Execution engine MAY honor or override. Omit if no hints needed.
 - Fence length: 3-9 backticks per prompt. Outer fence MUST exceed deepest inner fence
@@ -32,24 +33,25 @@ Create `_PROMPTS_[NN]-[Topic].md` files containing an ordered list of prompts. E
 - Prompt Marker (PRMT-FT-10): all prompt sequences MUST include a file identifier prefix `[NN]-[Topic] [ NN / NN ]` as first line inside each prompt's fence, where `[NN]-[Topic]` is derived from the filename `_PROMPTS_[NN]-[Topic].md`. Not in the heading. When using a planning document (PRMT-SC-06), marker includes plan summary: `[NN]-[Topic] [ NN / NN ] - [plan step ID] [brief summary]`
 - At least one prompt per file
 - **NEVER modify tracking documents** (PROGRESS.md, PROBLEMS.md, NOTES.md, FAILS.md). Write-* workflows create NEW files only.
-- Pre-Write Privacy Gate (`agent-behavior.md`): General-purpose documents → all content generic. ILLUSTRATIVE content → examples generic.
+- Pre-Write Privacy Gate (`file-and-data-conventions.md`): General-purpose documents → all content generic. ILLUSTRATIVE content → examples generic.
 - **Rule precedence**: PRMT-CT-04 (objectives not steps) overrides PRMT-CT-05 (precision). See PRMT-CT-04 for details.
 - **Workflow references** (PRMT-CT-10): When a workflow appears in prompt prose as a reference (no execution verb, no execution requirement), wrap in backticks (`/write-prompts`). When calling a workflow to execute (execution verb present: run, use, execute, call, invoke, perform, apply, do), use a standalone line with the slash command without backticks (PRMT-CT-08). Execution verb + backticks = violation.
 - **Leverage existing workflows** (PRMT-CT-11): Before writing prompts, scan `[AGENT_FOLDER]/workflows/` frontmatters to find workflows relevant to the task. Load matching workflows entirely. Design prompts that reference or invoke existing workflows instead of reinventing their logic in prompt prose. If user explicitly requests prompt system independence, omit `prompt_system` from frontmatter (PRMT-FT-09) and do not reference workflows.
 - **NEVER self-execute prompt files** (PRMT-EX-02): After writing a prompt file, deliver it to the user or execution engine. Do NOT run all prompts in a single response. Each prompt is a separate turn for an execution engine (Lana, headless runner). Self-executing circumvents per-turn context engineering and compute allocation, defeating the purpose of prompt files.
 - **Execution authority** (PRMT-EX-03): Prompts in `_PROMPTS_*.md` files carry implicit execution authority. Agent must complete without asking for confirmation. Confirmation pauses hang the sequence.
-- **Session Anchor** (PRMT-SC-08): Every prompt must declare absolute session folder and working folder after the Prompt Marker. Implementation prompts include "All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt" as first constraint. `/write-prompts` resolves both paths from the current session context at write time.
+- **Session Anchor** (PRMT-SC-08): Every prompt must declare absolute session folder and working folder after the Prompt Marker. The file-scope rule lives in `__CARD_00-Rules.md` section "Standing constraints" and is referenced with the standing-constraints line. `/write-prompts` resolves both paths from the current session context at write time.
 - **Self-contained prompts** (PRMT-SC-01): Every prompt must start with a context-loading directive, "treat earlier conversation as compacted" statement, and step identifier. No prompt may reference "the previous step" without naming where output lives in a file (PRMT-SC-02).
-- **Idempotency constraints** (PRMT-SC-03): Implementation prompts must include "re-running this prompt must not corrupt state or waste cost" in constraints.
+- **Idempotency constraints** (PRMT-SC-03): The idempotency rule lives in `__CARD_00-Rules.md` section "Standing constraints". Implementation prompts reference it with the standing-constraints line.
 - **Chain length limit** (PRMT-SC-04): Max 10 implementation prompts per file (verification checkpoints do not count). Longer sequences continue in the next numbered prompts file.
-- **Effort-based partitioning** (PRMT-SC-05): Frontmatter must specify `effort` level. Prompt count must match effort budget (low effort = more tightly scoped prompts, high effort = fewer broader prompts). Take `context_window_size`, supported effort levels, Depth, Items, and Notes (scope guard) from `MODEL_INVENTORY.md`. See `PROMPTS_GUIDES.md` Sections 1c and 1g.
+- **Effort-based partitioning** (PRMT-SC-05): Frontmatter must specify `effort` level. Prompt count must match effort budget (low effort = more tightly scoped prompts, high effort = fewer broader prompts). Take `context_window_size`, supported effort levels, Generation, Items, and Notes (scope guard) from `MODEL_INVENTORY.md`. See `PROMPTS_GUIDES.md` Sections 1c and 1g.
 - **Planning document anchor** (PRMT-SC-06): Prompt sequences from planning documents (TASKS, STRUT) must reference the document by filename and step ID. See `PROMPTS_GUIDES.md` Section 1d.
 - **Load-based workflow partitioning** (PRMT-SC-07): Prompts invoking workflows must group invocations by assessed load against the run budget. See `PROMPTS_GUIDES.md` Section 1f for the assessment procedure.
-- **Hang-safety clause** (PRMT-HS-01): Every implementation prompt MUST include a hang-safety clause in Constraints: prohibition (no stdin/pager/unbounded child), project-specific banned list, time caps, on-cap behavior. Banned list and caps come from the project robustness card; if none exists, create one from the agent's `ROBUSTNESS_CARD_TEMPLATE.md` (@skills:terminal-robustness). See `PROMPTS_ROBUSTNESS_GUIDES.md` for the clause template and problem-filing directive.
-- **Agent tool limits** (PRMT-HS-11): You (the writer) are assumed to be the executor. Copy your agent-specific rule file, section Tool-Call Payload Limit (if absent, `agent-behavior.md` Large File Writes), verbatim into the robustness card `## Agent tool limits`. File-writing prompts reference the card; never restate token numbers. See `PROMPTS_ROBUSTNESS_GUIDES.md` Section 2a.
+- **Standing constraints** (PRMT-ST-02): Every implementation prompt MUST include "Execute without asking for confirmation" and "Standing constraints: `__CARD_00-Rules.md` section \"Standing constraints\"". Hang-safety, runtime checks, findings card, and file-scope rules live in that section.
+- **Start/End protocol** (PRMT-RB-06): Every implementation prompt MUST call `prompt-protocol.py start` before work and `prompt-protocol.py end` before finishing, with `--prior` and `--paths` values (FR-55). The findings card is loaded from the `start` output.
+- **Agent tool limits** (PRMT-HS-11): You (the writer) are assumed to be the executor. Copy your agent-specific rule file, section Tool-Call Payload Limit (if absent, `promptsystem-tools.md` Large File Writes), verbatim into the robustness card `## Agent tool limits`. File-writing prompts reference the card; never restate token numbers. See `PROMPTS_ROBUSTNESS_GUIDES.md` Section 2a.
 - **Verification specificity** (PRMT-HS-07): Verification sections must name specific test files when code changes affect tests, include residual sweeps when concepts are removed, and confirm prior steps when dependencies exist.
 - **Prior-step verification** (PRMT-HS-08): Dependent prompts must verify the prior step is done before proceeding.
-- **Agent tools over shell** (PRMT-CT-12): Prompt bodies must use agent tool directives (grep_search, read_file, find_by_name, code_search) for file search/read, not shell commands. Shell commands for file operations only in Verify sections for residual sweeps.
+- **Agent tools over shell** (PRMT-CT-12): Prompt bodies and Verify sections use agent tool directives (grep_search, read_file, find_by_name, code_search) for file search/read, not shell commands. Outside the workspace: `rg.exe` inside a tmp script through the supervised runner, never inline.
 - **Targeted test scope** (PRMT-HS-09): Verification must run specific test files during implementation, not the full suite. Full suite only in final verification.
 - **Interleaved verification** (PRMT-SQ-04): Insert a verification prompt after every checkpoint interval (Items 8: every 3 implementation prompts, Items 6: every 2, Items 5 or less: every prompt) plus a final checkpoint per file. Verification prompts run `/verify` against the planning document and `/fix` for gaps. They do NOT count toward the 10 implementation prompts per file.
 
@@ -85,9 +87,13 @@ This workflow has two modes. Determine the mode from the user's request:
 
 Read `PROMPTS_GUIDES.md` from @skills:write-documents. Classify the task, decide decomposition, plan state flow between prompts.
 
-**Hang-safety planning**: Read `PROMPTS_ROBUSTNESS_GUIDES.md` from @skills:write-documents for the clause template. Then load @skills:terminal-robustness (agent variant per SKILL.md dispatch). If a robustness card (`_agentwork/__CARD_*-Robustness.md`) exists, build the hang-safety clause from its banned list and caps. If not, copy the agent's `ROBUSTNESS_CARD_TEMPLATE.md` to `_agentwork/__CARD_[TOPIC]-Robustness.md` of the current working folder, extend it with project-specific entries (commands that wait on stdin, launch pagers, run unbounded children), and use it. The clause references the card by filename instead of repeating the full list. Copy your own Tool-Call Payload Limit section verbatim into the card `## Agent tool limits` (PRMT-HS-11); on an existing card, refresh that section from the rule.
+**Card 00 planning**: Create or update `__CARD_00-Rules.md` in the working folder. Section "Standing constraints" must name the findings card (`__CARD_[TOPIC]-Findings.md`), Fails card (`__CARD_[TOPIC]-Fails.md`), robustness card (`__CARD_[TOPIC]-Robustness.md`), file-scope rule, idempotency rule, and the hang-safety/runtime-check one-liners. See `PROMPTS_ROBUSTNESS_GUIDES.md` Section 3 and `PROMPTS_EXAMPLE_01-SelfContainedSequence.md` for the card 00 template. The prompt references this section with one line; never inline the mechanical rules.
 
-**Findings-card planning**: Designate a `_agentwork/__CARD_[TOPIC]-Findings.md` card for the sequence. Every implementation prompt includes a `Findings card:` directive pointing to this card. The card is loaded at prompt startup and updated at end-of-prompt with glitches, spec-code mismatches, and unexpected findings. Session PROBLEMS.md records problems encountered during prompt execution that must be approached later (blockers, deferred issues).
+**Robustness-card planning**: Load @skills:terminal-robustness (agent variant per SKILL.md dispatch). If a robustness card (`_agentwork/__CARD_[TOPIC]-Robustness.md`) exists, refresh it. If not, copy the agent's `ROBUSTNESS_CARD_TEMPLATE.md` to `_agentwork/__CARD_[TOPIC]-Robustness.md`, extend it with project-specific banned commands and expected runtimes, and copy your Tool-Call Payload Limit section verbatim into the card `## Agent tool limits` (PRMT-HS-11).
+
+**Fails-card planning**: Reuse `_agentwork/__CARD_[TOPIC]-Fails.md` of the working folder if it exists; else create it from the Fails block of `ROBUSTNESS_CARD_SKELETON.md` (empty "Never again" list, no entries). The "Never again" lines are read by `prompt-protocol.py start` and promoted to the robustness card banned list at the final checkpoint.
+
+**Findings-card planning**: Designate a `_agentwork/__CARD_[TOPIC]-Findings.md` card for the sequence. `prompt-protocol.py start` loads unresolved titles from this card and emits them as `DATA: findings=...`. Glitches are filed in this card before `prompt-protocol.py end`. Session PROBLEMS.md records problems that must be approached later.
 
 **Effort-based partitioning**: Read the frontmatter `effort` level (PRMT-SC-05). Scope prompts to the effort budget: at low effort, each prompt handles one file or one edit; at high effort, a single prompt can handle multi-file analysis and implementation. Match prompt count to effort level. See `PROMPTS_GUIDES.md` Section 1c.
 
@@ -104,7 +110,7 @@ Then scan `[AGENT_FOLDER]/workflows/` frontmatters (the `description` field) to 
 - Filename: `_PROMPTS_[NN]-[Topic].md`
 - `[NN]` = zero-padded 2-digit sequence number starting at `01` (PRMT-NM-03). When creating multiple files in one invocation, assign sequential numbers. When adding to a folder with existing prompt files, continue from the highest existing number + 1
 - `[Topic]` = `[DomainShort]-[Purpose]` where DomainShort is 2-8 CamelCase chars abbreviated from the STRUT topic or approach name (PRMT-NM-04), and Purpose is a short CamelCase description of what the prompts do (max 20 chars). Total topic under 30 chars. [NN]-[Topic] must be unique across all _PROMPTS_*.md files in the session
-- Location: `_agentwork/` of the current working folder (session root, `T##_*`, `S##_*`, or run folder; `[WORKSPACE_FOLDER]/_agentwork/` in PROJECT-MODE) per `agent-behavior.md` File Placement, or a user-specified path. Exception: reusable `_PROMPTS_*_TEMPLATE.md` files are deliverables and stay beside the documents they serve
+- Location: `_agentwork/` of the current working folder (session root, `T##_*`, `S##_*`, or run folder; `[WORKSPACE_FOLDER]/_agentwork/` in PROJECT-MODE) per `file-and-data-conventions.md` File Placement, or a user-specified path. Exception: reusable `_PROMPTS_*_TEMPLATE.md` files are deliverables and stay beside the documents they serve
 - Examples: `_PROMPTS_01-WlSeg-Preflight.md`, `_PROMPTS_05-WlSeg-S1-Inheritors.md`, `_PROMPTS_01-Mmnts-Preflight.md`
 
 ## Step 3: Select Fence Length Per Prompt
@@ -142,13 +148,15 @@ Planning document: [TASKS or STRUT filename], step [ID].
 First prompt text. Plain instruction, no code blocks inside.
 
 Constraints:
-- All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt
 - [What NOT to do]
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: no command may wait for stdin, a pager, or an unbounded child. Banned: [project-specific list]. [Time cap] cap. On cap: kill, record in PROBLEMS.md, continue.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: [Machine-checkable done criteria]
+
+Start: Run `prompt-protocol.py start --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --card __CARD_[TOPIC]-Findings.md --prior [prior paths]`
+
+End: Run `prompt-protocol.py end --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --paths [changed paths]`
 ```
 
 ---
@@ -172,13 +180,15 @@ print("hello")
 ```
 
 Constraints:
-- All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt
 - [What NOT to do]
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: no command may wait for stdin, a pager, or an unbounded child. Banned: [project-specific list]. [Time cap] cap. On cap: kill, record in PROBLEMS.md, continue.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: [Observable success criteria]
+
+Start: Run `prompt-protocol.py start --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --card __CARD_[TOPIC]-Findings.md --prior [prior paths]`
+
+End: Run `prompt-protocol.py end --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --paths [changed paths]`
 ````
 
 ---
@@ -220,13 +230,15 @@ Planning document: [TASKS or STRUT filename], step [ID].
 Third implementation prompt.
 
 Constraints:
-- All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt
 - [What NOT to do]
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: no command may wait for stdin, a pager, or an unbounded child. Banned: [project-specific list]. [Time cap] cap. On cap: kill, record in PROBLEMS.md, continue.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: [Machine-checkable done criteria]
+
+Start: Run `prompt-protocol.py start --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --card __CARD_[TOPIC]-Findings.md --prior [prior paths]`
+
+End: Run `prompt-protocol.py end --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --paths [changed paths]`
 ```
 
 ---
@@ -245,13 +257,15 @@ Planning document: [TASKS or STRUT filename], step [ID].
 Fourth implementation prompt.
 
 Constraints:
-- All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt
 - [What NOT to do]
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: no command may wait for stdin, a pager, or an unbounded child. Banned: [project-specific list]. [Time cap] cap. On cap: kill, record in PROBLEMS.md, continue.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
 Verify: [Machine-checkable done criteria]
+
+Start: Run `prompt-protocol.py start --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --card __CARD_[TOPIC]-Findings.md --prior [prior paths]`
+
+End: Run `prompt-protocol.py end --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --paths [changed paths]`
 ```
 
 ---
@@ -293,12 +307,14 @@ Planning document: [TASKS or STRUT filename], step [ID].
 Final verification prompt. Run the full test suite to confirm no regressions.
 
 Constraints:
-- All file operations MUST stay within the declared working folder unless an absolute path outside it is explicitly named in this prompt
 - Execute without asking for confirmation
-- Re-running this prompt must not corrupt state or waste cost
-- Hang safety: no command may wait for stdin, a pager, or an unbounded child. Banned: [project-specific list]. [Time cap] cap. On cap: kill, record in PROBLEMS.md, continue.
+- Standing constraints: `__CARD_00-Rules.md` section "Standing constraints"
 
-Verify: Run `bun test --timeout 20000` non-blocking with a 10-minute cap. All tests pass.
+Verify: Run `bun test --timeout 20000` (per-test timeout; expected runtime of the full suite from the robustness card). All tests pass.
+
+Start: Run `prompt-protocol.py start --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --card __CARD_[TOPIC]-Findings.md --prior [prior paths]`
+
+End: Run `prompt-protocol.py end --session [ABSOLUTE_SESSION_FOLDER_PATH] --working [ABSOLUTE_WORKING_FOLDER_PATH] --step [STEP] --prompt-file _PROMPTS_[NN]-[Topic].md --paths [changed paths]`
 ```
 `````
 
@@ -349,6 +365,8 @@ current state against [STRUT filename] for prompts executed so far.
 all gaps and remaining work.
 ```
 
+**Final checkpoint promotion** (PRMT-SQ-04): Before the STOP instruction, the final checkpoint carries one line: `Promote the "Never again" lines of _agentwork/__CARD_[TOPIC]-Fails.md to the banned list of _agentwork/__CARD_[TOPIC]-Robustness.md (Fails card rules: ROBUSTNESS_CARD_SKELETON.md).`
+
 **Final checkpoint STOP directive** (PRMT-SQ-05): The final checkpoint of every prompt sequence file MUST conclude with a STOP instruction requiring a clickable summary artifact list with multiple headings for each output group (do not wrap in code fences):
 ```
 **STOP.** Report: final run status, items completed, and a clickable summary artifact list with separate headings for each output group, where each group contains: heading, summary of what was done and what the files contain, and bulleted clickable file paths with file purpose/content (- `relative/path/to/file` - <description>). Do not wrap the list in code fences, and never use file:/// links or raw HTML.
@@ -362,10 +380,11 @@ Check output against all PRMT-* rules in `PROMPTS_RULES.md`:
 - [ ] Structure (ST): PRMT-ST-01 through PRMT-ST-05
 - [ ] Sequence (SQ): PRMT-SQ-01 through PRMT-SQ-05
 - [ ] Content (CT): PRMT-CT-01 through PRMT-CT-14
-- [ ] Self-Contained (SC): PRMT-SC-01 (self-contained opening), PRMT-SC-02 (no conversation dependency), PRMT-SC-03 (idempotency constraint), PRMT-SC-04 (max 10 implementation prompts per file), PRMT-SC-05 (effort and model specification, model-data checks against the `MODEL_INVENTORY.md` row), PRMT-SC-06 (planning document reference), PRMT-SC-08 (session anchor with absolute paths)
+- [ ] Self-Contained (SC): PRMT-SC-01 (self-contained opening), PRMT-SC-02 (no conversation dependency), PRMT-SC-03 (idempotency via card 00), PRMT-SC-04 (max 10 implementation prompts per file), PRMT-SC-05 (effort and model specification, model-data checks against the `MODEL_INVENTORY.md` row), PRMT-SC-06 (planning document reference), PRMT-SC-08 (session anchor with absolute paths)
 - [ ] Execution (EX): PRMT-EX-01 (one prompt per turn), PRMT-EX-02 (no self-execution), PRMT-EX-03 (execution authority)
-- [ ] Hang Safety (HS): PRMT-HS-01 through PRMT-HS-11
-- [ ] Robustness (RB): PRMT-RB-01 through PRMT-RB-07 (findings card designated, directive in every implementation prompt, card read at startup, glitches filed before commit, entry format, card system integration, PROBLEMS.md distinction)
+- [ ] Standing Constraints (ST): PRMT-ST-02 (two inline lines in every implementation prompt)
+- [ ] Hang Safety (HS): PRMT-HS-01 through PRMT-HS-11 (rules live in card 00)
+- [ ] Robustness (RB): PRMT-RB-01 through PRMT-RB-08 (findings card designated in card 00, start/end protocol calls in every implementation prompt, glitches filed before `end`, entry format, card system integration, PROBLEMS.md distinction, Fails card used by `start`)
 - [ ] Naming (NM): PRMT-NM-01 (filename pattern `_PROMPTS_[NN]-[Topic].md`), PRMT-NM-02 (Topic describes purpose), PRMT-NM-03 ([NN] zero-padded sequence number), PRMT-NM-04 (Topic contains domain prefix ensuring [NN]-[Topic] uniqueness across session; topic under 30 chars)
 
 ### Step 5b: Workflow Call Formatting Pass
@@ -466,7 +485,7 @@ The filled file must pass all PRMT-* rules as a standalone prompts file:
 - [ ] PRMT-EX-01..03: One prompt per turn, no self-execution by writing agent, execution authority
 - [ ] PRMT-HS-01: Implementation prompts include hang-safety clause
 - [ ] PRMT-HS-02: Banned command list is project-specific
-- [ ] PRMT-HS-03..06: Time caps, on-cap behavior, process cleanup, no interactive commands
+- [ ] PRMT-HS-03..06: Expected runtimes in the robustness card; no prompt sets a time limit or restates hang-verdict or cleanup procedures; no interactive commands
 - [ ] PRMT-HS-07..08: Specific test files in verification, prior-step verification
 - [ ] PRMT-HS-09: Targeted test scope — specific test files, not full suite, in implementation prompts
 - [ ] PRMT-SC-08: Session anchor with absolute paths in every prompt; working-folder constraint in implementation prompts
@@ -477,6 +496,7 @@ The filled file must pass all PRMT-* rules as a standalone prompts file:
 - [ ] PRMT-RB-02: Findings-card directive in every implementation prompt
 - [ ] PRMT-RB-03..06: Card read at startup, glitches filed before commit, entry format, card system integration
 - [ ] PRMT-RB-07: Session PROBLEMS.md records deferred problems, not detailed glitch logs
+- [ ] PRMT-RB-08: Fails card exists (reused or created); exactly one `Runtime check:` line per implementation prompt; final checkpoint carries the promotion line
 - [ ] No unresolved `[PLACEHOLDER]` values remain in the output
 - [ ] No XML comments remain in the output
 - [ ] Privacy gate: no real user data leaked into the filled instance

@@ -198,7 +198,17 @@ function convertSignatures(root) {
   lastH2.insertAdjacentHTML("afterend", sigHtml);
 }
 
-(function () {
+var FOOTER_LABELS = {
+  en: { page: "Page", of: "of" },
+  de: { page: "Seite", of: "von" },
+  fr: { page: "Page", of: "sur" },
+  es: { page: "Página", of: "de" },
+  pt: { page: "Página", of: "de" },
+  it: { page: "Pagina", of: "di" },
+  nl: { page: "Pagina", of: "van" }
+};
+
+embeddedFontsReady().then(function () {
   var options = readRenderOptions();
   var source = readSource();
   var parts = splitFrontMatter(source);
@@ -214,9 +224,13 @@ function convertSignatures(root) {
   convertSignatures(content);
   postProcess(content, options).then(function () {
     document.title = title;
+    var footerLabel = FOOTER_LABELS[document.documentElement.lang] || FOOTER_LABELS.en;
+    var footerOverride = document.createElement("style");
+    footerOverride.textContent = "@page { @bottom-center { content: \"" + footerLabel.page + " \" counter(page) \" " + footerLabel.of + " \" counter(pages); } }";
+    document.head.appendChild(footerOverride);
     finishRendering();
   });
-})();
+});
 </script>
 </body>
 </html>

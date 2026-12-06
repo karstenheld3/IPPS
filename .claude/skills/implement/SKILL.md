@@ -28,12 +28,6 @@ Implement what was decided and approved. Works in two modes: building code from 
 5. Build: input is SPEC/IMPL → produce code
 6. Run `/verify` after implementation complete
 
-## Mandatory Re-read
-
-**SESSION-MODE**: NOTES.md, PROBLEMS.md, PROGRESS.md, FAILS.md
-
-**PROJECT-MODE**: README.md, !NOTES.md or NOTES.md, FAILS.md
-
 ## Workflow
 
 1. Detect context: Review Pipeline or Build (see detection rules below)
