@@ -1,6 +1,6 @@
 ---
 name: drift-control
-description: Drift Control Skill
+description: "Drift detection knowledge, correction guidance, and process discipline audit criteria for /drift-detect and /drift-correct"
 ---
 
 # Drift Control Skill

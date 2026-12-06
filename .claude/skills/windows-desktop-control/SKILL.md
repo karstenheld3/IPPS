@@ -1,6 +1,6 @@
 ---
 name: windows-desktop-control
-description: Windows Desktop Control
+description: "Utilities for Windows desktop automation: screenshots, window management, keyboard/mouse simulation"
 disable-model-invocation: true
 ---
 

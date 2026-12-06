@@ -1,6 +1,6 @@
 ---
 name: travel-info
-description: Travel Info Skill
+description: "Look up live travel information (flights, trains, city transit): pick the country or mode file, then fetch its URL"
 disable-model-invocation: true
 ---
 
