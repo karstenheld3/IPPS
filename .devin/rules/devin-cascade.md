@@ -39,7 +39,7 @@ Command rules: `agent-behavior.md` Terminal Hang Prevention (inline vs runner, s
 
 Agent-tool robustness (what runs via agent tools), not terminal robustness (what runs in the terminal). Single source for Cascade; prompt sequences copy this section verbatim into the robustness card `## Agent tool limits` (PRMT-HS-11).
 
-Cascade drops or stalls tool calls with large arguments: the call never executes, the generated content is lost, and the step appears to hang. Observed thresholds vary by session: failures at 3,000-4,000 tokens per call; in one session `edit` failed at 1,800-2,600 characters per `new_string` and succeeded in ~40 calls at 1,500 characters or less. The generic ~4,000-token limit in `tools-and-skills.md` Large File Writes is too high for Cascade.
+Cascade drops or stalls tool calls with large arguments: the call never executes, the generated content is lost, and the step appears to hang. Observed thresholds vary by session: failures at 3,000-4,000 tokens per call; in one session `edit` failed at 1,800-2,600 characters per `new_string` and succeeded in ~40 calls at 1,500 characters or less. The generic ~4,000-token limit in `promptsystem-tools.md` Large File Writes is too high for Cascade.
 
 - Default: max ~6,000 characters (about 80 lines of prose) per tool call, counting ALL arguments: `CodeContent`, `old_string` + `new_string`, every entry of `multi_edit` `edits`, `new_source`
 - After the first `invalid json in tool call: unexpected end of JSON input` error: max ~1,500 characters per string argument for the rest of the session
