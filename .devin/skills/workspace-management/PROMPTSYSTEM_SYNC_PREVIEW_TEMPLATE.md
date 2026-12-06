@@ -2,6 +2,7 @@
 <!-- Instance naming: present in chat, not saved as file -->
 <!-- Usage: Agent fills this template from sync.ps1 -diff output and presents in chat before -execute -->
 <!-- Preview format is mandatory — do NOT hand-format. Use sync.ps1 -diff output to fill. -->
+<!-- Multi-repo runs: one inline sync.ps1 call per repo config (see sync.md "Multi-Repo Run"). Never Start-Process, never capture sync.ps1 output in a loop variable, never -execute with an empty -config. -->
 
 # Sync Preview: [SOURCE_PATH] to [N] target(s)
 

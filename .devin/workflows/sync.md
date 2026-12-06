@@ -274,6 +274,17 @@ Sync direction:
 
 Never overwrite: files matching `never_overwrite` glob patterns in promptsystem-sync.json are protected from overwrite and deletion.
 
+### Multi-Repo Run
+
+Applies to every `/sync ... to targets` or `/sync ... all downstream repos` run.
+
+- Call `sync.ps1` inline once per repo config in the current terminal: `& sync.ps1 -diff -config <path>`. Never `Start-Process`, never a new window, never a supervised runner around a fleet of calls
+- `sync.ps1` writes to the output stream. Never assign a loop or function result that contains a `sync.ps1` call to a variable: the variable fills with output strings. Use `$null = & sync.ps1 ...`, read `$LASTEXITCODE` right after the call, and collect results in an explicit list with `.Add()`; print progress with `Write-Host`
+- Never call `-execute` with an empty `-config`: skip entries without a config path
+- Exit codes: 0 = no changes, 1 = changes found, 2 = invalid call or config, 5 = errors; run `-execute` for exit 0 and 1 only
+- Present one preview block per repo in chat before `-execute` (template `PROMPTSYSTEM_SYNC_PREVIEW_TEMPLATE.md`); a confirmation keyword in the request authorizes `-execute` in the same turn
+- Helper scripts go to `_agentwork/` and are deleted after the run
+
 ## No Context Match
 
 If no sync context is detected from the changed files, report `No sync context detected` and make no changes.
