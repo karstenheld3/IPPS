@@ -46,7 +46,7 @@ chore: update dependencies to latest versions
 **Required in every workspace:**
 
 1. **NEVER commit secrets**: `.env` files, certificates (*.cer, *.pfx, *.pem, *.key), API keys (`.api-keys.txt`)
-2. **Keep the PromptSystem standard patterns**: `.tmp_*` (temp files and folders), `*_gitignore.*` and `*_gitignore/` (suffix-based exclusion), `_agentwork/` (agent artifacts), `__*.md` (workflow scaffolding). @skills:workspace-management `WORKSPACE-RULES.md` WS-SF-01 requires `.tmp_*`, `*_gitignore/`, `_agentwork/`; folder semantics: `agent-behavior.md` section Agent-Created Folders
+2. **Keep the PromptSystem standard patterns**: `.tmp_*` (temp files and folders), `*_gitignore.*` and `*_gitignore/` (suffix-based exclusion), `_agentwork/` (agent artifacts), `__*.md` (workflow scaffolding). @skills:workspace-management `WORKSPACE-RULES.md` WS-SF-01 requires `.tmp_*`, `*_gitignore/`, `_agentwork/`; folder semantics: `file-and-data-conventions.md` section Agent-Created Folders
 3. **Prefer the `_gitignore` suffix over a new entry**: to exclude one file or folder, append `_gitignore` before the extension (`data_gitignore.json`, `_download_gitignore/`) instead of editing .gitignore
 4. **No entries for paths outside the repository**: .gitignore patterns match only paths inside the repository; a pattern starting with `../` never matches. Shared tools live in `[WORKSPACE_FOLDER]/../.tools/` and need no entry. `.tools/` stays as a safety net in case the folder is created inside the workspace
 

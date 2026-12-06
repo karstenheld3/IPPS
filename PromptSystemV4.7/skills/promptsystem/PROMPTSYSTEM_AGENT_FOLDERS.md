@@ -1,6 +1,6 @@
 # Agent-Created Folders Rules
 
-Full utility folder standard. The always-loaded definition is `agent-behavior.md` section Agent-Created Folders (name anatomy, prefix and suffix semantics, default folder names, `_agentwork/` content, in short form). This file holds the complete wording plus core role descriptions, allowed parents, classification, extension, generic consumers, and migration. Read it before adding a folder role, registering a module folder, or verifying folder names (WS-SF-02).
+Full utility folder standard. The always-loaded definition is `file-and-data-conventions.md` section Agent-Created Folders (name anatomy, prefix and suffix semantics, default folder names, `_agentwork/` content, in short form). This file holds the complete wording plus core role descriptions, allowed parents, classification, extension, generic consumers, and migration. Read it before adding a folder role, registering a module folder, or verifying folder names (WS-SF-02).
 
 ## Name Anatomy
 

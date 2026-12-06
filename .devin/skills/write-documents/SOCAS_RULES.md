@@ -153,12 +153,12 @@ On code (source code, scripts, configuration, diffs), SOCAS-GN-02, GN-03, GN-14,
 
 #### SOCAS-GN-03: Undefined or Ambiguous Key Terms
 
-- Key term undefined for the intended reader; a word with several readings; a dangerous meta-word without qualifier; a creative name or hidden reference (easter egg) the reader must decode
+- Key term undefined for the intended reader; a word with several readings; jargon or an impression label with no defined term or fact behind it; a dangerous meta-word without qualifier; a creative name or hidden reference (easter egg) the reader must decode
 - **Applies to**: all text; not code (see above)
 - **Test**: Would the intended reader understand every key term the first time it appears?
 - **Priority**: P1 | Cost: low, text only | Value: medium, evidence B-C ([IBM](https://www.ibm.com/docs/en/erqa?topic=assistant-guidelines-good-requirements) and [NASA](https://www.nasa.gov/reference/appendix-c-how-to-write-a-good-requirement/) requirement guidelines; [European Union (EU) claims study](https://op.europa.eu/en/publication-detail/-/publication/f7c4cb8b-f877-11ee-a251-01aa75ed71a1/language-en): 54 of 150 claims unclear)
 - **Web**: no
-- **Overlap**: REF - fix by APAPL-PR-12, APAPL-NM-02, APAPL-NM-03, MECT-WC-01, MECT-WC-09. Abbreviations: DEFER to APAPL-PR-06. Metaphors, idioms: DEFER to MECT-WC-10
+- **Overlap**: REF - fix by APAPL-PR-12, APAPL-NM-02, APAPL-NM-03, MECT-WC-01, MECT-WC-09, MECT-WC-11. Abbreviations: DEFER to APAPL-PR-06. Metaphors, idioms: DEFER to MECT-WC-10
 
 #### SOCAS-GN-04: Unsupported Conclusion
 

@@ -51,7 +51,7 @@ The two standing-constraint lines go at the start of the Constraints section of 
 
 Agent tools (file write, edit, multi-edit) stall or drop calls whose arguments exceed the agent's payload limit. The writing agent is assumed to be the executing agent.
 
-- Single source: the writing agent's agent-specific rule file, section Tool-Call Payload Limit; if absent, `tools-and-skills.md` Large File Writes
+- Single source: the writing agent's agent-specific rule file, section Tool-Call Payload Limit; if absent, `promptsystem-tools.md` Large File Writes
 - Copy that section verbatim into the robustness card `## Agent tool limits` when creating or refreshing the card
 - The agent tool limits line is part of card 00 "Standing constraints"; the prompt references it through the standing-constraints line, not as a separate constraint
 - Prompts never restate a token number

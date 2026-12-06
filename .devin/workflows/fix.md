@@ -13,7 +13,8 @@ Fix any problem by reading relevant PromptSystem knowledge and applying it.
 ## Required Reading (Always)
 
 - `rules/promptsystem-core.md` - Core definitions, document types
-- `rules/tools-and-skills.md` - Workflow reference, quality pipelines, tool rules
+- `rules/promptsystem-workflows.md` - Workflow reference, quality pipelines
+- `rules/promptsystem-tools.md` - Tool locations, chat output, file-write limits
 - `rules/agent-behavior.md` - Attitude, communication, work patterns
 
 ## MUST-NOT-FORGET

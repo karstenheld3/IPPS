@@ -41,7 +41,7 @@ If all checks pass, proceed.
 
 ## 2. Remove the Skill Files (only for a full skill removal)
 
-Delete `[AGENT_FOLDER]\skills\terminal-robustness\`. Also remove the rule text that depends on it: `agent-behavior.md` section Terminal Hang Prevention and `tools-and-skills.md` entry `processkit`. In a PromptSystem workspace, delete in `[PROMPTSYSTEM_FOLDER]` first (source of truth), then mirror to `[AGENT_FOLDER]`.
+Delete `[AGENT_FOLDER]\skills\terminal-robustness\`. Also remove the rule text that depends on it: `agent-behavior.md` section Terminal Hang Prevention and `promptsystem-tools.md` entry `processkit`. In a PromptSystem workspace, delete in `[PROMPTSYSTEM_FOLDER]` first (source of truth), then mirror to `[AGENT_FOLDER]`.
 
 ## Post-Uninstall Verification
 

@@ -37,7 +37,7 @@ Typical seconds per command class, passed as `-Expected` to `run-supervised.ps1`
 
 ## Agent tool limits
 
-[copy verbatim the bullet list of `tools-and-skills.md` section "Large File Writes"; do not edit values in the card]
+[copy verbatim the bullet list of `promptsystem-tools.md` section "Large File Writes"; do not edit values in the card]
 ```
 
 Failures of a run go to the Fails card (`ROBUSTNESS_CARD_SKELETON.md` Fails block), not into this card; its "Never again" lines are promoted into "Banned commands" per the Fails card rules (final checkpoint prompt, or more than about 15 lines).

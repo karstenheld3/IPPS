@@ -77,7 +77,7 @@ Invoke based on context:
 - Hidden complexity and edge cases
 - What happens when things fail unexpectedly
 - Contradictions between stated intent and actual behavior
-- Data boundary violations: private data leaking into general-purpose documents or illustrative examples (Pre-Write Privacy Gate, `agent-behavior.md`)
+- Data boundary violations: private data leaking into general-purpose documents or illustrative examples (Pre-Write Privacy Gate, `file-and-data-conventions.md`)
 - GDPR and privacy risks: personal data exposed in logs, error messages, examples, or documents beyond their intended audience
 
 **DO NOT focus on** (use `/verify` instead):

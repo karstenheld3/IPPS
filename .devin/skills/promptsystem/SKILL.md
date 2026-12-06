@@ -27,17 +27,17 @@ Full information behind the compact rule files in `[AGENT_FOLDER]/rules/`. A rul
 
 Rule section → detail home:
 
-- `agent-behavior.md` Agent-Created Folders → `PROMPTSYSTEM_AGENT_FOLDERS.md`
+- `file-and-data-conventions.md` Agent-Created Folders → `PROMPTSYSTEM_AGENT_FOLDERS.md`
 - `agent-behavior.md` Terminal Hang Prevention → @skills:terminal-robustness
 - `agentic-english.md` → `PROMPTSYSTEM_AGENTIC_ENGLISH.md`
 - `promptsystem-ids.md` → `PROMPTSYSTEM_IDS.md`
 - `edird-phase-planning.md` → `PROMPTSYSTEM_EDIRD.md`
-- `promptsystem-core.md` Folder Structure → @skills:workspace-management `WORKSPACE-GUIDES.md` section Folder Structure Trees
-- `promptsystem-core.md` Document Placement → @skills:workspace-management `WORKSPACE-RULES.md` WS-DP-01 through WS-DP-06
+- `promptsystem-workspace.md` Folder Structure → @skills:workspace-management `WORKSPACE-GUIDES.md` section Folder Structure Trees
+- `promptsystem-workspace.md` Document Placement → @skills:workspace-management `WORKSPACE-RULES.md` WS-DP-01 through WS-DP-06
 - `promptsystem-core.md` STRUT Execution → @skills:write-documents `STRUT_TEMPLATE.md` section Execution Rules
-- `core-conventions.md` Authoritative Literals → @skills:write-documents `APAPALAN_RULES.md` APAPL-PR-13
+- `file-and-data-conventions.md` Authoritative Literals → @skills:write-documents `APAPALAN_RULES.md` APAPL-PR-13
 - `core-conventions.md` APAPALAN Writing Principle → @skills:write-documents `APAPALAN_RULES.md`, `MECT_WRITING_RULES.md`
-- `tools-and-skills.md` Prompt Templates in NOTES.md → @skills:write-documents `PROMPTS_RULES.md` PRMT-CT-08
+- `promptsystem-workflows.md` Prompt Templates in NOTES.md → @skills:write-documents `PROMPTS_RULES.md` PRMT-CT-08
 
 ## References
 

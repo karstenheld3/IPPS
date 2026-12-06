@@ -268,6 +268,8 @@ Response time < 200ms for 95th percentile under 100 concurrent users.
 Toast auto-dismisses after 5000ms, supports info/success/error/warning types.
 ```
 
+Impression words (fast, stale, clean, fine, done) are generic: write the measure or the checked fact (MECT-WC-11).
+
 ### APAPL-PR-08: Every Non-Obvious Rule Needs Examples
 
 Rules without examples are ambiguous. Show BAD/GOOD pairs for every format rule, naming convention, and structural pattern.
@@ -432,7 +434,7 @@ SW1A1AA         (space removed from UK SW1A 1AA)
 〒 100-0000     (space after 〒 symbol, Japan)
 ```
 
-**Known GenAI corruption categories** (why this rule exists; rules and marking format in `core-conventions.md` "Authoritative Literals" section):
+**Known GenAI corruption categories** (why this rule exists; rules and marking format in `file-and-data-conventions.md` "Authoritative Literals" section):
 - **Unicode normalization**: `o` → `º`, `.` → `ª`, straight quotes → curly quotes, half-width → full-width (CJK)
 - **Punctuation drift**: commas → dashes, spaces inserted/removed in IBANs, slash direction changed
 - **Abbreviation/expansion**: "Dto." → "D", "Apt." → "Apartment", "S/O" → "Son of"

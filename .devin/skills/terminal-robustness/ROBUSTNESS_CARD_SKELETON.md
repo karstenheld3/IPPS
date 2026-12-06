@@ -23,7 +23,7 @@ Cards hold only project- and run-specific content. Generic rules (inline vs runn
 
 ## Agent tool limits
 
-[verbatim copy of the writing agent's (= executing agent's) agent-specific rule file, section Tool-Call Payload Limit; if absent, `tools-and-skills.md` Large File Writes - never edited in the card]
+[verbatim copy of the writing agent's (= executing agent's) agent-specific rule file, section Tool-Call Payload Limit; if absent, `promptsystem-tools.md` Large File Writes - never edited in the card]
 ```
 
 ## Fails card (per working folder, kept until `/cleanup`; created by `/write-prompts` or by the agent at the first failure)

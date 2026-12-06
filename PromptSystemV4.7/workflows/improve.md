@@ -53,7 +53,7 @@ Apply @skills:write-documents `SOCAS_RULES.md` plus the field file chosen by con
 9. New solutions for already solved problems (SOCAS-GN-08)
 10. Concept overlap (SOCAS-GN-08)
 11. Broken rules
-12. Data boundary violations: private data in general-purpose documents or illustrative examples (Pre-Write Privacy Gate, `agent-behavior.md`)
+12. Data boundary violations: private data in general-purpose documents or illustrative examples (Pre-Write Privacy Gate, `file-and-data-conventions.md`)
 13. GDPR/privacy exposure: personal data in logs, error messages, examples, or documents beyond intended audience
 
 ### Pragmatic Filter (Phase 3, applied to selected improvement)

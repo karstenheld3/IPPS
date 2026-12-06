@@ -233,7 +233,7 @@ Or use the `/sync` workflow which wraps these commands.
 - [what is gitignored and why]
 
 **Git conventions:**
-- `_gitignore` suffix: Append `_gitignore` before extension to exclude files/folders from git without editing `.gitignore`. Standard patterns in `.gitignore`: `*_gitignore.*`, `*_gitignore/`, `.tmp_*`, `_agentwork/` (see `agent-behavior.md` section Agent-Created Folders).
+- `_gitignore` suffix: Append `_gitignore` before extension to exclude files/folders from git without editing `.gitignore`. Standard patterns in `.gitignore`: `*_gitignore.*`, `*_gitignore/`, `.tmp_*`, `_agentwork/` (see `file-and-data-conventions.md` section Agent-Created Folders).
 - [any other conventions]
 
 ## Agent Safety Rules

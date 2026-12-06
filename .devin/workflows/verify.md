@@ -25,7 +25,7 @@ Invoke based on context:
 1. Apply fixes immediately without asking for permission - this workflow has authority to correct issues
 2. Re-read tracking documents before verifying (Step 2)
 3. Create internal MNF checklist and verify against it in Final Steps
-4. Do not verify from memory. Search for applicable rule files, re-read them (mandatory: `core-conventions.md`), and build checklist from source before checking items. Never accept "matches existing style" as passing.
+4. Do not verify from memory. Search for applicable rule files, re-read them (mandatory: `core-conventions.md`, `file-and-data-conventions.md`), and build checklist from source before checking items. Never accept "matches existing style" as passing.
 
 ## Workflow
 
@@ -71,7 +71,7 @@ Apply to ALL document types and contexts:
   - Exempt: Established system labels: `[ASSUMED]`, `[VERIFIED]`, `[TESTED]`, `[PROVEN]`
   - Short label found? Check: Is a legend visible at every usage point (no scrolling)? If yes: pass. If no: replace with full word or add legend.
   - For labels 3+ characters: apply Reconstruction Test - can the full term be recovered from the short form? If not, flag as opaque abbreviation
-- **Privacy Leak Scan** (Post-generation enforcement of Pre-Write Privacy Gate from `agent-behavior.md`):
+- **Privacy Leak Scan** (Post-generation enforcement of Pre-Write Privacy Gate from `file-and-data-conventions.md`):
   - For every file in verification scope, classify by context:
     - **General-purpose document** (reusable knowledge, guides, rules, HOW-TOs, topic-independent INFO): scan ALL content for private data
     - **ILLUSTRATIVE content** in ANY file (BAD/GOOD blocks, code snippets, sample data, templates, demonstrations): scan examples for private data

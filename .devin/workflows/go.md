@@ -27,6 +27,7 @@ When facing choices, the agent MUST NOT ask the user. Instead:
 2. Evaluate each option against (re-read if needed):
    - `agent-behavior.md` - execution patterns, confirmation rules
    - `core-conventions.md` - formatting, structure rules
+   - `file-and-data-conventions.md` - privacy, placement, encoding, date and filename rules
    - `/verify` workflow - quality standards for the artifact type
    - Relevant skills and their rules
    - Current SPEC, IMPL, TEST documents (if they exist)
@@ -58,7 +59,7 @@ Backups and zips created during `/go` MUST NOT be deleted by the agent, includin
 
 ## Required Reading
 
-- `rules/tools-and-skills.md` - Workflow Reference lists all available workflows; Skill Registry tells how to discover skills
+- `rules/promptsystem-workflows.md` - Workflow Reference lists all available workflows; Skill Registry tells how to discover skills
 
 ## MUST-NOT-FORGET
 

@@ -746,7 +746,7 @@ PromptSystemV4.5/ to [AGENT_FOLDER]/
 ```
 `````
 
-This aligns with `tools-and-skills.md` "Prompt Templates in NOTES.md" which requires standalone lines for workflow calls in fenced prompt blocks.
+This aligns with `promptsystem-workflows.md` "Prompt Templates in NOTES.md" which requires standalone lines for workflow calls in fenced prompt blocks.
 
 ## PRMT-CT-09: Formatting Discipline Inside Fences
 
@@ -2079,7 +2079,7 @@ Result: Code changed, spec verified and updated if needed. Spec-code consistency
 
 ## PRMT-HS-11: Agent Tool Limits from the Robustness Card
 
-Agent-tool robustness (tool-call payload size, edit chunking, stall recovery) is separate from terminal robustness (commands run in the terminal). The prompt-writing agent is assumed to be the prompt-executing agent, so the single source is the writing agent's agent-specific rule file, section Tool-Call Payload Limit; if absent, `tools-and-skills.md` Large File Writes. The robustness card section `## Agent tool limits` holds a verbatim copy of that rule. Prompts that write or edit files reference the card; they never restate a token number.
+Agent-tool robustness (tool-call payload size, edit chunking, stall recovery) is separate from terminal robustness (commands run in the terminal). The prompt-writing agent is assumed to be the prompt-executing agent, so the single source is the writing agent's agent-specific rule file, section Tool-Call Payload Limit; if absent, `promptsystem-tools.md` Large File Writes. The robustness card section `## Agent tool limits` holds a verbatim copy of that rule. Prompts that write or edit files reference the card; they never restate a token number.
 
 A token number written into a prompt goes stale when the rule changes and overrides the agent-specific limit (a "~4,000 tokens" prompt hangs an agent whose limit is lower).
 

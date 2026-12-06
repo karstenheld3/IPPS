@@ -50,7 +50,7 @@ CompanyRepo structure:
 
 ## Folder Structure Trees
 
-Annotated trees for the three project structures. Summary: `promptsystem-core.md` section Folder Structure.
+Annotated trees for the three project structures. Summary: `promptsystem-workspace.md` section Folder Structure.
 
 ### Single Project (No Monorepo)
 

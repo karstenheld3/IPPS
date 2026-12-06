@@ -42,6 +42,7 @@ Word Choice (WC)
 - MECT-WC-08: Document language is sovereign - foreign terms must be translated inline at every use
 - MECT-WC-09: Acronym meaning comes from context - never invented, never adopted from training data
 - MECT-WC-10: Explicit over figurative - write the claim an idiom, slang, or region-dependent phrase stands for; keep established precise terms
+- MECT-WC-11: Exact terms over loose wording - one reading per word; defined term or checked fact; shortest exact wording
 
 Terminology Design (TD)
 - MECT-TD-01: Naming structure method (explicit -> specifiers -> states -> mnemonics)
@@ -432,6 +433,42 @@ Postpone the proposal to the Q3 meeting.
 **Test:** Ask what exactly the phrase claims. If the answer contains a number, condition, or consequence the sentence does not state, write the answer instead of the phrase.
 
 **Exempt:** quotations, transcriptions, conversation drafts written AS the user (`CONVERSATION_HUMANIZING_RULES.md` governs voice), established technical terms (bottleneck, firewall, break-even).
+
+### MECT-WC-11: Exact Terms Over Loose Wording
+
+Every word has one reading for the intended reader, or the reader cannot act without asking back. Loose wording is a word whose reading the reader must infer: jargon the reader does not share, colloquial labels, and impression words that state a judgment without the measure or fact behind it (fast, stale, clean, fine, done, risky). The reader does not notice the gap and fills it from own associations, so writer and reader believe they agree.
+
+Replace the loose word, in this order: 1) the exact term defined in context (rule file, glossary, `ID-REGISTRY.md`, the document), 2) the measure or the checked fact, 3) delete the word. The replacement is the shortest exact wording: it takes the place of the loose word and adds no explanation sentence.
+
+**Boundary to related rules:** MECT-WC-10 covers figurative phrases (idioms, slang). APAPL-PR-12 explains domain jargon on first use where no exact replacement exists. SOCAS-WR-10 detects vague qualifiers in claims. This rule covers any other word whose meaning the reader must infer.
+
+**BAD:**
+```
+The service is flaky.
+Clean up the old exports.
+The change is low-risk.
+The ticket is blocked.
+The report is basically done.
+```
+
+**GOOD:**
+```
+The service returned HTTP 503 on 4 of 50 requests.
+Delete export files older than 90 days.
+The change touches 1 file; its 12 tests pass.
+The ticket waits for the security review (requested 2026-03-02).
+Sections 1-4 are written; section 5 is missing.
+```
+
+**Why:** The reader cannot ask back, and two readers acting on one loose word do different things.
+
+**Test:** Could two competent readers act differently on this word? Yes: replace it. For a status or quality word also ask "What did I check to say this?" Nothing checked: write "not verified".
+
+**Terse, not longer:** If the exact wording needs more than the clause it replaces, the claim is not yet known. Write what is known and mark the rest "not verified" or `[UNVERIFIED]`.
+
+**Not a word ban:** A word stays when it is the established precise term and has one reading for the audience (see MECT-WC-10 "Not a word ban"). Replacing a precise term with a vaguer paraphrase violates MECT-WC-01.
+
+**Exempt:** quotations, transcriptions, conversation drafts written AS the user, established technical terms.
 
 ## Terminology Design Rules (TD)
 

@@ -18,7 +18,7 @@ Scope: File deletion (normal modes), in-place text transformation (file modes), 
 - **When in doubt, infer narrowest scope** - never block on scope questions
 - Scan BEFORE deleting - always show preview of what will be removed
 - NEVER delete `../.tools/` output folders (see Protected Locations)
-- NEVER delete `/go` backups/zips. Utility folders are deleted by affix only: `_agentwork/` and `.tmp_*` (see `agent-behavior.md` section Agent-Created Folders). Never descend into `_archive*` folders
+- NEVER delete `/go` backups/zips. Utility folders are deleted by affix only: `_agentwork/` and `.tmp_*` (see `file-and-data-conventions.md` section Agent-Created Folders). Never descend into `_archive*` folders
 - **All categories auto-delete after preview** - no confirmation needed
 - User can run `/commit` before `/cleanup` if backups are needed
 - Prompt system mode: always preview artifacts before transforming, never remove document content (only PromptSystem artifacts)
@@ -81,7 +81,7 @@ All categories auto-delete after preview. No confirmation needed. User can run `
 - Category 4: MCP config backups - superseded config snapshots
 - Category 5: Review output files (`*_CRITIQUE.md`, `*_FACT-CHECK.md`) - findings should be addressed before cleanup
 - Category 6: Workflow scaffolding (`__*.md`, legacy `STRUT_*`) - consumed process artifacts
-- Category 7: Agent work folders (`_agentwork/`) - all operational artifacts (cards, prompts, STRUTs, scripts, temp output) per `agent-behavior.md` File Placement
+- Category 7: Agent work folders (`_agentwork/`) - all operational artifacts (cards, prompts, STRUTs, scripts, temp output) per `file-and-data-conventions.md` File Placement
 - INFO marker stripping (`[VERIFIED]` labels) - in-place text modification
 
 **Execution flow:**
@@ -155,7 +155,7 @@ Delete files and directories matching these patterns:
 
 - **Pattern**: `_agentwork/` directories, deleted recursively
 - **Locations**: `[WORKSPACE_FOLDER]` recursive, `[SESSION_FOLDER]` recursive, excluding `_archive*` folders and `_OldDevSystemVersions/`
-- **Source**: All workflows and agent work per `agent-behavior.md` `_agentwork/` Folder (cards, `_PROMPTS_*`, `__STRUT_*`, `__TASKS_*`, `__DRIFT_*`, `.tmp_*` scripts and output files)
+- **Source**: All workflows and agent work per `file-and-data-conventions.md` `_agentwork/` Folder (cards, `_PROMPTS_*`, `__STRUT_*`, `__TASKS_*`, `__DRIFT_*`, `.tmp_*` scripts and output files)
 
 ## File Transformation
 
