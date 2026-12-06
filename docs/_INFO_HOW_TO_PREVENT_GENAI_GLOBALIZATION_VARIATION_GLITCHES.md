@@ -254,7 +254,7 @@ Mark values in-place where they are defined. No separate section, no duplication
 
 The `[LITERAL]` system is enforced at multiple PromptSystem layers:
 
-- **Global rule** (`core-conventions.md`): "Authoritative Literals" section defines the tag format and all 8 corruption categories
+- **Global rule** (`file-and-data-conventions.md`): "Authoritative Literals" section defines the tag format and all 8 corruption categories
 - **Precision rule** (`APAPALAN_RULES.md`, APAPL-PR-13): BAD/GOOD examples for IBANs, addresses, postal codes across 4 countries
 - **Conversation rule** (`CONVERSATION_RULES.md`, CV-LT-01): Outbound communication must copy from `[LITERAL]`-marked source or verify against official document
 - **INFO rule** (`INFO_RULES.md`, INFO-SM-02): `[LITERAL]` documented as data-integrity label alongside confidence labels

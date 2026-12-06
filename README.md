@@ -1338,9 +1338,12 @@ Acronyms and techniques used throughout IPPS for consistent agent behavior:
 
 ## Key Conventions
 
-- [Core Conventions](.devin/rules/core-conventions.md) - Text formatting, document structure, header blocks
-- [PromptSystem Core](.devin/rules/promptsystem-core.md) - Workspace scenarios, folder structure, file naming
-- [Tools and Skills](.devin/rules/tools-and-skills.md) - Workflow reference, quality pipelines, chat output, tool rules
+- [Core Conventions](.devin/rules/core-conventions.md) - Text style, document structure, header blocks, confirmation keywords
+- [File and Data Conventions](.devin/rules/file-and-data-conventions.md) - Privacy gate, originals, folder placement, encoding, literals, dates, filenames
+- [PromptSystem Core](.devin/rules/promptsystem-core.md) - Core definitions, tracking documents, operation modes, STRUT execution
+- [PromptSystem Workspace](.devin/rules/promptsystem-workspace.md) - Workspace scenarios, folder structure, document placement, file naming
+- [PromptSystem Workflows](.devin/rules/promptsystem-workflows.md) - Workflow-first rule, workflow reference, quality pipelines, skill registry
+- [PromptSystem Tools](.devin/rules/promptsystem-tools.md) - Tool locations, chat output, file-write limits, long-running commands
 - [PromptSystem IDs](.devin/rules/promptsystem-ids.md) - Document IDs, topic registry, tracking IDs
 - [Agentic English](.devin/rules/agentic-english.md) - Controlled vocabulary for agent instructions
 - [EDIRD Phase Planning](.devin/rules/edird-phase-planning.md) - Phase model core rules
@@ -1575,15 +1578,18 @@ IPPS/
 ├── _OldVersions/                 # Previous PromptSystem versions (V1 through V4.6, read-only archive)
 ├── PromptSystemV4.7/              # Current system (source of truth, synced to .devin/)
 │   ├── rules/                   # Same structure as .devin/rules/ (source)
-│   │   ├── agent-behavior.md     # Agent execution patterns and communication
+│   │   ├── agent-behavior.md     # Agent conduct, communication, decision format, terminal safety
 │   │   ├── agentic-english.md    # Controlled vocabulary for agent instructions
-│   │   ├── core-conventions.md   # Text formatting, document structure, character rules
+│   │   ├── core-conventions.md   # Text style, document structure, header blocks, confirmation keywords
 │   │   ├── devin-cascade.md      # Cascade agent rules inside Devin IDE
 │   │   ├── devin-devin.md        # Devin CLI and Devin Desktop agent rules
 │   │   ├── edird-phase-planning.md # EDIRD phase model core rules
-│   │   ├── promptsystem-core.md  # Workspace scenarios, folder structure, operation modes
+│   │   ├── file-and-data-conventions.md # Privacy gate, originals, folder placement, encoding, literals, dates, filenames
+│   │   ├── promptsystem-core.md  # Core definitions, tracking documents, operation modes, STRUT execution
 │   │   ├── promptsystem-ids.md   # Document and item ID conventions
-│   │   └── tools-and-skills.md   # Tool disambiguation, workflow-first rule, skill registry
+│   │   ├── promptsystem-tools.md # Tool locations, chat output, file-write limits, long-running commands
+│   │   ├── promptsystem-workflows.md # Workflow-first rule, workflow reference, quality pipelines, skill registry
+│   │   └── promptsystem-workspace.md # Workspace scenarios, folder structure, document placement, file naming
 │   ├── skills/                   # See Skills section for details
 │   └── workflows/                # See .devin/workflows/ for file list
 ├── docs/                         # Product documentation, tool research, release notes (created by /research, /deep-research)

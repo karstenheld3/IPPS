@@ -471,7 +471,7 @@ Diagnosis the agent derives from the wrapper log and output files:
 - **`workflows/write-prompts.md`**: Step 1 creates `__CARD_[TOPIC]-Fails.md`; Step 5 verifies the runtime-check line and the Fails directive in every implementation prompt
 - **`rules/devin-cascade.md`**: new "Terminal Calls" section: always `Blocking=false` with timer, completion from the wrapper log, processkit wrapper, no command that reads stdin (shared terminals)
 - **`rules/agent-behavior.md`**: tmp-script step 2 changes from `pwsh ... > out 2> err` to the supervised wrapper; on cap: Fails card instead of PROBLEMS.md only
-- **`rules/tools-and-skills.md`**: tool location of `processkit.exe` in the shared Python venv
+- **`rules/promptsystem-tools.md`**: tool location of `processkit.exe` in the shared Python venv
 - **Setup**: `pip install processkit-py==1.5.0` into the shared venv (version tested in the bench)
 
 ### 7.5 Reconciled design (implemented 2026-11-11)

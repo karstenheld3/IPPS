@@ -17,7 +17,7 @@
 - Good terminology enables: independent action, fast processing, computer-parseable data 
 - Key economics: changing words on paper is orders of magnitude cheaper than changing processes 
 - Applied examples: Bloomberg terminal, FUTOP-ID (Universal Future and Option Identifyer), German energy sector, musical notation 
-- Rule IDs: all MECT rules use the prefix `MECT`: `MECT_WRITING_RULES.md` (31 rules) and `MECT_CODING_RULES.md` (29 rules) with disjoint categories; APAPALAN rules `APAPL-*` enforce them (section 4.6)
+- Rule IDs: all MECT rules use the prefix `MECT`: `MECT_WRITING_RULES.md` (32 rules) and `MECT_CODING_RULES.md` (29 rules) with disjoint categories; APAPALAN rules `APAPL-*` enforce them (section 4.6)
 
 ## Table of Contents
 
@@ -52,6 +52,11 @@
 - **Ambiguous meta-words** - Generic terms hiding specifics
   - "Welcome screen", "Data Center", "Customer Screen" - unpredictable content
   - "service", "module", "event", "ticket" - overloaded meanings
+
+- **Loose wording** - A word whose meaning the reader must infer: jargon the reader does not share, colloquial labels, impression words that state a judgment without the measure or fact behind it (fast, stale, clean, fine, done)
+  - Not figurative, so idiom checks miss it. The reader does not notice the gap and fills it from own associations; writer and reader believe they agree
+  - Test: could two competent readers act differently on this word?
+  - Fix is the exact term or the fact, not a longer explanation: "HTTP 503 on 4 of 50 requests" not "flaky"
 
 - **Recursive/implicit naming** - Self-referential definitions that introduce logical paradoxes
   - Column "Name" containing sub-columns "Name" and "Surname" - a person's name cannot be composed of itself and a surname (recursive logic)
@@ -302,6 +307,7 @@ Converting vague property collections into predictable, unambiguous forms enable
 - **Use active voice** - "The company polluted the lake" not "The lake was polluted by the company"
 - **Use simplest verb** - "tell you how to meet" not "describe types of information that would satisfy"
 - **Avoid "shall"** - Use "must" for obligation, "must not" for prohibition, "may" for discretionary, "should" for recommendation
+- **Exact term or fact, not impression** - "Delete export files older than 90 days" not "clean up the old exports". The exact wording replaces the loose word one for one and adds no explanation sentence
 
 ### 4.2 Document Rules
 
@@ -345,7 +351,7 @@ Words that sound similar but differ in meaning. Using the wrong one corrupts the
 
 MECT principles are written as rules with IDs of the form `[PREFIX]-[CAT]-[NN]` (prefix of 2-5 letters per rule topic, 2-letter category, 2-digit number; `GRUC-FR-20` in `_SPEC_GRUC_STANDARD.md [GRUC-SP01]`):
 
-- **`MECT-[CAT]-[NN]` writing** - `MECT_WRITING_RULES.md`, 31 rules for documents: Voice (VO) 4, Word Choice (WC) 10, Terminology Design (TD) 3, Headings and Sections (HS) 3, Lists and Tables (LT) 5, Description Types (DT) 3, Visual Representation (VR) 3
+- **`MECT-[CAT]-[NN]` writing** - `MECT_WRITING_RULES.md`, 32 rules for documents: Voice (VO) 4, Word Choice (WC) 11, Terminology Design (TD) 3, Headings and Sections (HS) 3, Lists and Tables (LT) 5, Description Types (DT) 3, Visual Representation (VR) 3
 - **`MECT-[CAT]-[NN]` coding** - `MECT_CODING_RULES.md`, 29 rules for code: Precision (PR) 7, Brevity (BR) 5, Consistency (CO) 5, Naming Design (ND) 9, Documentation (DC) 3
 - **`APAPL-[CAT]-[NN]`** - `APAPALAN_RULES.md`, 35 rules that enforce MECT with measurable criteria (see [`_INFO_APAPALAN_PRINCIPLE.md [APAPALAN-IN01]`](_INFO_APAPALAN_PRINCIPLE.md))
 
@@ -612,6 +618,10 @@ Every word is from daily life. No interpretation needed. The question format mak
 - `MECT-IN01-SC-FOWLR-BCTX`: Martin Fowler on Bounded Context and polysemes
 
 ## 7. Document History
+
+**[2026-12-06 17:30]**
+- Added: "Loose wording" symptom (1.1), "Exact term or fact" writing rule (4.1)
+- Changed: Rule count 31 -> 32, Word Choice 10 -> 11 (Summary, 4.6); new rule `MECT-WC-11`
 
 **[2026-11-10 12:45]**
 - Changed: Rule ID prefixes `MW` and `MC` -> `MECT` (writing categories VO, WC, TD, HS, LT, DT, VR; coding categories PR, BR, CO, ND, DC do not overlap); `AP` -> `APAPL`

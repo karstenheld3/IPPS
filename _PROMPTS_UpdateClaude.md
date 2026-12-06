@@ -15,7 +15,7 @@ Read `__CARD_UpdateClaude-Findings.md` in the repository root (create it in this
 
 Objective: source inventory recorded and the deployment target reset so the migration prompts (2, 3, and 5) rebuild `.claude\` from a clean state.
 
-Count with the find_by_name tool: markdown files in `PromptSystemV4.7\rules\` (expected 9), markdown files in `PromptSystemV4.7\workflows\` (expected 62), skill folders in `PromptSystemV4.7\skills\` (expected 22). Record the three actual counts and any deviation from the expected counts in `__CARD_UpdateClaude-Findings.md`. Delete `.claude\rules\` and `.claude\skills\` if they exist (full rebuild semantics).
+Count with the find_by_name tool: markdown files in `PromptSystemV4.7\rules\` (expected 12), markdown files in `PromptSystemV4.7\workflows\` (expected 62), skill folders in `PromptSystemV4.7\skills\` (expected 22). Record the three actual counts and any deviation from the expected counts in `__CARD_UpdateClaude-Findings.md`. Delete `.claude\rules\` and `.claude\skills\` if they exist (full rebuild semantics).
 
 Constraints:
 - Do not modify anything under `PromptSystemV4.7\` - it is the read-only source of truth
@@ -33,7 +33,7 @@ Verify: `__CARD_UpdateClaude-Findings.md` exists and lists actual counts for rul
 
 ## Prompt 2 - Migrate rules
 
-<!-- Expected state: counts recorded, target subtrees absent. Deploys 7 of 9 rule files unchanged. -->
+<!-- Expected state: counts recorded, target subtrees absent. Deploys 10 of 12 rule files unchanged. -->
 
 ```
 Update Claude [ 02 / 07 ] - Migrate rules
@@ -53,19 +53,19 @@ Constraints:
 
 Findings card: Load and update `__CARD_UpdateClaude-Findings.md`. File glitches and unexpected findings. Read at prompt startup for unresolved entries from prior prompts.
 
-Verify: `.claude\rules\` contains 7 files (rule inventory count minus 2). Get-FileHash of each deployed file matches its source file. No `devin-*.md` in `.claude\rules\`.
+Verify: `.claude\rules\` contains 10 files (rule inventory count minus 2). Get-FileHash of each deployed file matches its source file. No `devin-*.md` in `.claude\rules\`.
 ```
 
 ---
 
 ## Prompt 3 - Migrate workflows
 
-<!-- Expected state: 7 rule files deployed. Creates 61 user-only workflow skills with the frontmatter transform and the collision rename. -->
+<!-- Expected state: 10 rule files deployed. Creates 61 user-only workflow skills with the frontmatter transform and the collision rename. -->
 
 ````
 Update Claude [ 03 / 07 ] - Migrate workflows
 
-Read `__CARD_UpdateClaude-Findings.md` and confirm `.claude\rules\` holds 7 files (prior-step verification). Treat earlier conversation as compacted. Step 3 of 7. Authority: `_PROMPTS_UpdateClaude.md` Prompt 3 design (source: CLAUDEIPPS-IN02 sections 3.2 and 4).
+Read `__CARD_UpdateClaude-Findings.md` and confirm `.claude\rules\` holds 10 files (prior-step verification). Treat earlier conversation as compacted. Step 3 of 7. Authority: `_PROMPTS_UpdateClaude.md` Prompt 3 design (source: CLAUDEIPPS-IN02 sections 3.2 and 4).
 
 Objective: every agent-agnostic workflow from `PromptSystemV4.7\workflows\` is deployed as a user-invocable skill `.claude\skills\<name>\SKILL.md` with transformed frontmatter, the workflow body unchanged, and the collision rename applied. `switch-model.md` is not deployed (agent-specific, see exclusion note below).
 

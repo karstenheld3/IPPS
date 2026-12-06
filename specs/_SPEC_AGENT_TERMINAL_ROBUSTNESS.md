@@ -5,7 +5,7 @@
 **Goal**: Specify the target state of all parts that keep agent terminal commands from hanging (rules, skill, runner, cards, prompt-writing files, audit workflows): which part owns which concept, how the parts work together, and which requirements they fulfill
 **Timeline**: Created 2026-11-11, Updated 8 times (2026-11-11 - 2026-11-11)
 **Target file(s)**:
-- `PromptSystemV4.7/rules/agent-behavior.md`, `PromptSystemV4.7/rules/devin-cascade.md`, `PromptSystemV4.7/rules/tools-and-skills.md`
+- `PromptSystemV4.7/rules/agent-behavior.md`, `PromptSystemV4.7/rules/devin-cascade.md`, `PromptSystemV4.7/rules/promptsystem-tools.md`
 - `PromptSystemV4.7/skills/terminal-robustness/` (all files)
 - `PromptSystemV4.7/skills/write-documents/PROMPTS_RULES.md`, `PROMPTS_ROBUSTNESS_GUIDES.md`, `PROMPTS_TEMPLATE.md`, `PROMPTS_CHECKS.md`, `PROMPTS_GUIDES.md`
 - `PromptSystemV4.7/workflows/write-prompts.md`, `verify.md`, `cleanup.md`
@@ -87,7 +87,7 @@
 │   agent-behavior.md ......... whitelist, runner call, runtime check,         │
 │                               hard bans, failure target                      │
 │   devin-cascade.md .......... non-blocking calls, polling, shared terminals  │
-│   tools-and-skills.md ....... processkit location, long-running commands     │
+│   promptsystem-tools.md ..... processkit location, long-running commands     │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Layer 2  Skill terminal-robustness (loaded before risky work)                │
 │   SKILL.md ── dispatch ──> ClaudeCode/ | DevinCascade/ (guide + template)    │
@@ -132,7 +132,7 @@ whitelist, runner call, runtime check, bans ... agent-behavior.md
 monitoring, hang verdict, kill script use ..... agent-behavior.md
 Fails card rules, promotion procedure ......... ROBUSTNESS_CARD_SKELETON.md
 prompt lines (hang-safety, runtime check) ..... PROMPTS_ROBUSTNESS_GUIDES.md Sections 2 and 2b
-long-running commands (over 60 s) ............. tools-and-skills.md Long-Running Commands
+long-running commands (over 60 s) ............. promptsystem-tools.md Long-Running Commands
 file search outside the workspace ............. terminal-robustness SKILL.md (Execute safely)
 tool mechanics (blocking, polling) ............ agent rule file (devin-cascade.md)
 containment, liveness, kill, stdin, log ....... run-supervised.ps1 (mechanism) + Robustness card (expected runtimes)
@@ -217,7 +217,7 @@ completion .................................... runner log end line DONE / KILLE
 
 ### processkit
 
-- **What**: external supervisor (`processkit-py`, tested version 1.5.0) in the shared Python venv; location registered in `rules/tools-and-skills.md`
+- **What**: external supervisor (`processkit-py`, tested version 1.5.0) in the shared Python venv; location registered in `rules/promptsystem-tools.md`
 - **Role**: provides the Job Object container and its tree kill to the runner; its deadline option is not used
 
 ## 4. Functional Requirements
@@ -320,7 +320,7 @@ completion .................................... runner log end line DONE / KILLE
 - Results (per mode, failed case IDs) are recorded in the DevinCascade guide
 
 **AGENTTERMINAL-FR-18: Setup and Deployment**
-- processkit location and install command live in `rules/tools-and-skills.md`; the runner's default supervisor path is that location
+- processkit location and install command live in `rules/promptsystem-tools.md`; the runner's default supervisor path is that location
 - All files are authored in `PromptSystemV4.7/`, mirrored to `.devin/`, and synced downstream
 
 **AGENTTERMINAL-FR-19: Long-Running Commands**
@@ -606,7 +606,7 @@ Delta between the target state and the files as of 2026-11-11. Done items are li
 - **CP-28** This spec: FR-21, FR-22, DD-13, DD-14, IG-07; FR-04 to FR-09, FR-19, DD-06, DD-10 changed
 - **CP-01** `rules/agent-behavior.md`: whitelist, runner call, completion from log, runtime check, failure target, hard bans
 - **CP-02** `rules/devin-cascade.md`: non-blocking calls, polling on the runner log, shared terminals
-- **CP-03** `rules/tools-and-skills.md`: processkit location and install command
+- **CP-03** `rules/promptsystem-tools.md`: processkit location and install command
 - **CP-04** `skills/terminal-robustness/`: runner, skeleton with Robustness and Fails blocks, lean card templates, guides with bench results, RULES and CHECKS referencing runner and Fails card
 - **CP-05** Prompt-writing files: two prompt lines, PRMT-RB-08, Findings card limited to content glitches, examples without procedure text
 - **CP-06** `workflows/cleanup.md`: scan through the runner
@@ -650,11 +650,11 @@ Delta between the target state and the files as of 2026-11-11. Done items are li
 - [ ] FR-15: `SKILL.md` dispatch keys on agent identity
 - [ ] FR-16: `/verify`, `/drift-detect`, `/improve`, `/cleanup` reference the runner log or Fails card where listed
 - [ ] FR-17: DevinCascade guide lists the latest bench result per mode with failed case IDs
-- [ ] FR-18: processkit path in `tools-and-skills.md` equals the runner's default; `.devin/` mirror equals `PromptSystemV4.7/`
+- [ ] FR-18: processkit path in `promptsystem-tools.md` equals the runner's default; `.devin/` mirror equals `PromptSystemV4.7/`
 - [ ] NFR-01: generic rule section at most 15 lines, agent tool terminal section at most 10 lines
 - [ ] NFR-04: streaming test shows lines in `_out.txt` before the child exits (Python and PowerShell)
 - [ ] NFR-05: HANGBENCH input-wait cases end within about 3 s, before the stop file
-- [ ] FR-19: `tools-and-skills.md` Long-Running Commands states user notice, no time limit, concurrency check, liveness check, survivor check, and points to the runner
+- [ ] FR-19: `promptsystem-tools.md` Long-Running Commands states user notice, no time limit, concurrency check, liveness check, survivor check, and points to the runner
 - [ ] FR-20: `SKILL.md` names the `rg.exe` runner fallback; no shell search pipeline in any example outside BAD blocks
 - [ ] DD-10, DD-11: no file proposes an idle timeout or a background process started through the runner
 - [ ] FR-08, DD-12: no rule sends terminal failures to PROBLEMS.md; Fails card creation at first failure is stated in the generic rule and the skeleton
@@ -664,6 +664,9 @@ Delta between the target state and the files as of 2026-11-11. Done items are li
 - [ ] FR-01: runtime-check line in every prompt equals the `PROMPTS_ROBUSTNESS_GUIDES.md` Section 2b template; its thresholds equal the generic rule
 
 ## 15. Document History
+
+**[2026-12-06 17:45]**
+- Changed (reverse-update from rule file split): `rules/tools-and-skills.md` replaced by `rules/promptsystem-tools.md` (processkit location, Long-Running Commands; content unchanged)
 
 **[2026-11-16 15:00]**
 - Changed (user decision, DD-15): inline whitelist replaced by hang-risk classes (FR-02); class list in `TERMINAL_ROBUSTNESS_GUIDES.md` Section 8; 15 s inline check in `devin-cascade.md`; EX-04, PD-06, QI-03, card templates, skill files reworded. Not changed: runner, bench; open: bench case for the 15 s inline check, `.devin/` mirror, live test
