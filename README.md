@@ -44,7 +44,7 @@ IPPS is built on ten integrated concepts that enable autonomous agent operation:
 
 - **[MECT - Minimal Explicit Consistent Terminology](docs/_INFO_MECT_PHILOSOPHY.md)** - Writing quality philosophy. Rules in [`MECT_WRITING_RULES.md`](.devin/skills/write-documents/MECT_WRITING_RULES.md) (voice, word choice, terminology, headings, lists) and [`MECT_CODING_RULES.md`](.devin/skills/coding-conventions/MECT_CODING_RULES.md) (naming, functions, comments, logs, errors). **When**: Naming variables, writing headings, ensuring one term per concept.
 
-- **[SOCAS - Signs of Confusion and Sloppiness](docs/_INFO_SOCAS_SIGNS_OF_CONFUSION_AND_SLOPPINESS.md)** - 17 criteria for ranking web search results and evaluating agent output quality. Rules in [`SOCAS_RULES.md`](.devin/skills/write-documents/SOCAS_RULES.md). Used by `/deep-research`, `/improve`, and `/verify`. **When**: Evaluating research quality, reviewing agent output, ranking search results.
+- **[SOCAS - Signs of Confusion and Sloppiness](docs/_INFO_SOCAS_SIGNS_OF_CONFUSION_AND_SLOPPINESS.md)** - 17 criteria for ranking web search results and evaluating agent output quality. Rules in [`SOCAS_RULES.md`](.devin/skills/write-documents/SOCAS_RULES.md). Run standalone with [`/socas`](.devin/workflows/socas.md); also used by `/deep-research`, `/improve`, and `/verify`. **When**: Evaluating research quality, reviewing agent output, ranking search results.
 
 - **[GRUC - Guides, Rules, Checks](docs/_INFO_GRUC_GUIDES_RULES_CHECKS.md)** - Drift-prevention technique using three file types: GUIDE (before execution, planning strategy), RULES (whole lifecycle, output verification), CHECKS (after execution, process audit). Separation prevents gaming: CHECKS invisible during work, GUIDE invisible during audit. **When**: Building skills that need quality enforcement without self-gaming.
 
@@ -403,7 +403,7 @@ Fix code bugs with full traceability:
 
 ### Quality Review
 
-**Workflows:** [`/critique`](.devin/workflows/critique.md), [`/fact-check`](.devin/workflows/fact-check.md), [`/reconcile`](.devin/workflows/reconcile.md), [`/improve`](.devin/workflows/improve.md)
+**Workflows:** [`/critique`](.devin/workflows/critique.md), [`/fact-check`](.devin/workflows/fact-check.md), [`/socas`](.devin/workflows/socas.md), [`/reconcile`](.devin/workflows/reconcile.md), [`/improve`](.devin/workflows/improve.md)
 
 Devil's Advocate review (find flaws):
 ```
@@ -417,7 +417,16 @@ Fact-check document claims against external reality:
 ```
 **Creates**: `[filename]_FACT-CHECK.md` with source/fact/conclusion verdicts. **Edits**: nothing. Non-destructive.
 
-Pragmatic review of critique and fact-check findings:
+Score signs of confusion and sloppiness with suggested rewrites:
+```
+/socas
+/socas chat
+/socas feedback b
+/socas inline
+```
+**Creates**: `[filename]_SOCAS.md` with findings, scores and suggested changes (`/socas`); nothing (`chat`, `feedback`, `inline`). **Edits**: nothing, except `inline` which applies the recommended changes in the target. `feedback` adds feedback to the sender, ready to copy (`s` standard, `b` boss).
+
+Pragmatic review of critique, fact-check and SOCAS findings:
 ```
 /reconcile
 ```
@@ -901,10 +910,14 @@ Layer 3 writing workflows and `/analyze` accept a standardized parameter grammar
   - **Creates**: `[filename]_FACT-CHECK.md` review document with source/fact/conclusion verdicts
   - **Edits**: nothing (creates review document only)
   - **When**: When documents make concrete claims about external reality (URLs, attributions, counts, file paths). Non-destructive: does not modify the target.
-- [`/reconcile`](.devin/workflows/reconcile.md) - Pragmatic review of critique and fact-check findings
+- [`/socas`](.devin/workflows/socas.md) - Score content for Signs of Confusion and Sloppiness (SOCAS) with improvement suggestions
+  - **Creates**: `[filename]_SOCAS.md` (default); `chat` and `feedback` write to chat only; `inline` creates no file
+  - **Edits**: nothing; `inline` edits the target
+  - **When**: Before relying on, forwarding or answering content (own drafts or content of others). Opens cited sources for the source rule, but checks no facts (`/fact-check`); then `/reconcile` and `/implement`. `/socas <input> chat` gives the output of the standalone SOCAS prompt's `/socas` command.
+- [`/reconcile`](.devin/workflows/reconcile.md) - Pragmatic review of critique, fact-check and SOCAS findings
   - **Creates**: nothing (produces actionable improvement list in chat)
   - **Edits**: source documents referenced in the review (applies corrections from critique/fact-check findings)
-  - **When**: After `/critique` or `/fact-check`. Turns review findings into concrete fixes. Bridges review and implementation.
+  - **When**: After `/critique`, `/fact-check` or `/socas`. Turns review findings into concrete fixes. Bridges review and implementation.
 - [`/drift-detect`](.devin/workflows/drift-detect.md) - Post-execution drift detection
   - **Creates**: `__DRIFT_[TARGET].md` with detected gaps between rules and actual output
   - **Edits**: nothing (creates drift file only)
@@ -1557,8 +1570,10 @@ Document templates for INFO, SPEC, IMPL, TEST, TASKS, and STRUT plans.
 - `STRUT_TEMPLATE.md` - STRUT plans
 - `CRITIQUE_TEMPLATE.md` - Review documents from `/critique` (findings with risk/evidence/suggested action)
 - `FACT-CHECK_TEMPLATE.md` - Review documents from `/fact-check` (source/fact/conclusion verdicts)
+- `SOCAS_TEMPLATE.md` - Review documents from `/socas` (findings with rule, score, quote and suggested changes)
+- `SOCAS_TEMPLATE_CHAT.md` - Chat output of `/socas chat`, `/socas feedback` (reply to the sender) and `/socas inline`
 
-**Usage**: Invoked by `/write-spec`, `/write-impl-plan`, `/write-test-plan`, `/write-tasks-plan`, `/critique`, `/fact-check`.
+**Usage**: Invoked by `/write-spec`, `/write-impl-plan`, `/write-test-plan`, `/write-tasks-plan`, `/critique`, `/fact-check`, `/socas`.
 
 ## Agent Tools
 
