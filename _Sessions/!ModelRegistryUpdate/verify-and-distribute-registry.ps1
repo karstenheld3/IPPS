@@ -266,6 +266,37 @@ function Invoke-Gate55 {
 }
 
 
+function Format-OcrCell($ocr) {
+  if (-not $ocr) { return '-' }
+  $hasAny = $false
+  foreach ($key in @('quality', 'scans', 'math', 'tables', 'columns', 'blank_page', 'basics', 'speed_s_per_page', 'cost_usd_per_page', 'flowx_latency_s')) {
+    if ($null -ne $ocr.$key) { $hasAny = $true; break }
+  }
+  if (-not $hasAny) { return '-' }
+  $parts = @()
+  foreach ($pair in @(@('scans', 'Sc'), @('math', 'Ma'), @('tables', 'Ta'), @('columns', 'Co'), @('blank_page', 'Bl'), @('basics', 'Ba'))) {
+    $val = $ocr.($pair[0])
+    if ($null -ne $val) { $parts += "{0}{1}" -f $pair[1], [int][math]::Round([double]$val) }
+  }
+  $speed = $ocr.speed_s_per_page
+  if ($null -ne $speed) { $parts += "Sp{0}s" -f [int][math]::Round([double]$speed * 100) }
+  $cost = $ocr.cost_usd_per_page
+  if ($null -ne $cost) {
+    $cost100 = [double]$cost * 100
+    if ($cost100 -lt 0.05) { $costText = '<$0.1' }
+    elseif ($cost100 -ge 1) { $costText = '${0:F1}' -f $cost100 }
+    else { $costText = '${0:F2}' -f $cost100 }
+    $costText = $costText.TrimEnd('0').TrimEnd('.')
+    $basis = if ($ocr.cost_basis -eq 'estimate') { '*' } else { '' }
+    $parts += "$costText$basis"
+  }
+  $flowx = $ocr.flowx_latency_s
+  if ($null -ne $flowx) { $parts += "Fx{0}s" -f [int][math]::Round([double]$flowx * 100) }
+  if ($parts.Count -eq 0) { return '-' }
+  return $parts -join ' '
+}
+
+
 function Invoke-Gate94 {
   $r = Get-Content "$SkillFolder\model-registry.json" -Raw -Encoding UTF8 | ConvertFrom-Json
   $p = Get-Content "$SkillFolder\model-pricing.json" -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -282,8 +313,8 @@ function Invoke-Gate94 {
     throw "Gate 9.4 FAIL: model-parameter-mapping.json version/date in MODEL_INVENTORY.md does not match $($m._version) ($($m._updated))"
   }
 
-  if ($inv -notmatch "\|\s*Model\s*\|\s*Generation\s*\|\s*ECI Score\s*\|\s*Items\s*\|\s*Context\s*\|\s*Efforts\s*\|\s*In USD\s*\|\s*Cache USD\s*\|\s*Out USD\s*\|\s*Value\s*\|\s*Released\s*\|\s*Deprecated\s*\|\s*Notes\s*\|") {
-    throw "Gate 9.4 FAIL: MODEL_INVENTORY.md header is not 'Model | Generation | ECI Score | Items | Context | Efforts | In USD | Cache USD | Out USD | Value | Released | Deprecated | Notes'"
+  if ($inv -notmatch "\|\s*Model\s*\|\s*Generation\s*\|\s*ECI Score\s*\|\s*Items\s*\|\s*Context\s*\|\s*Efforts\s*\|\s*In USD\s*\|\s*Cache USD\s*\|\s*Out USD\s*\|\s*Value\s*\|\s*Released\s*\|\s*Deprecated\s*\|\s*OCR\s*\|\s*Notes\s*\|") {
+    throw "Gate 9.4 FAIL: MODEL_INVENTORY.md header is not 'Model | Generation | ECI Score | Items | Context | Efforts | In USD | Cache USD | Out USD | Value | Released | Deprecated | OCR | Notes'"
   }
 
   # Registry: every non-retired text model has generation; every higher_than item has all five fields (FR-10, IG-03)
@@ -347,6 +378,7 @@ function Invoke-Gate94 {
     $valueCell = $cols[9]
     $releasedCell = $cols[10]
     $deprecatedCell = $cols[11]
+    $ocrCell = $cols[12]
     $cost = $null
     $parsedIn = 0.0
     $parsedOut = 0.0
@@ -390,6 +422,8 @@ function Invoke-Gate94 {
         $expDeprecated = if ($regEntry.deprecated_date) { "Retired $($regEntry.deprecated_date)" } else { "Retired" }
       }
       if ($deprecatedCell -cne $expDeprecated) { $mismatches += "Deprecated mismatch on ${mid}: inv=$deprecatedCell vs expected=$expDeprecated" }
+      $expOcr = Format-OcrCell($regEntry.ocr)
+      if ($ocrCell -cne $expOcr) { $mismatches += "OCR mismatch on ${mid}: inv=$ocrCell vs registry=$expOcr" }
       $prov = $regEntry.provider
       $pMap = $p.pricing.$prov
       $pEntry = $pMap.($regEntry.model_id)
@@ -480,7 +514,7 @@ function Invoke-Gate94 {
     }
   }
   if ($mismatches.Count -gt 0) { throw "Gate 9.4 FAIL: $($mismatches -join '; ')" }
-  Write-Output "Gate 9.4: PASS ($($textModels.Count) models with generation, $comparedCount compared against git HEAD, Top rung $("G{0:D2}" -f $maxGeneration), $(@($rows).Count) Section 3.1 rows with Generation/Items/prices/Value/Released, $sec32Count Section 3.2 rows, sort order, and source versions/dates)"
+  Write-Output "Gate 9.4: PASS ($($textModels.Count) models with generation, $comparedCount compared against git HEAD, Top rung $("G{0:D2}" -f $maxGeneration), $(@($rows).Count) Section 3.1 rows with Generation/Items/prices/Value/Released/OCR, $sec32Count Section 3.2 rows, sort order, and source versions/dates)"
 }
 
 function Invoke-Distribute {

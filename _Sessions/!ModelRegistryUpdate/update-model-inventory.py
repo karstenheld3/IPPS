@@ -32,7 +32,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 NON_TEXT = {"computer-use-preview", "gpt-image-1.5"}
 EXCLUDED_STATUS = {"retired"}
-HEADERS_31 = ["Model", "Generation", "ECI Score", "Items", "Context", "Efforts", "In USD", "Cache USD", "Out USD", "Value", "Released", "Deprecated", "Notes"]
+HEADERS_31 = ["Model", "Generation", "ECI Score", "Items", "Context", "Efforts", "In USD", "Cache USD", "Out USD", "Value", "Released", "Deprecated", "OCR", "Notes"]
 HEADERS_32 = ["Model", "Generation", "Items", "Efforts", "In USD", "Cache USD", "Out USD", "Released", "Notes"]
 RELEASE_DATE_PATTERN = re.compile(r"^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$")
 RELEASED_COLUMN_31 = 10
@@ -111,6 +111,36 @@ def deprecated_cell(model):
   if status == "legacy": return f"Legacy since {deprecated_date}" if deprecated_date else "Legacy"
   if status == "retired": return f"Retired {deprecated_date}" if deprecated_date else "Retired"
   return "-"
+
+
+def ocr_metric(value):
+  if value is None: return None
+  return int(round(float(value)))
+
+
+def ocr_cell(model):
+  ocr = model.get("ocr")
+  if not ocr: return "-"
+  has_any = any(ocr.get(key) is not None for key in ("quality", "scans", "math", "tables", "columns", "blank_page", "basics", "speed_s_per_page", "cost_usd_per_page", "flowx_latency_s"))
+  if not has_any: return "-"
+  parts = []
+  for key, label in (("scans", "Sc"), ("math", "Ma"), ("tables", "Ta"), ("columns", "Co"), ("blank_page", "Bl"), ("basics", "Ba")):
+    val = ocr_metric(ocr.get(key))
+    if val is not None: parts.append(f"{label}{val}")
+  speed = ocr.get("speed_s_per_page")
+  if speed is not None: parts.append(f"Sp{int(round(float(speed) * 100))}s")
+  cost = ocr.get("cost_usd_per_page")
+  if cost is not None:
+    cost_100 = float(cost) * 100
+    if cost_100 < 0.05: cost_text = "<$0.1"
+    elif cost_100 >= 1: cost_text = f"${cost_100:.1f}"
+    else: cost_text = f"${cost_100:.2f}"
+    if "." in cost_text: cost_text = cost_text.rstrip("0").rstrip(".")
+    basis = "*" if ocr.get("cost_basis") == "estimate" else ""
+    parts.append(f"{cost_text}{basis}")
+  flowx = ocr.get("flowx_latency_s")
+  if flowx is not None: parts.append(f"Fx{int(round(float(flowx) * 100))}s")
+  return " ".join(parts) if parts else "-"
 
 def eci_cell(model):
   retVal = "-"
@@ -318,7 +348,7 @@ def main():
     entries.append((short_id, model["generation"], cost))
     prices_by_id[short_id] = (price_in, price_cache, price_out)
     row = [short_id, generation_cell, eci_cell(model), items_cell, context_cell, efforts_for(provider, prefix), fmt_price(price_in), fmt_price(price_cache), fmt_price(price_out), "-",
-           released_cell(model.get("release_date"), model_id), deprecated_cell(model), notes_for(short_id, model, pricing_entry, prefix)]
+           released_cell(model.get("release_date"), model_id), deprecated_cell(model), ocr_cell(model), notes_for(short_id, model, pricing_entry, prefix)]
     rows_by_id[short_id] = row
     rows_31.append(row)
   values = value_cells(entries)
@@ -348,11 +378,15 @@ def main():
   for row in rows_31:
     if generation_number(row[1]) > top_rung: top_rung = generation_number(row[1])
   table_31 = format_markdown_table(HEADERS_31, rows_31)
-  inventory_text = re.sub(r"- `skills/llm-tools/model-registry\.json` [0-9.]+ \(\d{4}-\d{2}-\d{2}\)", f"- `skills/llm-tools/model-registry.json` {registry['_version']} ({registry['_updated']})", inventory_text)
+  inventory_text = re.sub(r"- `skills/llm-tools/model-registry\.json` [0-9.]+ \(\d{4}-\d{2}-\d{2}\)([^\n]*)", lambda match: f"- `skills/llm-tools/model-registry.json` {registry['_version']} ({registry['_updated']})" + (match.group(1).replace("`inventory_note`", "`inventory_note`, `ocr`") if "`ocr`" not in match.group(1) else match.group(1)), inventory_text)
   inventory_text = re.sub(r"- `skills/llm-tools/model-pricing\.json` \(\d{4}-\d{2}-\d{2}\)", f"- `skills/llm-tools/model-pricing.json` ({pricing_doc['last_updated']})", inventory_text)
   inventory_text = re.sub(r"- `skills/llm-tools/model-parameter-mapping\.json` [0-9.]+ \(\d{4}-\d{2}-\d{2}\)", f"- `skills/llm-tools/model-parameter-mapping.json` {mapping_doc['_version']} ({mapping_doc['_updated']})", inventory_text)
   inventory_text = re.sub(r"Top rung: [A-Z]\d+ \(\d{4}-\d{2}-\d{2}\)", f"Top rung: G{top_rung:02d} ({today})", inventory_text)
-  inventory_text = re.sub(r"(### 3\.1 API Models \(llm-tools registry\)\r?\n\r?\n)(\|[\s\S]*?)(\r?\n\r?\n### 3\.2 )", lambda match: match.group(1) + table_31 + match.group(3), inventory_text)
+  ocr_legend = ("OCR metrics from OpenOCR (`olmocr-hard-20/v2`) and FlowX document-understanding benchmark. "
+                "Sc = scans, Ma = math, Ta = tables, Co = columns, Sp = seconds per 100 pages on the OpenOCR route, "
+                "$ = USD per 100 standard pages (`*` = estimate; `<$0.1` when below $0.05), Bl = blank-page score, Ba = basics, "
+                "Fx = FlowX latency in seconds per 100 calls. Values are rounded integers; `-` = not measured.")
+  inventory_text = re.sub(r"(### 3\.1 API Models \(llm-tools registry\)\r?\n\r?\n)(\|[\s\S]*?)(\r?\n\r?\n### 3\.2 )", lambda match: match.group(1) + table_31 + "\n\n" + ocr_legend + match.group(3), inventory_text)
   if table_32_block is not None:
     inventory_text = re.sub(SECTION_32_PATTERN + r"\r?\n\r?\n[\s\S]*?(?=\r?\n\r?\nModels not listed:)", lambda match: table_32_block, inventory_text)
   inventory_path.write_text(inventory_text, encoding="utf-8")
