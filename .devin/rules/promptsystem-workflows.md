@@ -33,7 +33,7 @@ Workflows are `[AGENT_FOLDER]/workflows/[name].md`, called as `/[name]`. The fro
 - **Execution**: `/go`, `/implement`, `/test`, `/fix`, `/bugfix`, `/investigate`
 - **Planning documents**: `/write-info`, `/write-spec`, `/write-impl-plan`, `/write-test-plan`, `/write-tasks-plan`, `/write-strut`, `/write-prompts`, `/write-template`
 - **Publishing documents**: `/propose-article`, `/draft-article`, `/write-article`, `/propose-report`, `/draft-report`, `/write-report`, `/propose-ebook`, `/draft-ebook`, `/write-ebook`
-- **Quality**: `/verify`, `/critique`, `/fact-check`, `/reconcile`, `/improve`, `/drift-detect`, `/drift-correct`
+- **Quality**: `/verify`, `/critique`, `/fact-check`, `/socas`, `/reconcile`, `/improve`, `/drift-detect`, `/drift-correct`
 - **Research and analysis**: `/research`, `/deep-research`, `/research-program`, `/analyze`, `/pattern-detect`, `/hypothesize`, `/validate`
 - **Content processing**: `/transcribe`, `/translate`, `/render`, `/ascii-diagram`, `/conversation-start`, `/conversation-update`, `/conversation-draft`
 - **Repository and workspace**: `/commit`, `/sync`, `/deploy`, `/project-release`, `/rename`, `/remove`, `/cleanup`, `/workspace-setup`, `/compare-workspace-setup`, `/switch-model`
@@ -47,7 +47,10 @@ Workflows are `[AGENT_FOLDER]/workflows/[name].md`, called as `/[name]`. The fro
 **Fact-check-Reconcile-Implement-Verify (FACRIV)** - factual claim verification:
 `/fact-check` → `/reconcile` → `/implement` → `/verify`
 
-**Roles:** `/critique` and `/fact-check` = JUDGE (produce `*_CRITIQUE.md` / `*_FACT-CHECK.md` only, never modify originals). `/reconcile` = TRIAGE (chat output only). `/implement` = EXECUTOR (applies approved corrections to source documents).
+**SOCAS review** - signs of confusion and sloppiness with suggested changes:
+`/socas` → `/reconcile` → `/implement` → `/verify`
+
+**Roles:** `/critique`, `/fact-check` and `/socas` = JUDGE (produce `*_CRITIQUE.md` / `*_FACT-CHECK.md` / `*_SOCAS.md` only, never modify originals; exception: `/socas inline`). `/reconcile` = TRIAGE (chat output only). `/implement` = EXECUTOR (applies approved corrections to source documents).
 
 **Rules:** Sequential execution. When user says "run VCRIV" or "run FACRIV", execute full pipeline in order.
 

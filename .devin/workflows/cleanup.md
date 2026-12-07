@@ -31,8 +31,8 @@ Scope: File deletion (normal modes), in-place text transformation (file modes), 
 
 - `/cleanup` - infer scope from conversation context (narrowest scope wins), then scan
 - `/cleanup [path]` - scope to specified path directly (recursive scan limited to that path only)
-- `/cleanup review` - delete ONLY `*_CRITIQUE.md` and `*_FACT-CHECK.md` files (Category 5 only), leave all other categories intact
-- `/cleanup review [path]` - delete ONLY `*_CRITIQUE.md` and `*_FACT-CHECK.md` files within the specified path
+- `/cleanup review` - delete ONLY `*_CRITIQUE.md`, `*_FACT-CHECK.md` and `*_SOCAS.md` files (Category 5 only), leave all other categories intact
+- `/cleanup review [path]` - delete ONLY `*_CRITIQUE.md`, `*_FACT-CHECK.md` and `*_SOCAS.md` files within the specified path
 - `/cleanup [file]` - general file mode: strip INFO verification markers from [file], delete its `_vN` backups
 - `/cleanup [file] prompt system` - prompt system mode: strip ALL PromptSystem artifacts from [file] in-place, producing publishable clean markdown
 - `/cleanup [file] make article` - alias for prompt system mode
@@ -79,7 +79,7 @@ All categories auto-delete after preview. No confirmation needed. User can run `
 - Category 2: Python build artifacts (`__pycache__/`, `*.pyc`) - regenerated automatically
 - Category 3: Improve workflow backups (`_vN.*`) - safety copies after improvement accepted
 - Category 4: MCP config backups - superseded config snapshots
-- Category 5: Review output files (`*_CRITIQUE.md`, `*_FACT-CHECK.md`) - findings should be addressed before cleanup
+- Category 5: Review output files (`*_CRITIQUE.md`, `*_FACT-CHECK.md`, `*_SOCAS.md`) - findings should be addressed before cleanup
 - Category 6: Workflow scaffolding (`__*.md`, legacy `STRUT_*`) - consumed process artifacts
 - Category 7: Agent work folders (`_agentwork/`) - all operational artifacts (cards, prompts, STRUTs, scripts, temp output) per `file-and-data-conventions.md` File Placement
 - INFO marker stripping (`[VERIFIED]` labels) - in-place text modification
@@ -139,9 +139,9 @@ Delete files and directories matching these patterns:
 
 ### 5. Review Output Files [AUTO-DELETE]
 
-- **Pattern**: `*_CRITIQUE.md`, `*_FACT-CHECK.md`, legacy `*_REVIEW.md`
+- **Pattern**: `*_CRITIQUE.md`, `*_FACT-CHECK.md`, `*_SOCAS.md`, legacy `*_REVIEW.md`
 - **Locations**: `[WORKSPACE_FOLDER]` recursive, `[SESSION_FOLDER]` recursive, excluding `_archive*` folders and `_OldDevSystemVersions/`
-- **Source**: `/critique` and `/fact-check` workflows create these per review run. Intended to be discarded after findings are addressed.
+- **Source**: `/critique`, `/fact-check` and `/socas` workflows create these per review run. Intended to be discarded after findings are addressed.
 - **Transition note**: `*_REVIEW.md` is the pre-rename convention. Match both old and new conventions.
 
 ### 6. Workflow Scaffolding [AUTO-DELETE]
@@ -347,7 +347,7 @@ Six cleanup scopes exist, from narrowest to widest:
 
 **Resolution rules (narrowest scope wins):**
 - **Explicit path overrides everything**: If user provides a path argument, scope is STRICTLY that path. No other locations scanned. Do not broaden.
-- **Category keyword**: If user says "review", scope to Category 5 only (`*_CRITIQUE.md` and `*_FACT-CHECK.md` files). All other categories skipped.
+- **Category keyword**: If user says "review", scope to Category 5 only (`*_CRITIQUE.md`, `*_FACT-CHECK.md` and `*_SOCAS.md` files). All other categories skipped.
 - **Narrowest scope principle**: Always infer the NARROWEST scope that covers the user's working context. Never broaden beyond what the conversation context requires.
 - If all recent work is within a session subfolder (e.g., `Faro-Autokauf/`): scope = **Folder** (that subfolder), NOT Session
 - If path arg provided: infer scope type from path type (file → Document, directory → Folder)
@@ -396,8 +396,8 @@ Get-ChildItem -Path "[SCOPE]" -Recurse -File -Filter "*_DEFERRED_IMPROVEMENTS.md
 # 4. MCP config backups (resolve MCP config directory first)
 Get-ChildItem -Path "[MCP_CONFIG_DIR]" -File | Where-Object { $_.Name -match '^mcp_config\.json\._' }
 
-# 5. Review output files (critique + fact-check, legacy _REVIEW)
-Get-ChildItem -Path "[SCOPE]" -Recurse -File | Where-Object { ($_.Name -like '*_CRITIQUE.md' -or $_.Name -like '*_FACT-CHECK.md' -or $_.Name -like '*_REVIEW.md') -and $_.DirectoryName -notmatch '_archive|_OldDevSystemVersions' }
+# 5. Review output files (critique + fact-check + SOCAS, legacy _REVIEW)
+Get-ChildItem -Path "[SCOPE]" -Recurse -File | Where-Object { ($_.Name -like '*_CRITIQUE.md' -or $_.Name -like '*_FACT-CHECK.md' -or $_.Name -like '*_SOCAS.md' -or $_.Name -like '*_REVIEW.md') -and $_.DirectoryName -notmatch '_archive|_OldDevSystemVersions' }
 
 # 6. Workflow scaffolding (__ prefix + legacy patterns)
 Get-ChildItem -Path "[SCOPE]" -Recurse -File -Filter "__*.md" | Where-Object { $_.DirectoryName -notmatch '_archive|_OldDevSystemVersions|skills' }
@@ -471,7 +471,7 @@ If no items found: report "Workspace is clean - nothing to delete" and exit.
 
 ## Step 4: Execute
 
-**Category-scoped mode**: If user said "review", only delete Category 5 items (`*_CRITIQUE.md` and `*_FACT-CHECK.md`). Skip all other categories.
+**Category-scoped mode**: If user said "review", only delete Category 5 items (`*_CRITIQUE.md`, `*_FACT-CHECK.md` and `*_SOCAS.md`). Skip all other categories.
 
 Delete all found items immediately after preview (normal mode only):
 - Files: `Remove-Item -Force -Confirm:$false`

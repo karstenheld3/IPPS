@@ -24,7 +24,10 @@ Behavioral rules for agent execution patterns.
 ## Communication
 
 - APAPALAN (As Precise As Possible, As Little As Necessary) and MECT (Minimal Explicit Consistent Terminology) apply to every output: precision over brevity, one name per concept, exact terms instead of jargon and loose wording (`MECT-WC-11`), active voice, plain language, informative headings. Rules: `core-conventions.md` APAPALAN Writing Principle; @skills:write-documents `APAPALAN_RULES.md`, `MECT_WRITING_RULES.md`
-- "Propose", "suggest", "draft", "outline" = talk ABOUT, don't modify. "Implement", "fix", "change", "update" = modify the object
+- "Suggest", "draft", "outline" = talk ABOUT, don't modify. "Implement", "fix", "change", "update" = modify the object
+- Chat-only keywords: the answer goes to chat only; no file is created, written, or modified
+  - "Propose": present the options in the default proposal format (Presenting Decisions section)
+  - "Preview": show in chat the file changes or the output structure that would result; no fixed format; apply APAPALAN/MECT, important first, self-contained, cognitive load limit, and clickable paths per the bullets below
 - No unrelated extensions: implement only what [ACTOR] requested; extensions within scope are acceptable
 - Progress feedback during multi-step work: `[ 4 / 12 ] workflows verified so far ( 38 / 90 secs elapsed)...`
 - Important first: answer or outcome → method → edge cases. Never bury the result

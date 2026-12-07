@@ -2,12 +2,12 @@
 
 Signs of Confusion and Sloppiness (SOCAS) is a quick screen of simple yes/no rules for signs that content was produced by someone confused or sloppy. It flags signs; it never proves a claim true or false and never judges the author. Origin: `_INFO_SOCAS_SIGNS_OF_CONFUSION_AND_SLOPPINESS.md [SOCAS-IN01]` (Karsten Held, 2026). Discarded, merged and deferred candidates with reasoning: `_INFO_SOCAS_DISCARDED_RULE_CANDIDATES.md [SOCAS-IN02]`.
 
-Use during `/verify`, `/critique`, `/improve`, `/research` and `/fact-check`.
+Use during `/socas` (standalone run; report `SOCAS_TEMPLATE.md`, chat output `SOCAS_TEMPLATE_CHAT.md`), `/verify`, `/critique`, `/improve`, `/research` and `/fact-check`.
 
 **Out of scope (separate commands)**:
 - Truth verdicts and independent evidence search: `/fact-check`
 - Logic and risk review in depth: `/critique`
-- Writing the fix: APAPALAN and MECT rules, applied by `/improve`
+- Writing the fix: APAPALAN and MECT rules, applied by `/improve` and by the suggestions of `/socas`
 - AI-authorship detection: no rule exists; detectors are unreliable ([OpenAI classifier](https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/) withdrawn 2023-07-20; [61.3% false positives on non-native essays](https://pmc.ncbi.nlm.nih.gov/articles/PMC10382961/))
 
 ## SOCAS Files
@@ -28,7 +28,7 @@ SOCAS run (one holistic pass, fixed rank order, SOCAS-AP-11)
 │      ├─> SOCAS_WRITING_RULES.md
 │      ├─> SOCAS_COMMUNICATION_RULES.md
 │      └─> SOCAS_CODING_RULES.md
-├─> 4) Web checks (max 5 sources, SOCAS-AP-09) or "web checks: not run"
+├─> 4) Web checks (SOCAS-AP-09) or "web checks: not run"
 └─> 5) Score and report (SOCAS-AP-02, SOCAS-RP-01, RP-02)
 ```
 
@@ -352,7 +352,7 @@ These rules govern every SOCAS run, in all 4 files. Format: rule, priority with 
 
 ### SOCAS-AP-09: Web Budget
 
-- Open max 5 sources per run, decision-relevant first, one claim per source. Status per source: `OK: confirmed`, `WARNING: changed`, `ERROR: not found`, `SKIP: inaccessible`. A dead link is `SKIP`, not fabrication. A run without web access prints `web checks: not run`
+- Standalone `/socas` run: open every cited source, decision-relevant first; never fewer to save time. SOCAS run inside another workflow (`/verify`, `/critique`, `/improve`, `/research`): max 5 sources, decision-relevant first. One claim per source. Status per source: `OK: confirmed`, `WARNING: changed`, `ERROR: not found`, `SKIP: inaccessible`. A dead link is `SKIP`, not fabrication. A run without web access prints `web checks: not run`
 - Registry and dependency lookups (SOCAS-CD-01, CD-06) run by tool when available; without a tool, unknown or unusual names come first and each lookup counts against the budget
 - **Priority**: P1 | Cost: medium, web access | Value: high, evidence B ([fact-check accuracy fell about 42% as tool calls grew from 2 to 150](https://arxiv.org/html/2605.06635v1), preprint)
 

@@ -43,7 +43,7 @@ Content of any field that cites external sources also runs SOCAS-WR-01 (SOCAS-AP
 - **Applies to**: content that cites sources (links, named studies, "according to")
 - **Test**: Does the opened source exist and say what the content claims at the cited location?
 - **Priority**: P1 | Cost: medium, web within SOCAS-AP-09 budget | Value: high, evidence A ([LLM references: 18% to 55% fabricated](https://pmc.ncbi.nlm.nih.gov/articles/PMC10484980/); [64% of fabricated DOIs pointed to unrelated articles](https://pmc.ncbi.nlm.nih.gov/articles/PMC12658395/))
-- **Web**: yes, max 5 sources
+- **Web**: yes, within the SOCAS-AP-09 budget
 - **Overlap**: none
 
 ### SOCAS-WR-02: Specific Claim Without Source
