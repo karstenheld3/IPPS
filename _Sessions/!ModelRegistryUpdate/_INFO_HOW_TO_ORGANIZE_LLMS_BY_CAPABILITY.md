@@ -2,14 +2,17 @@
 
 **Doc ID**: LLMCAPCLS-IN01
 **Goal**: Define an append-only generation ladder per model, the working-set size per model, and how `MODEL_INVENTORY.md` is produced from them and used to partition TASKS, STRUT, and prompts files by model, effort, and context window
-**Timeline**: Created 2026-10-28, Updated 14 times (2026-10-28 - 2026-11-18)
-**Target file**: `PromptSystemV4.5/skills/llm-tools/MODEL_INVENTORY.md`, `PromptSystemV4.5/skills/llm-tools/model-registry.json`, `_Sessions/!ModelRegistryUpdate/_PROMPTS_ModelInventoryUpdate_TEMPLATE.md`
+**Timeline**: Created 2026-10-28, Updated 15 times (2026-10-28 - 2026-12-07)
+**Target file**: `PromptSystemV4.7/skills/llm-tools/MODEL_INVENTORY.md`, `PromptSystemV4.7/skills/llm-tools/model-registry.json`, `_Sessions/!ModelRegistryUpdate/_PROMPTS_ModelInventoryUpdate_TEMPLATE.md`, `_Sessions/!ModelRegistryUpdate/match-ocr-benchmarks.py`
 
 **Depends on:**
 - `_INFO_MDLBHVPRM-06_ModelAwarePartitioning.md [MDLRGUP-MDLBHVPRM-IN06]` for the capacity, instruction following, and eagerness axes and decision MDLBHVPRM-DD-01 (observation overrides benchmarks)
 - `_INFO_MDLBHVPRM-07_PromptFeedbackLoop.md [MDLRGUP-MDLBHVPRM-IN07]` for the checkpoint ledger that calibrates Items
+- `T04_MDLOCRBMK_OCRBenchmarks_2026-12-07/_INFO_MDLOCRBMK-09_OpenOCRSpeedAndMetrics.md [MDLOCRBMK-IN09]` for OCR benchmark methodology, speed reliability by source, and the acquisition test (Section 5.9)
 
-**Supersedes:** `_INFO_HOW_TO_ORGANIZE_LLMS_BY_CAPABILITY_v1.md` (year-letter labels, ECI bands, WF, behavior profiles). Section 1 states why.
+**Supersedes:**
+- `_INFO_HOW_TO_ORGANIZE_LLMS_BY_CAPABILITY_v1.md` (year-letter labels, ECI bands, WF, behavior profiles). Section 1 states why
+- `_INFO_HOW_TO_INTEGRATE_OCR_METRICS.md [MDLOCRBMK-IN10]` (OCR metrics design); its full content is Section 5.9
 
 ## Summary
 
@@ -28,6 +31,7 @@
 - **Section 3.2 becomes "Devin Model Deviations" (DD-22, user decision DEV-01 option 1)**: it lists only Devin models that are absent from Section 3.1 or priced differently there; extracted from `https://docs.devin.ai/desktop/models` with a click on every tab in Prompt 3 and generated in Prompt 7, with no new prompt and no new canonical JSON (Section 5.7) [ASSUMED - rule design]
 - **The rung is named Generation (DD-23, user decisions GEN-01 option 2, GEN-02 option 1, 2026-11-18)**: `Generation` replaces `Depth` as column name, label prefix (`G01`-`G13`, two digits, `*` for estimates), registry keys (`generation`, `generation_evidence`, `generation_estimated`, manual edges `higher_than`; registry 1.14.0), and script and file names (`layer-generation-ladder.py`, `[DATE]_Generation-Edges.json`, `[DATE]_GenerationLadder.log`); every rung value stays; history files keep the old names. Requirement: `_SPEC_MDLRGUP-MDLINVNTRY-01_GenerationLadder.md [MDLRGUP-MDLINVNTRY-SP01]` DD-12 [VERIFIED - registry key counts before and after, 2026-11-18]
 - **A `Released` column before `Notes` holds the release date as `YYYY-MM-DD`, or `YYYY-MM` when the day is not known (DD-24, user request 2026-11-18)**: the day appears only when a vendor page, release note, or announcement prints it, never an Epoch date, run date, or family-head date as a stand-in; `release_date_assumed` is retired and the 46 registry dates that carried it became `YYYY-MM` (registry 1.15.0: 86 models with a day, 46 with a month); each DOM extract lists the dates its pages print in `released[]`, Prompt 5 reconciles them with the registry and researches the rest, Prompt 6 writes `release_date`, Prompt 7 prints the column in Sections 3.1 and 3.2; Gate 5.4 compares DOM and registry, Gate 9.4 registry and inventory (Section 5.8) [TESTED - gates PASS, 8 of 8 regression tests with month-only dates, DOM test with two injected conflicts; the 46 months themselves are ASSUMED until the next run re-reads the vendor pages]
+- **An `OCR` column before `Notes` shows document-OCR benchmark results per model (user request 2026-12-07)**: [OpenOCR rankings](https://open-ocr.com/rankings) supply quality, four category scores, blank-page and basics scores, speed, and price; [FlowX GAUGE](https://research.flowx.ai/benchmarks/models) supplies a latency cross-check; `match-ocr-benchmarks.py` fetches both with curl, matches by token sets without a name map, and writes one inline `ocr` object per model (registry 1.17.0); `-` = the benchmarks do not measure the model; OCR never sets the Generation rung; Gate 5.5 checks provenance, Gate 9.4 recomputes every cell (Section 5.9) [TESTED - 2026-12-07 run: Gates 5.5 and 9.4 PASS, `test-ocr-gates.py` OK]
 
 ## Table of Contents
 
@@ -81,6 +85,8 @@ An edge `x > y` ("x dominates y") exists only with one of these:
 - **E5 - sibling tie**: a model without an Epoch score takes the rung of a same-provider, same-point-version, same-tier sibling that has one: `claude-mythos-5-1 = claude-fable-5-1`, `glm-5.3-flashx = glm-5.3-flash`
 
 Sources per kind: E1 from `uc_class` in `model-registry.json`; E2 orders models by `release_date` (`YYYY-MM-DD` or `YYYY-MM`; a month-only date precedes only dates in a later month, DD-24); E3 from the Epoch CSV score and 95% interval as matched into `[DATE]_Epoch-ECI-Match.json` (`eci_score`, `eci_ci_low`, `eci_ci_high`; Section 10 LLMCAPCLS-IN01-SC-EPOCH-CSV); E4 and manual E1 from a `higher_than` list in the registry with a source reference.
+
+Epoch ECI is the only benchmark that creates edges. The OCR benchmarks of Section 5.9 measure one task type and are display data only: they never create, remove, or weaken an edge.
 
 ### 2.3 Bootstrap Layering (once, 2026-11)
 
@@ -286,7 +292,8 @@ Proposed changes; nothing below is applied yet. `MODEL_INVENTORY.md` stays a gen
   model-registry.json ─────────┐  uc_class, release_date, eci_score, eci_ci,
   model-pricing.json ──────────┤  higher_than, generation, generation_evidence, items,
   model-parameter-mapping.json ┤  scope_guard, observed, effort levels, context
-  [DATE]_Devin-Models-DOM.json ┘  Devin Model Deviations (DD-22, run folder)
+  [DATE]_Devin-Models-DOM.json ┤  Devin Model Deviations (DD-22, run folder)
+  [DATE]_OCR-Match.json ───────┘  ocr objects (Section 5.9, merged into the registry)
               │
               v  layer-generation-ladder.py (insert-only)  ──>  update-model-inventory.py
   MODEL_INVENTORY.md ──> /write-tasks-plan, /write-strut, /write-prompts, /verify
@@ -303,6 +310,7 @@ Per `model-registry.json` model entry:
 - Add: `eci_ci` `[low, high]` from the Epoch CSV (E3 input); `generation` integer, written once by the layering script; `generation_evidence` string (`"E3 > gpt-5.4-pro"`, `"E1 > claude-sonnet-5-5"`, `"E6 from glm-4.7"`); `generation_estimated: true` for E6 rungs; `higher_than` list of `{model, kind, source, accessed, statement}` for manual E1 and E4 edges (Section 2.6); `items` integer or `null` (measured, from `observed`); `scope_guard: "strict"` where documented
 - Remove: `capability_label`, `eci_band`, `eci_band_source`, `gen_equivalent`, `behavior_profile`, `capability_note` (evidence moves to `generation_evidence` and `higher_than`); since 1.15.0 also `release_date_assumed` (DD-24)
 - `observed` gains `items` (largest fully completed `items_planned`) next to the existing `if`, `eg`, `sequences`, `self_audited_prompts`; `profile_suggested` is dropped
+- Since 1.17.0: `ocr` object per text model (Section 5.9.4); `deprecated_date` and `retires_date` for the `Deprecated` column (Section 5.2)
 
 ### 5.2 Inventory Structure and Columns
 
@@ -312,12 +320,14 @@ Sections of `MODEL_INVENTORY.md`:
 3. Model table, header line `Top rung: G12 (2026-11-02)`, 3.1 API models, 3.2 Devin Model Deviations (DD-22)
 4. Maintenance - script regeneration, insert-only guarantee, Items and scope guard review, manual edge review
 
-Columns: `Model | Generation | ECI Score | Items | Context | Efforts | In USD | Cache USD | Out USD | Value | Released | Notes` (`Value` replaces `Devin cost`, DD-20; `ECI Score` was added in the 2026-11-17 inventory; `Released` was added on 2026-11-18, DD-24)
+Columns: `Model | Generation | ECI Score | Items | Context | Efforts | In USD | Cache USD | Out USD | Value | Released | Deprecated | OCR | Notes` (`Value` replaces `Devin cost`, DD-20; `ECI Score` was added in the 2026-11-17 inventory; `Released` was added on 2026-11-18, DD-24; `Deprecated` and `OCR` were added on 2026-12-07)
 
 - **Generation** - `G11`, `G02*` (estimated). Never changes except `*` → measured
 - **Items** - measured values carry `m` (`8m`); defaults per Section 4.3 carry no marker
 - **Value** - price score within the rung, `★★★★⯪ (4.4)`; `-` when the rung has one model, all models cost the same, or the row has no price (Section 5.6)
 - **Released** - `YYYY-MM-DD` or `YYYY-MM` (day unknown), the registry `release_date` as stored; `-` only for a Devin-only row without a source date (Section 5.8)
+- **Deprecated** - from registry `status`, `deprecated_date` (vendor notice date), and `retires_date` (vendor shutdown date), read from the vendor deprecations pages only: `Deprecated 2026-06-11 (retires 2026-12-11)`, a shorter form when one date is known, bare `Deprecated`; `Legacy` or `Legacy since YYYY-MM-DD`; `-` for `available`, `untested`, `no_access`
+- **OCR** - document-OCR benchmark cell generated from the registry `ocr` object, `Sc62 Ma0 Ta80 Co81 Bl100 Ba99 Sp480s $1.43* Fx260s`; `-` when not measured; a legend under the table defines the codes (Section 5.9.5). Section 3.2 has no `OCR` column
 - **Notes** - `generation_evidence`; `UC-n`; Epoch score with interval (`168.8 [165.3-174.0]`) or `no Epoch score`; status `legacy` / `deprecated` / `no_access`; `scope guard strict`; `CSV rows` marker; adaptive-thinking Medium warning; `unplaced`
 - Removed: `Label`, `Comp YY`, `Profile`, `WF`
 
@@ -328,7 +338,11 @@ Sort: Generation descending, then Model ascending. Prompts files cite `Generatio
 - **`layer-generation-ladder.py`** (new, from `_agentwork/.tmp_dominance_ladder.py`): reads registry and the run's Epoch match file; builds E1, E2, E3, E5 edges plus manual `higher_than`; for models with `generation` present it verifies the stored rung is still consistent (reports, never rewrites); for models without `generation` it applies the online insertion rule (Section 2.4) and writes `generation`, `generation_evidence`, `generation_estimated`; applies E6 for unscored models; aborts on a cycle and names the two edges. `--bootstrap` performs the one-time Section 2.3 layering and is refused when any `generation` exists. A month-only `release_date` is a predecessor only of dates in a later month (Section 5.8)
 - **`match-epoch-eci.py`**: keeps download and name matching; outputs `eci_score`, `eci_ci_low`, `eci_ci_high`; drops `eci_band`, `band_action`, `gen_equivalent`, and the UC inference (`uc_class` is human-set in the registry; the script lists new models whose `uc_class` is missing); reads `released[]` of the run's DOM extracts into `released_in_dom`, `new_model_releases{}`, and `release_conflicts[]` (Section 5.8)
 - **`update-model-inventory.py`**: removes `anchor`, `letter_index`, `label_from`, WF formula, profile and Comp columns; reads `generation`, `items`, `scope_guard`; renders the header `Top rung`; keeps `CSV rows` and adaptive Medium markers and price columns; computes `Value` (Section 5.6) for Section 3.1 rows; generates Section 3.2 from the run's Devin DOM file (Section 5.7) and keeps the existing Section 3.2 rows when no Devin DOM file is given; no longer reads Devin multipliers; prints `release_date` as `Released` in both tables and stops on a value that is neither `YYYY-MM-DD` nor `YYYY-MM`
-- **`verify-and-distribute-registry.ps1` Gate 9.4**: every text model not `retired` has `generation`; no `generation` differs from the previous committed registry except `generation_estimated` → measured; every `higher_than` entry has a source; inventory sort order; `Top rung` equals max `generation`; header matches the new column list; every `Value` cell equals the recomputation from the registry prices (Section 5.6); every `Released` cell equals the registry `release_date`; every Section 3.2 row is absent from Section 3.1 or priced differently there (Section 5.7); Gate 5.4 (in the Gate 5-7 run) requires every `release_date` to be `YYYY-MM-DD` or `YYYY-MM`, forbids `release_date_assumed`, and compares the DOM `released[]` values with the registry; Gate 2 requires `[DATE]_Devin-Models-DOM.json` for `FULL` and `PRICES` runs
+- **`match-ocr-benchmarks.py`** (new 2026-12-07): fetches OpenOCR and FlowX, writes four dated CSVs and `[DATE]_OCR-Match.json`, and with `--write-registry` merges matched `ocr` objects into the registry (Section 5.9.6)
+- **`test-ocr-gates.py`** (new 2026-12-07): regression test for the `OCR` cell renderer and the Gate 5.5 provenance logic; run after any change to either
+- **`update-model-inventory.py` OCR part**: renders the `OCR` cell and the legend under Section 3.1 from the registry `ocr` objects
+- **`verify-and-distribute-registry.ps1` Gate 5.5** (new 2026-12-07): every non-retired text model has an `ocr` object with `benchmark`; non-null OpenOCR metrics require `measured_at`, `rankings_snapshot`, `source`, `accessed`; FlowX-only values need no OpenOCR provenance; all metrics null requires a valid `absent_reason`
+- **`verify-and-distribute-registry.ps1` Gate 9.4**: every `OCR` cell equals the PowerShell recomputation (`Format-OcrCell`) from the registry; every text model not `retired` has `generation`; no `generation` differs from the previous committed registry except `generation_estimated` → measured; every `higher_than` entry has a source; inventory sort order; `Top rung` equals max `generation`; header matches the new column list; every `Value` cell equals the recomputation from the registry prices (Section 5.6); every `Released` cell equals the registry `release_date`; every Section 3.2 row is absent from Section 3.1 or priced differently there (Section 5.7); Gate 5.4 (in the Gate 5-7 run) requires every `release_date` to be `YYYY-MM-DD` or `YYYY-MM`, forbids `release_date_assumed`, and compares the DOM `released[]` values with the registry; Gate 2 requires `[DATE]_Devin-Models-DOM.json` for `FULL` and `PRICES` runs
 
 ### 5.4 Template Changes (`_PROMPTS_ModelInventoryUpdate_TEMPLATE.md`)
 
@@ -340,6 +354,8 @@ Sort: Generation descending, then Model ascending. Prompts files cite `Generatio
 - Example block comments: `UC_ECI` → `LADDER`
 - Script list entry and Prompt 6 item 2 (inventory regeneration): column list `... | Out USD | Value | Notes`, `Value` rule from Section 5.6, no Devin multiplier
 - Devin integration (DD-22, option 1): Prompt 3 gains the Devin extraction step (`DV1`) and `Devin` joins part B and `[TARGET_PROVIDERS]`; Prompt 7 gains the deviation inputs and the Section 3.2 generation; Prompt count stays 9; Section 5.7
+- OCR column (Section 5.9): Prompt 4 runs `match-ocr-benchmarks.py` and writes `[DATE]_OCR-Match.json` beside `[DATE]_Epoch-ECI-Match.json`; Prompt 7 merges the matched `ocr` objects (`--write-registry`) and runs Gate 5.5; Prompt 9 regenerates the inventory with the `OCR` column and Gate 9.4 checks it; run-folder file list, script list, and RunReport name the OCR artifacts; the invariant "Epoch ECI is the only benchmark source" names OpenOCR and FlowX as the display-only OCR sources
+- Template v2 (2026-12-07): 10 prompts sized for Generation G06 (Items 5, max 2 hand-edited canonical files per prompt, scope guard strict); card 00 `__CARD_00-Rules.md` carries field semantics, ladder invariants, and standing constraints; earlier bullets of this section name the prompt numbers of template v1 (`_PROMPTS_ModelInventoryUpdate_TEMPLATE_v1.md`)
 - Released column (DD-24): field semantics define `release_date` and the `released[]` flow; Prompts 2 and 3 write `released[]` into every DOM file and verify it; Prompt 5 reconciles it and writes `release_corrections[]`; Prompt 6 writes `release_date` and runs Gate 5.4; Prompt 7 adds the column to both tables and `devin_only[].release_date`; script list, Gate lists, and Prompt 9 Verify name Gate 5.4; Section 5.8
 
 ### 5.5 Consumers
@@ -396,6 +412,99 @@ Goal: every inventory row states when the model was released, with only the prec
 - **Ordering effect**: the layering script orders by the earliest possible day and calls a model a predecessor only when its latest possible day is before the successor's earliest possible day, so a month-only date never creates an E2 edge inside its own month. The 46 month-only dates leave every rung unchanged: regression test 8 of 8, insert-only dry run 0 inserted, 0 squeezed, 0 cycles [TESTED]
 - **State 2026-11-18**: registry 1.15.0 has 86 dates with a day and 46 with a month; `MODEL_INVENTORY.md` carries `Released` in 124 Section 3.1 rows; the three Section 3.2 rows (`SWE-2`, `SWE-2 Flash`, `Adaptive`) show `-` because no source date is recorded
 
+### 5.9 OCR Column (user request 2026-12-07)
+
+Goal: every Section 3.1 row states how well, how fast, and at what price the model reads documents, so transcription and extraction prompts can pick a model from the inventory. Display data only: OCR never sets or changes the Generation rung (Section 2.2).
+
+#### 5.9.1 Selected Benchmarks
+
+Two sources cover capability, speed, and cost; the other benchmarks are excluded for documented reasons:
+
+- **OpenOCR rankings: capability, price, speed on its own route** [LLMCAPCLS-IN01-SC-OPN-RNKS]
+  - Capability is well documented: 20 hard pages, 141 rule tests, a 95% interval, four category scores (Scans, Math, Tables, Columns), and a blank-page hallucination penalty [VERIFIED]
+  - Limitations: OpenOCR sells access to the engines it ranks; speed has a one-sentence definition; token-billed prices are estimates for a 1,800-character standard page [VERIFIED]
+- **FlowX GAUGE Document OCR: reliable speed** [LLMCAPCLS-IN01-SC-FLX-MODELS]
+  - Speed is "the request round trip, including network and queue", thinking off or at its lowest level, identical settings across models [VERIFIED - LLMCAPCLS-IN01-SC-FLX-MTHD]
+  - Limitations: each page runs once, no concurrency or percentile stated, synthetic pages [VERIFIED]
+- **Excluded**: Roboflow Vision Evals (page repeatedly returns HTTP 429, one run per configuration), OCRBench v2 (no speed), LMArena Vision (vote-based, no speed), Artificial Analysis (reliable speed, but text prompts only) [TESTED, VERIFIED - MDLOCRBMK-IN09 Section 4a]
+
+#### 5.9.2 Data Acquisition
+
+`match-ocr-benchmarks.py` downloads with `curl.exe` (3 retries, 60 s limit, `--fail`) and parses with the Python standard library; no account, no key, no CSV export exists for either source. Raw files go to `_download_gitignore/`, dated CSVs and the match file into the run folder [TESTED - MDLOCRBMK-IN09 Section 8]
+
+- **OpenOCR** `https://open-ocr.com/rankings`: HTML table, 178 rows on 2026-12-07; only source for quality with interval, Sc, Ma, Ta, Co, speed, price, blank page, basics. `https://api.open-ocr.com/v1/engines` and `/v1/models`: public JSON, 217 engines and 189 canonical models with `hard_score`, `easy_score`, `ci`, exact `measured_at`, price, `canonical_model_id`. robots.txt allows these paths [VERIFIED]
+- **FlowX** `https://research.flowx.ai/benchmarks/models`: HTML tables, 190 rows across all tasks; the `ocr.document` block carries score, median latency, cost per 1,000 pages, mode
+- **CSV columns**: `[DATE]_openocr_rankings.csv` rank, model, vendor, route, quality, quality_ci, scans, math, tables, columns, speed_s_per_page, speed_s_per_100_pages, price_text, price_usd_per_page, price_usd_per_100_pages, token_estimate, blank_page, basics, raw_cells; `[DATE]_flowx_gauge_models.csv` task, model, mode, note, type, score, margin, n, repeats, consistency, validity, latency_text, latency_s, latency_s_per_100_calls, cost_usd_per_1k_text, cost_usd_per_1k; plus `[DATE]_openocr_engines.csv` and `[DATE]_openocr_models.csv`
+- **Row-count check**: the script compares each source with an expected row count (`EXPECTED_ROWS`); a large drop means a changed page layout. Known parser limits: OpenOCR annotations such as `Fails easy pages` land in the `route` column; two rows have no vendor; values stay as shown [TESTED]
+
+#### 5.9.3 Matching
+
+No hard-coded name map. A model is matched only on exact tokens; everything else is a suggestion for a human, never a match.
+
+1. **Exact ID**: registry `model_id` equals a FlowX model string or an OpenOCR `canonical_model_id` (provider prefix before `/` removed)
+2. **Token set**: lowercase alphanumeric tokens `re.findall(r'[a-z0-9.]+', ...)`, trailing `.` dropped, token sets compared exactly; registry name, `model_id`, and the ID without an 8-digit date suffix each form a candidate
+3. **Vendor stripping**: tokens of provider names seen in the registry and both benchmarks (`openai`, `anthropic`, `google`, `openrouter`, `z ai`, ...) are dropped on both sides, so `Anthropic: Claude Opus 5.5` equals `claude-opus-5-5`; the vendor set is built from provider names only, never from model IDs [TESTED]
+4. **Numeric guard**: the sorted numeric tokens, with multiplicity, must be equal; `Claude Opus 5` never matches `Claude Opus 5.5`
+5. **Suggestions**: without a match, the top 3 `difflib.SequenceMatcher` ratios of 0.70 and above go to `[DATE]_OCR-Match.json` for a manual decision
+
+Why this is safe: a ratio threshold alone matched `claude-opus-5` to `claude-opus-5-5` and `gemini-4-carbon` to `gemini-4-argon` in the first test; token-set equality plus the numeric guard removed every false positive without losing a legitimate match in the spot checks [TESTED]
+
+Test results (proof of concept, registry 1.16.0, 2026-12-07): 124 registry models, 39 enabled and current; FlowX matched 13, OpenOCR engines 45, rankings row joined with full metrics 37; enabled models with any OCR data 19 of 39, with both sources 1. Spot checks: `gpt-6-luna` (quality 38.2, 7.9 s), `claude-opus-5-5` (55.6, 4.8 s), `gemini-4-argon` (68.1, 3.5 s). Coverage gaps are in the data, not the matcher: `gpt-5.6-sol`, `gpt-5.2`, and `glm-5.x` have no benchmark row (OpenOCR skips engines above $0.10 per page; FlowX runs a fixed model set); their suggestions are false siblings with ratio 0.82 to 0.91 [TESTED - LLMCAPCLS-IN01-SC-OCR-MATCH]
+
+#### 5.9.4 Registry Data Model
+
+One inline `ocr` object per text model in `model-registry.json`. Values come from a source only: `null` until a source supplies them, never copied from another model.
+
+```json
+"ocr": {
+  "benchmark": "olmocr-hard-20/v2", "quality": 55.6, "quality_ci": 8.0, "scans": 62.0, "math": 0.0, "tables": 80.0, "columns": 81.0, "blank_page": 100.0, "basics": 99.0,
+  "speed_s_per_page": 4.8, "speed_route": "OpenRouter", "cost_usd_per_page": 0.0143, "cost_basis": "estimate",
+  "flowx_latency_s": 2.6, "flowx_mode": "minimum thinking",
+  "measured_at": "2026-11-28", "rankings_snapshot": "2026-11-14", "source": "https://open-ocr.com/rankings/anthropic/claude-opus-5.5", "accessed": "2026-12-07", "absent_reason": null
+}
+```
+
+Values above are the `claude-opus-5-5` numbers of the 2026-12-07 fetch (engine: hard_score 55.62, easy_score 99.4, interval 7.99, measured 2026-11-28; rankings: Sc 62.0, Ma 0.0, Ta 80.0, Co 81.0, 4.8 s, estimated $0.0143 per page, Bl 100, Ba 99; FlowX 2.6 s at minimum thinking) [TESTED]
+
+- **Naming**: full-word keys like `eci_score`; the codes `Sc` `Ma` `Ta` `Co` `Sp` `Bl` `Ba` `Fx` exist only in the inventory cell and legend
+- **Capability**: `quality`, `quality_ci` (95% interval), `scans`, `math`, `tables`, `columns`, `blank_page`, `basics`. `basics` does not count toward quality and OpenOCR does not document what it tests [ASSUMED - probably the returned-text pass rate]
+- **OpenOCR speed and price**: `speed_s_per_page` on `speed_route`; `cost_usd_per_page` at full precision (display rounds); `cost_basis` `flat` or `estimate` (token-billed; dense pages cost 2 to 6 times more) [VERIFIED]
+- **FlowX**: `flowx_latency_s` median seconds per page, `flowx_mode` (`minimum thinking` or empty); the reliable speed value per MDLOCRBMK-IN09 Section 4a
+- **Provenance**: `measured_at` (per-engine benchmark run), `rankings_snapshot` (leaderboard publish date, one value for all rows), `source`, `accessed`; required when any OpenOCR metric is non-null (Gate 5.5)
+- **Missing data**: a model without a row keeps the object with all metrics `null` and `absent_reason` `openocr_not_measured`, `flowx_not_measured`, or `both`, so unmatched never looks like zero
+
+#### 5.9.5 Inventory Display
+
+One `OCR` cell per Section 3.1 row, codes in this order, scores and seconds as rounded integers, cost with two decimals: `Sc Ma Ta Co Bl Ba Sp $ Fx`, for example `Sc62 Ma0 Ta80 Co81 Bl100 Ba99 Sp480s $1.43* Fx260s`.
+
+- `Sp` = `speed_s_per_page` x 100 (seconds per 100 pages on the OpenOCR route); `Fx` = `flowx_latency_s` x 100 (seconds per 100 calls, minimum thinking)
+- `$` = USD per 100 standard pages as `$N.NN` (two decimals, e.g. `$0.07`, `$1.43`, `$12.34`); `*` = `cost_basis: estimate`; `<$0.01` below $0.005
+- A null metric is omitted from the cell; `-` when all metrics are null
+- The legend under Section 3.1 defines the codes, the $ basis, the Fx mode, both provenance dates, and the `basics` caveat
+
+#### 5.9.6 Pipeline and Files
+
+- **Prompt 4**: `match-ocr-benchmarks.py` writes the four CSVs and `[DATE]_OCR-Match.json` (matches, unmatched, suggestions); suggestions are decided by hand, never auto-accepted
+- **Prompt 7**: `match-ocr-benchmarks.py --write-registry` merges `ocr` objects, then `format-model-registry.py` restores the canonical layout; Gate 5.5
+- **Prompt 9**: `update-model-inventory.py` renders the column and legend; Gate 9.4 recomputes every cell
+- **Prompt 10**: distribution copies registry and inventory unchanged; `.devin` mirror verified by Gate 9 hashes; `test-ocr-gates.py` runs as regression test
+- **Not changed**: `transcribe.md`, the transcription skill scripts, `call-llm.py`
+
+#### 5.9.7 Decisions
+
+- **Benchmarks**: OpenOCR for capability and its route-bound speed and price; FlowX for the reliable speed cross-check; exclusions per Section 5.9.1
+- **Matching**: token sets, vendor stripping, numeric guard; no name map; unmatched stays unmatched with suggestions [TESTED]
+- **Storage**: inline `ocr` object in the registry, not a separate file: one source of truth per model, and Gate 9.4 recomputes the cell from one file; a separate cache would duplicate IDs and drift
+- **Speed semantics**: stored as reported with route and mode, never converted across benchmarks; `gpt-6-luna` ranges 2.1 s to 26.3 s per page across OpenOCR, FlowX, and Roboflow settings [TESTED - MDLOCRBMK-IN09 Section 4]
+- **Cost**: `estimate` stays visible (`*`); pages-per-dollar values are not stored
+- **Coverage**: no sibling inheritance; a model without a benchmark row keeps nulls and `absent_reason`
+- **Blank page and basics**: stored and shown; OpenOCR marks `Qwen3.6 Flash` `Fails easy pages` (Bl33, Ba51 at quality 39.0), which a transcription pick needs [TESTED]
+- **Placement**: `OCR` before `Notes` in Section 3.1; none in Section 3.2
+
+#### 5.9.8 State 2026-12-07
+
+Registry 1.17.0 carries an `ocr` object on every non-retired text model; `MODEL_INVENTORY.md` shows the `OCR` column in 124 Section 3.1 rows with the legend; Gate 5.5 PASS (124 models), Gate 9.4 PASS, `test-ocr-gates.py` OK; distribution Gate 9 PASS. Glitches of the first run and open optimizations: `_INFO_OCR_PROCESS_OPTIMIZATION.md [MDLOCRBMK-IN11]`
+
 ## 6. Using the Inventory in Partitioned Documents
 
 Lookup inputs: `intended_model`, `effort`, context window. Output: one row with Generation, Items, Efforts, Context, prices, Notes. Then Section 4: effort shift → explicitness level → expanded items → prompt count and shape.
@@ -436,6 +545,8 @@ One-paragraph explanation: "HWH says how big a job is for a skilled human; no pr
 - **The ladder is a session artifact until applied**: `.tmp_dominance_ladder.py` and `.tmp_manual_edges.json` live in `_agentwork/`; no canonical file carries `generation` yet
 - **Two registry release dates are wrong** (EC-9): `claude-fable-5-1` 2026-09-01 per vendor (registry 2026-09-25), `claude-opus-5-5` announced 2026-09-22 (registry 2026-10-14). E2 ordering is unaffected in both cases
 - **46 release dates are month-only** (DD-24): their day was never confirmed by a vendor page, so the inventory shows only the month; the first run with `released[]` refines them where a page prints the day (Section 5.8)
+- **OCR coverage follows the benchmarks**: most rows show `-` in `OCR` because OpenOCR and FlowX do not list the model; the column fills only as the benchmarks add models. OpenOCR speed is route-bound and its prices for token-billed models are estimates (Section 5.9)
+- **OCR cell is rendered twice**: `update-model-inventory.py` (Python) and Gate 9.4 (PowerShell) implement the same format; `test-ocr-gates.py` covers the Python side only (MDLOCRBMK-IN11 Section 1.4)
 
 ## 9. Next Steps
 
@@ -448,6 +559,7 @@ One-paragraph explanation: "HWH says how big a job is for a skilled human; no pr
 7. **DD-20 and DD-21 decided 2026-11-18** (user: `VAL-01 1`, `VAL-02`: remove the multiplier from calculation and JSON output): implement Section 5.6 in the scripts, Gate 9.4, template, and `MODEL_INVENTORY.md`, then mirror to `.devin` and `.claude`
 8. **DD-22 decided 2026-11-18** (user: `DEV-01 1`): implement Section 5.7 (Devin extraction in Prompt 3, deviation generation in Prompt 7, Gate 2 and Gate 9.4 checks, name map, `update-model-inventory.py`); open point: confirm that the four rows listed in Section 5.7 (`Gemini 3.7 Flash`, `Gemini 3.5 Flash`, `Kimi K3`, `SWE-1.7`) leave Section 3.2
 9. **DD-24 applied 2026-11-18** (`Released` column, Section 5.8): the first run on the new template is the first with `released[]` in the DOM extracts; it refines the 46 month-only dates where a vendor page prints the day, fills `devin_only[].release_date` for `SWE-2`, `SWE-2 Flash`, and `Adaptive` where a source exists, and reports Gate 5.4 for the first time against real DOM data; Lana-V1 and `.claude` copies stay on the earlier registry until the next run with `-IncludeExternal` and the next `.claude` rebuild
+10. **OCR column applied 2026-12-07** (Section 5.9): the next FULL or PRICES run is the first recurring OCR refresh; process optimizations (shared renderer, tolerant row counts, Gate 6 decoupling) are listed in `_INFO_OCR_PROCESS_OPTIMIZATION.md [MDLOCRBMK-IN11]`
 
 ## 10. Sources
 
@@ -476,10 +588,24 @@ One-paragraph explanation: "HWH says how big a job is for a skilled human; no pr
 - `LLMCAPCLS-IN01-SC-METR-UPLIFT`: https://metr.org/blog/2026-02-24-uplift-update/ - early-2026 estimates -18% and -4% with wide intervals, selection bias (accessed 2026-10-28) [VERIFIED]
 - `LLMCAPCLS-IN01-SC-ANTH-PROD`: https://www.anthropic.com/research/estimating-productivity-gains - tasks about 1.4 h without AI, about 80% time reduction, estimates imperfect but usable (accessed 2026-10-28) [VERIFIED]
 - `LLMCAPCLS-IN01-SC-SNARE`: https://arxiv.org/abs/2605.28122 - agent framework explains 56% of over-eagerness variance, base model 21% (accessed 2026-10-19 via IN06) [VERIFIED]
+- `LLMCAPCLS-IN01-SC-OPN-RNKS`: https://open-ocr.com/rankings - OCR rankings table, 178 models, quality, categories, speed, price, blank page, basics (accessed 2026-12-07) [VERIFIED]
+- `LLMCAPCLS-IN01-SC-OPN-API`: https://api.open-ocr.com/v1/engines - public JSON, `hard_score`, `easy_score`, `measured_at`, `canonical_model_id` (accessed 2026-12-07) [TESTED]
+- `LLMCAPCLS-IN01-SC-FLX-MODELS`: https://research.flowx.ai/benchmarks/models - GAUGE all-models tables, `ocr.document` block (accessed 2026-12-07) [TESTED]
+- `LLMCAPCLS-IN01-SC-FLX-MTHD`: https://research.flowx.ai/benchmarks/methodology - latency definition, settings, repeats (accessed 2026-12-07) [VERIFIED]
+- `LLMCAPCLS-IN01-SC-OCR-MATCH`: `T04_MDLOCRBMK_OCRBenchmarks_2026-12-07/_poc/test_fuzzy_ocr_match.py`, `match_report.json`, and `_2026-12-07_OCR/2026-12-07_OCR-Match.json` - matcher, proof-of-concept results, first live run [TESTED]
+- `LLMCAPCLS-IN01-SC-OCR-IN09`: `T04_MDLOCRBMK_OCRBenchmarks_2026-12-07/_INFO_MDLOCRBMK-09_OpenOCRSpeedAndMetrics.md` [MDLOCRBMK-IN09] - benchmark methodology, speed reliability by source, acquisition test [VERIFIED]
 
 Sources of v1 that this version no longer cites (release-date aggregators, provider announcement pages for individual release dates, benchgap IFEval, Anthropic model overview) remain in `_INFO_HOW_TO_ORGANIZE_LLMS_BY_CAPABILITY_v1.md` Section 12; `release_date` values in the registry carry them.
 
 ## 11. Document History
+
+**[2026-12-07 16:20]**
+- Changed: OCR cost per 100 pages shown with two decimals (`$1.43*`), `<$0.01` below $0.005 (Sections 5.2, 5.9.5)
+- Changed: Section 5.4 OCR bullet and Section 5.9.6 use the prompt numbers of the 10-prompt template v2; Section 5.4 bullet for template v2
+
+**[2026-12-07 16:10]**
+- Added: Section 5.9 OCR Column with benchmarks, acquisition, matching, registry `ocr` object, display, pipeline, decisions, and state; full content of `_INFO_HOW_TO_INTEGRATE_OCR_METRICS.md [MDLOCRBMK-IN10]`, which this document supersedes for OCR; Summary bullet; Section 2.2 statement that OCR creates no edges; sources `LLMCAPCLS-IN01-SC-OPN-RNKS`, `-OPN-API`, `-FLX-MODELS`, `-FLX-MTHD`, `-OCR-MATCH`, `-OCR-IN09`; Limitations bullets for OCR coverage and the duplicate renderer; Next Steps item 10
+- Changed: header Target file to `PromptSystemV4.7` plus `match-ocr-benchmarks.py`, Depends on MDLOCRBMK-IN09; Section 5 diagram input `[DATE]_OCR-Match.json`; Section 5.1 `ocr`, `deprecated_date`, `retires_date`; Section 5.2 column list with `Deprecated` and `OCR` plus their bullets; Section 5.3 OCR scripts, Gate 5.5, Gate 9.4 OCR check; Section 5.4 OCR template bullet
 
 **[2026-11-18 17:40]**
 - Added: Section 5.8 Released Column (DD-24): date format, DOM `released[]` storage, research, rules, gates, ordering effect, state; Summary bullet DD-24; Section 5.2 `Released` bullet; Section 5.4 template bullet; Limitations bullet for 46 month-only dates; Next Steps item 9

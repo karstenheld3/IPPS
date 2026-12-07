@@ -283,10 +283,8 @@ function Format-OcrCell($ocr) {
   $cost = $ocr.cost_usd_per_page
   if ($null -ne $cost) {
     $cost100 = [double]$cost * 100
-    if ($cost100 -lt 0.05) { $costText = '<$0.1' }
-    elseif ($cost100 -ge 1) { $costText = '${0:F1}' -f $cost100 }
-    else { $costText = '${0:F2}' -f $cost100 }
-    $costText = $costText.TrimEnd('0').TrimEnd('.')
+    if ($cost100 -lt 0.005) { $costText = '<$0.01' }
+    else { $costText = '$' + $cost100.ToString('F2', [System.Globalization.CultureInfo]::InvariantCulture) }
     $basis = if ($ocr.cost_basis -eq 'estimate') { '*' } else { '' }
     $parts += "$costText$basis"
   }

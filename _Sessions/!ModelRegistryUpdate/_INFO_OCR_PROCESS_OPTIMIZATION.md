@@ -69,7 +69,7 @@ Prevention: break prompt step descriptions into multiple shorter lines; add auto
 
 ### 1.4 OCR cell format is duplicated across Python and PowerShell
 
-`update-model-inventory.py` has `ocr_cell()` and `verify-and-distribute-registry.ps1` has `Format-OcrCell()`. Both must round numbers, handle `<$0.1`, strip trailing zeros, and order tokens identically. Any future format change must be made in two languages and tested against the same examples.
+`update-model-inventory.py` has `ocr_cell()` and `verify-and-distribute-registry.ps1` has `Format-OcrCell()`. Both must round numbers, format cost with two decimals and `<$0.01`, and order tokens identically. Any future format change must be made in two languages and tested against the same examples.
 
 Root cause: two authoritative renderers for one display rule.
 Prevention: make the PowerShell verifier call a Python helper, or generate the expected cell from the registry with a shared Python script and cache it.

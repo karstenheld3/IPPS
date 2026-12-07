@@ -11,6 +11,8 @@
         "match": {
           "name": "OpenAI: GPT-6.2 Astra",
           "text": "OpenAI: GPT-6.2 Astra",
+          "canonical_model_id": "openai/gpt-6.2-astra",
+          "benchmark_measured_at": "2026-11-28T22:39:09Z",
           "tokens": [
             "6.2",
             "astra",
@@ -50,7 +52,9 @@
         "columns": "71.0",
         "speed": "",
         "blank_page": "",
-        "basics": ""
+        "basics": "",
+        "price_usd_per_page": "0.0342",
+        "token_estimate": "True"
       }
     },
     {
@@ -69,6 +73,8 @@
         "match": {
           "name": "OpenAI: GPT-6.2 Sol",
           "text": "OpenAI: GPT-6.2 Sol",
+          "canonical_model_id": "openai/gpt-6.2-sol",
+          "benchmark_measured_at": "2026-11-28T22:31:50Z",
           "tokens": [
             "6.2",
             "gpt",
@@ -108,7 +114,9 @@
         "columns": "71.0",
         "speed": "",
         "blank_page": "",
-        "basics": ""
+        "basics": "",
+        "price_usd_per_page": "0.00856",
+        "token_estimate": "True"
       }
     },
     {
@@ -263,6 +271,8 @@
         "match": {
           "name": "OpenAI: GPT-6.1 Sol",
           "text": "OpenAI: GPT-6.1 Sol",
+          "canonical_model_id": "openai/gpt-6.1-sol",
+          "benchmark_measured_at": "2026-11-07T14:21:24Z",
           "tokens": [
             "6.1",
             "gpt",
@@ -302,7 +312,9 @@
         "columns": "62.0",
         "speed": "8.0",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.00886",
+        "token_estimate": "True"
       }
     },
     {
@@ -331,6 +343,8 @@
         "match": {
           "name": "OpenAI: GPT-6.1 Terra",
           "text": "OpenAI: GPT-6.1 Terra",
+          "canonical_model_id": "openai/gpt-6.1-terra",
+          "benchmark_measured_at": "2026-11-07T14:09:37Z",
           "tokens": [
             "6.1",
             "gpt",
@@ -370,7 +384,9 @@
         "columns": "71.0",
         "speed": "5.7",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.00591",
+        "token_estimate": "True"
       }
     },
     {
@@ -394,6 +410,8 @@
         "match": {
           "name": "OpenAI: GPT-6 Sol",
           "text": "OpenAI: GPT-6 Sol",
+          "canonical_model_id": "openai/gpt-6-sol",
+          "benchmark_measured_at": "2026-11-07T14:18:51Z",
           "tokens": [
             "6",
             "gpt",
@@ -433,7 +451,9 @@
         "columns": "38.0",
         "speed": "4.8",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.00705",
+        "token_estimate": "True"
       }
     },
     {
@@ -462,6 +482,8 @@
         "match": {
           "name": "OpenAI: GPT-6 Luna",
           "text": "OpenAI: GPT-6 Luna",
+          "canonical_model_id": "openai/gpt-6-luna",
+          "benchmark_measured_at": "2026-10-22T22:17:15Z",
           "tokens": [
             "6",
             "gpt",
@@ -501,7 +523,9 @@
         "columns": "48.0",
         "speed": "7.9",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.000716",
+        "token_estimate": "True"
       }
     },
     {
@@ -536,6 +560,8 @@
         "match": {
           "name": "OpenAI: GPT-6 Astra",
           "text": "OpenAI: GPT-6 Astra",
+          "canonical_model_id": "openai/gpt-6-astra",
+          "benchmark_measured_at": "",
           "tokens": [
             "6",
             "astra",
@@ -582,6 +608,8 @@
         "match": {
           "name": "OpenAI: GPT-5.6 Terra",
           "text": "OpenAI: GPT-5.6 Terra",
+          "canonical_model_id": "openai/gpt-5.6-terra",
+          "benchmark_measured_at": "2026-08-07T01:30:33Z",
           "tokens": [
             "5.6",
             "gpt",
@@ -621,7 +649,9 @@
         "columns": "52.0",
         "speed": "2.6",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.00831",
+        "token_estimate": "True"
       }
     },
     {
@@ -640,6 +670,8 @@
         "match": {
           "name": "OpenAI: GPT-5.6 Luna",
           "text": "OpenAI: GPT-5.6 Luna",
+          "canonical_model_id": "openai/gpt-5.6-luna",
+          "benchmark_measured_at": "2026-08-29T17:29:36Z",
           "tokens": [
             "5.6",
             "gpt",
@@ -679,7 +711,9 @@
         "columns": "86.0",
         "speed": "4.8",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.0012",
+        "token_estimate": "True"
       }
     },
     {
@@ -706,6 +740,8 @@
         "match": {
           "name": "OpenAI: GPT-5.5",
           "text": "OpenAI: GPT-5.5",
+          "canonical_model_id": "openai/gpt-5.5",
+          "benchmark_measured_at": "2026-08-07T18:01:35Z",
           "tokens": [
             "5.5",
             "gpt",
@@ -743,7 +779,9 @@
         "columns": "48.0",
         "speed": "7.6",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.0274",
+        "token_estimate": "True"
       }
     },
     {
@@ -929,6 +967,8 @@
         "match": {
           "name": "OpenAI: GPT-4.1 Mini",
           "text": "OpenAI: GPT-4.1 Mini",
+          "canonical_model_id": "gpt-4-1-mini",
+          "benchmark_measured_at": "2026-08-08T09:30:52Z",
           "tokens": [
             "4.1",
             "gpt",
@@ -955,6 +995,8 @@
         "match": {
           "name": "OpenAI: GPT-4.1 Nano",
           "text": "OpenAI: GPT-4.1 Nano",
+          "canonical_model_id": "gpt-4-1-nano",
+          "benchmark_measured_at": "2026-08-08T06:15:35Z",
           "tokens": [
             "4.1",
             "gpt",
@@ -994,7 +1036,9 @@
         "columns": "67.0",
         "speed": "2.3",
         "blank_page": "100.0",
-        "basics": "98.0"
+        "basics": "98.0",
+        "price_usd_per_page": "0.000321",
+        "token_estimate": "True"
       }
     },
     {
@@ -1013,6 +1057,8 @@
         "match": {
           "name": "gpt-4o-2024-08-06",
           "text": "gpt-4o-2024-08-06",
+          "canonical_model_id": "gpt-4o",
+          "benchmark_measured_at": "2026-08-29T17:55:37Z",
           "tokens": [
             "06",
             "08",
@@ -1059,7 +1105,9 @@
         "columns": "52.0",
         "speed": "2.8",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.003768",
+        "token_estimate": "False"
       }
     },
     {
@@ -1072,6 +1120,8 @@
         "match": {
           "name": "OpenAI: GPT-4o-mini",
           "text": "OpenAI: GPT-4o-mini",
+          "canonical_model_id": "gpt-4o-mini",
+          "benchmark_measured_at": "2026-08-17T07:45:52Z",
           "tokens": [
             "4o",
             "gpt",
@@ -1227,6 +1277,8 @@
         "match": {
           "name": "Anthropic: Claude Fable 5.1",
           "text": "Anthropic: Claude Fable 5.1",
+          "canonical_model_id": "anthropic/claude-fable-5.1",
+          "benchmark_measured_at": "",
           "tokens": [
             "5.1",
             "anthropic",
@@ -1284,6 +1336,8 @@
         "match": {
           "name": "Anthropic: Claude Opus 5.5",
           "text": "Anthropic: Claude Opus 5.5",
+          "canonical_model_id": "anthropic/claude-opus-5.5",
+          "benchmark_measured_at": "2026-11-28T22:47:31Z",
           "tokens": [
             "5.5",
             "anthropic",
@@ -1323,7 +1377,9 @@
         "columns": "81.0",
         "speed": "4.8",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.0143",
+        "token_estimate": "True"
       }
     },
     {
@@ -1353,6 +1409,8 @@
         "match": {
           "name": "Anthropic: Claude Sonnet 5.5",
           "text": "Anthropic: Claude Sonnet 5.5",
+          "canonical_model_id": "anthropic/claude-sonnet-5.5",
+          "benchmark_measured_at": "2026-11-07T14:16:10Z",
           "tokens": [
             "5.5",
             "anthropic",
@@ -1392,7 +1450,9 @@
         "columns": "76.0",
         "speed": "5.2",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.00717",
+        "token_estimate": "True"
       }
     },
     {
@@ -1422,6 +1482,8 @@
         "match": {
           "name": "Anthropic: Claude Haiku 5.5",
           "text": "Anthropic: Claude Haiku 5.5",
+          "canonical_model_id": "anthropic/claude-haiku-5.5",
+          "benchmark_measured_at": "2026-10-10T00:35:13Z",
           "tokens": [
             "5.5",
             "anthropic",
@@ -1461,7 +1523,9 @@
         "columns": "76.0",
         "speed": "3.6",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.000622",
+        "token_estimate": "True"
       }
     },
     {
@@ -1480,6 +1544,8 @@
         "match": {
           "name": "Anthropic: Claude Fable 5",
           "text": "Anthropic: Claude Fable 5",
+          "canonical_model_id": "anthropic/claude-fable-5",
+          "benchmark_measured_at": "2026-08-07T10:01:23Z",
           "tokens": [
             "5",
             "anthropic",
@@ -1519,7 +1585,9 @@
         "columns": "62.0",
         "speed": "6.8",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.0358",
+        "token_estimate": "True"
       }
     },
     {
@@ -1581,6 +1649,8 @@
         "match": {
           "name": "Anthropic: Claude Sonnet 5",
           "text": "Anthropic: Claude Sonnet 5",
+          "canonical_model_id": "anthropic/claude-sonnet-5",
+          "benchmark_measured_at": "2026-08-08T04:01:02Z",
           "tokens": [
             "5",
             "anthropic",
@@ -1620,7 +1690,9 @@
         "columns": "76.0",
         "speed": "4.6",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.00716",
+        "token_estimate": "True"
       }
     },
     {
@@ -1639,6 +1711,8 @@
         "match": {
           "name": "Anthropic: Claude Opus 4.8",
           "text": "Anthropic: Claude Opus 4.8",
+          "canonical_model_id": "anthropic/claude-opus-4.8",
+          "benchmark_measured_at": "2026-08-08T05:16:06Z",
           "tokens": [
             "4.8",
             "anthropic",
@@ -1701,6 +1775,8 @@
         "match": {
           "name": "Anthropic: Claude Opus 4.6",
           "text": "Anthropic: Claude Opus 4.6",
+          "canonical_model_id": "claude-opus-4-6",
+          "benchmark_measured_at": "2026-08-29T19:31:57Z",
           "tokens": [
             "4.6",
             "anthropic",
@@ -1740,7 +1816,9 @@
         "columns": "62.0",
         "speed": "6.1",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.0178",
+        "token_estimate": "True"
       }
     },
     {
@@ -1759,6 +1837,8 @@
         "match": {
           "name": "Anthropic: Claude Sonnet 4.6",
           "text": "Anthropic: Claude Sonnet 4.6",
+          "canonical_model_id": "claude-sonnet-4-6",
+          "benchmark_measured_at": "2026-08-29T19:19:50Z",
           "tokens": [
             "4.6",
             "anthropic",
@@ -1798,7 +1878,9 @@
         "columns": "62.0",
         "speed": "5.2",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.0107",
+        "token_estimate": "True"
       }
     },
     {
@@ -1817,6 +1899,8 @@
         "match": {
           "name": "Anthropic: Claude Opus 4.5",
           "text": "Anthropic: Claude Opus 4.5",
+          "canonical_model_id": "claude-opus-4-5",
+          "benchmark_measured_at": "2026-08-29T19:27:37Z",
           "tokens": [
             "4.5",
             "anthropic",
@@ -1856,7 +1940,9 @@
         "columns": "62.0",
         "speed": "5.6",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.0178",
+        "token_estimate": "True"
       }
     },
     {
@@ -1875,6 +1961,8 @@
         "match": {
           "name": "Claude Sonnet 4.5",
           "text": "Claude Sonnet 4.5",
+          "canonical_model_id": "claude-sonnet",
+          "benchmark_measured_at": "2026-08-29T19:15:53Z",
           "tokens": [
             "4.5",
             "claude",
@@ -1911,7 +1999,9 @@
         "columns": "81.0",
         "speed": "5.7",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.004746",
+        "token_estimate": "False"
       }
     },
     {
@@ -1930,6 +2020,8 @@
         "match": {
           "name": "Anthropic: Claude Haiku 4.5",
           "text": "Anthropic: Claude Haiku 4.5",
+          "canonical_model_id": "claude-haiku-4-5",
+          "benchmark_measured_at": "2026-08-29T23:28:13Z",
           "tokens": [
             "4.5",
             "anthropic",
@@ -1969,7 +2061,9 @@
         "columns": "48.0",
         "speed": "3.4",
         "blank_page": "100.0",
-        "basics": "98.0"
+        "basics": "98.0",
+        "price_usd_per_page": "0.00356",
+        "token_estimate": "True"
       }
     },
     {
@@ -2018,6 +2112,8 @@
         "match": {
           "name": "Google: Gemini 4 Carbon",
           "text": "Google: Gemini 4 Carbon",
+          "canonical_model_id": "google/gemini-4-carbon",
+          "benchmark_measured_at": "2026-11-13T15:28:23Z",
           "tokens": [
             "4",
             "carbon",
@@ -2055,7 +2151,9 @@
         "columns": "52.0",
         "speed": "15.9",
         "blank_page": "",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.0172",
+        "token_estimate": "True"
       }
     },
     {
@@ -2084,6 +2182,8 @@
         "match": {
           "name": "Google: Gemini 4 Argon",
           "text": "Google: Gemini 4 Argon",
+          "canonical_model_id": "google/gemini-4-argon",
+          "benchmark_measured_at": "2026-11-07T14:24:11Z",
           "tokens": [
             "4",
             "argon",
@@ -2123,7 +2223,9 @@
         "columns": "71.0",
         "speed": "3.5",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.0182",
+        "token_estimate": "True"
       }
     },
     {
@@ -2152,6 +2254,8 @@
         "match": {
           "name": "Google: Gemini 3.8 Flash",
           "text": "Google: Gemini 3.8 Flash",
+          "canonical_model_id": "google/gemini-3.8-flash",
+          "benchmark_measured_at": "2026-11-07T14:45:43Z",
           "tokens": [
             "3.8",
             "flash",
@@ -2189,7 +2293,9 @@
         "columns": "52.0",
         "speed": "5.1",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.00489",
+        "token_estimate": "True"
       }
     },
     {
@@ -2208,6 +2314,8 @@
         "match": {
           "name": "Google: Gemini 3.6 Flash",
           "text": "Google: Gemini 3.6 Flash",
+          "canonical_model_id": "google/gemini-3.6-flash",
+          "benchmark_measured_at": "2026-08-29T17:56:41Z",
           "tokens": [
             "3.6",
             "flash",
@@ -2245,7 +2353,9 @@
         "columns": "67.0",
         "speed": "4.1",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.0049",
+        "token_estimate": "True"
       }
     },
     {
@@ -2264,6 +2374,8 @@
         "match": {
           "name": "Google: Gemini 3.5 Flash-Lite",
           "text": "Google: Gemini 3.5 Flash-Lite",
+          "canonical_model_id": "google/gemini-3.5-flash-lite",
+          "benchmark_measured_at": "2026-08-08T17:00:32Z",
           "tokens": [
             "3.5",
             "flash",
@@ -2305,7 +2417,9 @@
         "columns": "86.0",
         "speed": "1.7",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.00194",
+        "token_estimate": "True"
       }
     },
     {
@@ -2324,6 +2438,8 @@
         "match": {
           "name": "Google: Gemini 3.1 Flash Lite",
           "text": "Google: Gemini 3.1 Flash Lite",
+          "canonical_model_id": "google/gemini-3.1-flash-lite",
+          "benchmark_measured_at": "2026-08-07T16:30:25Z",
           "tokens": [
             "3.1",
             "flash",
@@ -2363,7 +2479,9 @@
         "columns": "86.0",
         "speed": "1.2",
         "blank_page": "0.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.00122",
+        "token_estimate": "True"
       }
     },
     {
@@ -2390,6 +2508,8 @@
         "match": {
           "name": "Google: Gemini 3 Flash Preview",
           "text": "Google: Gemini 3 Flash Preview",
+          "canonical_model_id": "gemini-3-flash",
+          "benchmark_measured_at": "2026-08-29T17:23:11Z",
           "tokens": [
             "3",
             "flash",
@@ -2431,7 +2551,9 @@
         "columns": "67.0",
         "speed": "2.7",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.001302",
+        "token_estimate": "False"
       }
     },
     {
@@ -2488,6 +2610,8 @@
         "match": {
           "name": "Google: Gemini 2.5 Flash Lite",
           "text": "Google: Gemini 2.5 Flash Lite",
+          "canonical_model_id": "gemini-2-5-flash-lite",
+          "benchmark_measured_at": "2026-08-08T09:00:33Z",
           "tokens": [
             "2.5",
             "flash",
@@ -2527,7 +2651,9 @@
         "columns": "38.0",
         "speed": "1.7",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.000284",
+        "token_estimate": "True"
       }
     },
     {
@@ -2586,6 +2712,8 @@
         "match": {
           "name": "Z.ai: GLM 5.3 FlashX",
           "text": "Z.ai: GLM 5.3 FlashX",
+          "canonical_model_id": "z-ai/glm-5.3-flashx",
+          "benchmark_measured_at": "2026-10-22T22:16:47Z",
           "tokens": [
             "5.3",
             "flashx",
@@ -2625,7 +2753,9 @@
         "columns": "67.0",
         "speed": "3.4",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.001",
+        "token_estimate": "True"
       }
     },
     {
@@ -2638,6 +2768,8 @@
         "match": {
           "name": "Z.ai: GLM 5.3 FlashX Legal",
           "text": "Z.ai: GLM 5.3 FlashX Legal",
+          "canonical_model_id": "z-ai/glm-5.3-flashx-legal",
+          "benchmark_measured_at": "2026-11-07T14:29:21Z",
           "tokens": [
             "5.3",
             "flashx",
@@ -2679,7 +2811,9 @@
         "columns": "67.0",
         "speed": "3.6",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.00128",
+        "token_estimate": "True"
       }
     },
     {
@@ -2700,6 +2834,8 @@
         "match": {
           "name": "Z.ai: GLM 5.3 Flash",
           "text": "Z.ai: GLM 5.3 Flash",
+          "canonical_model_id": "z-ai/glm-5.3-flash",
+          "benchmark_measured_at": "2026-08-29T16:21:58Z",
           "tokens": [
             "5.3",
             "flash",
@@ -2739,7 +2875,9 @@
         "columns": "90.0",
         "speed": "6.9",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.000678",
+        "token_estimate": "True"
       }
     },
     {
@@ -2905,6 +3043,8 @@
         "match": {
           "name": "SpaceXAI: Grok 4.7",
           "text": "SpaceXAI: Grok 4.7",
+          "canonical_model_id": "x-ai/grok-4.7",
+          "benchmark_measured_at": "2026-11-07T14:42:20Z",
           "tokens": [
             "4.7",
             "grok",
@@ -2942,7 +3082,9 @@
         "columns": "90.0",
         "speed": "10.9",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.0086",
+        "token_estimate": "True"
       }
     },
     {
@@ -2966,6 +3108,8 @@
         "match": {
           "name": "SpaceXAI: Grok 4.6",
           "text": "SpaceXAI: Grok 4.6",
+          "canonical_model_id": "x-ai/grok-4.6",
+          "benchmark_measured_at": "2026-08-29T19:35:59Z",
           "tokens": [
             "4.6",
             "grok",
@@ -3003,7 +3147,9 @@
         "columns": "76.0",
         "speed": "4.0",
         "blank_page": "67.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.00484",
+        "token_estimate": "True"
       }
     },
     {
@@ -3027,6 +3173,8 @@
         "match": {
           "name": "xAI: Grok 4.5",
           "text": "xAI: Grok 4.5",
+          "canonical_model_id": "x-ai/grok-4.5",
+          "benchmark_measured_at": "2026-08-29T17:54:20Z",
           "tokens": [
             "4.5",
             "grok",
@@ -3064,7 +3212,9 @@
         "columns": "71.0",
         "speed": "5.3",
         "blank_page": "100.0",
-        "basics": "99.0"
+        "basics": "99.0",
+        "price_usd_per_page": "0.00554",
+        "token_estimate": "True"
       }
     },
     {
@@ -3092,6 +3242,8 @@
         "match": {
           "name": "xAI: Grok 4.3",
           "text": "xAI: Grok 4.3",
+          "canonical_model_id": "x-ai/grok-4.3",
+          "benchmark_measured_at": "2026-08-08T15:46:03Z",
           "tokens": [
             "4.3",
             "grok",
@@ -3129,7 +3281,9 @@
         "columns": "76.0",
         "speed": "4.7",
         "blank_page": "100.0",
-        "basics": "97.0"
+        "basics": "97.0",
+        "price_usd_per_page": "0.00307",
+        "token_estimate": "True"
       }
     },
     {
@@ -3174,6 +3328,8 @@
         "match": {
           "name": "DeepSeek: DeepSeek V4.1 Flash",
           "text": "DeepSeek: DeepSeek V4.1 Flash",
+          "canonical_model_id": "deepseek/deepseek-v4.1-flash",
+          "benchmark_measured_at": "2026-10-10T00:30:31Z",
           "tokens": [
             "deepseek",
             "flash",
@@ -3212,7 +3368,9 @@
         "columns": "86.0",
         "speed": "5.7",
         "blank_page": "100.0",
-        "basics": "98.0"
+        "basics": "98.0",
+        "price_usd_per_page": "0.000785",
+        "token_estimate": "True"
       }
     },
     {
@@ -3285,6 +3443,8 @@
         "match": {
           "name": "Kimi K3 (Fireworks)",
           "text": "Kimi K3 (Fireworks)",
+          "canonical_model_id": "moonshotai/kimi-k3",
+          "benchmark_measured_at": "2026-09-02T00:49:12Z",
           "tokens": [
             "fireworks",
             "k3",
@@ -3318,6 +3478,8 @@
         "match": {
           "name": "MoonshotAI: Kimi K2.7 Code",
           "text": "MoonshotAI: Kimi K2.7 Code",
+          "canonical_model_id": "moonshotai/kimi-k2.7-code",
+          "benchmark_measured_at": "2026-08-08T14:02:05Z",
           "tokens": [
             "code",
             "k2.7",
@@ -3358,6 +3520,8 @@
         "match": {
           "name": "MoonshotAI: Kimi K2.6",
           "text": "MoonshotAI: Kimi K2.6",
+          "canonical_model_id": "moonshotai/kimi-k2.6",
+          "benchmark_measured_at": "2026-08-21T02:56:33Z",
           "tokens": [
             "k2.6",
             "kimi",

@@ -427,7 +427,6 @@ def write_registry(registry: dict, registry_path: Path, report: dict, date: str,
     model_id = model['model_id']
     entry = matches_by_id.get(model_id, {'model_id': model_id})
     model['ocr'] = build_ocr_object(entry, rankings_snapshot, benchmark_name, accessed)
-  registry['_version'] = '1.17.0'
   registry['_updated'] = date
   if 'ocr' not in registry['_comment']:
     registry['_comment'] += ' ocr = OCR benchmark object (olmocr-hard-20/v2) with quality, quality_ci, category scores (scans/math/tables/columns/blank_page/basics), speed_s_per_page, speed_route, cost_usd_per_page, cost_basis, flowx_latency_s, flowx_mode, measured_at, rankings_snapshot, source, accessed, absent_reason; null metrics mean the source did not measure this model.'

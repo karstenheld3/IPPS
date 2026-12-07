@@ -1,0 +1,3074 @@
+{
+  "registry_version": "1.16.0",
+  "matches": [
+    {
+      "model_id": "gpt-6.2-astra",
+      "enabled": true,
+      "provider": "openai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_engines": {
+        "match": {
+          "name": "OpenAI: GPT-6.2 Astra",
+          "tokens": [
+            "6.2",
+            "astra",
+            "gpt",
+            "openai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "GPT-6.2 Astra",
+        "tokens": [
+          "6.2",
+          "astra",
+          "gpt"
+        ],
+        "vendor": "openai",
+        "vendor_tokens": [
+          "openai"
+        ],
+        "route": "OpenRouter",
+        "quality": "35.2",
+        "quality_ci": "7.0",
+        "scans": "69.0",
+        "math": "0.0",
+        "tables": "0.0",
+        "columns": "71.0",
+        "speed": "",
+        "blank_page": "",
+        "basics": ""
+      }
+    },
+    {
+      "model_id": "gpt-6.2-sol",
+      "enabled": true,
+      "provider": "openai",
+      "status": "available",
+      "flowx_suggest": [
+        {
+          "key": "gpt-6.1-sol",
+          "name": "gpt-6.1-sol",
+          "score": 0.909
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "OpenAI: GPT-6.2 Sol",
+          "tokens": [
+            "6.2",
+            "gpt",
+            "openai",
+            "sol"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "GPT-6.2 Sol",
+        "tokens": [
+          "6.2",
+          "gpt",
+          "sol"
+        ],
+        "vendor": "openai",
+        "vendor_tokens": [
+          "openai"
+        ],
+        "route": "OpenRouter",
+        "quality": "37.5",
+        "quality_ci": "7.5",
+        "scans": "65.0",
+        "math": "13.0",
+        "tables": "0.0",
+        "columns": "71.0",
+        "speed": "",
+        "blank_page": "",
+        "basics": ""
+      }
+    },
+    {
+      "model_id": "gpt-6.2-astra-law",
+      "enabled": false,
+      "provider": "openai",
+      "status": "no_access",
+      "flowx_suggest": [],
+      "openocr_suggest": [
+        {
+          "key": "gpt-6.2-astra",
+          "name": "OpenAI: GPT-6.2 Astra",
+          "score": 0.811
+        },
+        {
+          "key": "gpt-6-astra",
+          "name": "OpenAI: GPT-6 Astra",
+          "score": 0.743
+        },
+        {
+          "key": "gpt-6.2-astra-pro",
+          "name": "OpenAI: GPT-6.2 Astra Pro",
+          "score": 0.732
+        }
+      ]
+    },
+    {
+      "model_id": "gpt-6-cyber",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-6-astra-law",
+      "enabled": false,
+      "provider": "openai",
+      "status": "no_access",
+      "flowx_suggest": [],
+      "openocr_suggest": [
+        {
+          "key": "gpt-6-astra",
+          "name": "OpenAI: GPT-6 Astra",
+          "score": 0.788
+        },
+        {
+          "key": "gpt-6.2-astra",
+          "name": "OpenAI: GPT-6.2 Astra",
+          "score": 0.743
+        },
+        {
+          "key": "gpt-6-astra-pro",
+          "name": "OpenAI: GPT-6 Astra Pro",
+          "score": 0.703
+        }
+      ]
+    },
+    {
+      "model_id": "gpt-6-rosalind",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-rosalind-discovery",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-rosalind-research",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-5-search-api",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-4-turbo-2024-04-09",
+      "enabled": false,
+      "provider": "openai",
+      "status": "legacy",
+      "flowx_suggest": [],
+      "openocr_suggest": [
+        {
+          "key": "gpt-4o",
+          "name": "gpt-4o-2024-08-06",
+          "score": 0.718
+        }
+      ]
+    },
+    {
+      "model_id": "gpt-4-0613",
+      "enabled": false,
+      "provider": "openai",
+      "status": "legacy",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-3.5-turbo",
+      "enabled": false,
+      "provider": "openai",
+      "status": "legacy",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-3.5-turbo-0125",
+      "enabled": false,
+      "provider": "openai",
+      "status": "legacy",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-6.1-sol",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx": {
+        "match": {
+          "name": "gpt-6.1-sol",
+          "latency_s": "8.3",
+          "mode": "minimum thinking",
+          "tokens": [
+            "6.1",
+            "gpt",
+            "sol"
+          ],
+          "vendor_tokens": []
+        }
+      },
+      "openocr_engines": {
+        "match": {
+          "name": "OpenAI: GPT-6.1 Sol",
+          "tokens": [
+            "6.1",
+            "gpt",
+            "openai",
+            "sol"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "GPT-6.1 Sol",
+        "tokens": [
+          "6.1",
+          "gpt",
+          "sol"
+        ],
+        "vendor": "openai",
+        "vendor_tokens": [
+          "openai"
+        ],
+        "route": "OpenRouter",
+        "quality": "42.0",
+        "quality_ci": "8.1",
+        "scans": "65.0",
+        "math": "41.0",
+        "tables": "0.0",
+        "columns": "62.0",
+        "speed": "8.0",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "gpt-6.1-terra",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx": {
+        "match": {
+          "name": "gpt-6.1-terra",
+          "latency_s": "2.9",
+          "mode": "",
+          "tokens": [
+            "6.1",
+            "gpt",
+            "terra"
+          ],
+          "vendor_tokens": []
+        }
+      },
+      "openocr_engines": {
+        "match": {
+          "name": "OpenAI: GPT-6.1 Terra",
+          "tokens": [
+            "6.1",
+            "gpt",
+            "openai",
+            "terra"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "GPT-6.1 Terra",
+        "tokens": [
+          "6.1",
+          "gpt",
+          "terra"
+        ],
+        "vendor": "openai",
+        "vendor_tokens": [
+          "openai"
+        ],
+        "route": "OpenRouter",
+        "quality": "43.4",
+        "quality_ci": "8.0",
+        "scans": "73.0",
+        "math": "29.0",
+        "tables": "0.0",
+        "columns": "71.0",
+        "speed": "5.7",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "gpt-6-sol",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [
+        {
+          "key": "gpt-6.1-sol",
+          "name": "gpt-6.1-sol",
+          "score": 0.9
+        },
+        {
+          "key": "gpt-6-luna",
+          "name": "gpt-6-luna",
+          "score": 0.737
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "OpenAI: GPT-6 Sol",
+          "tokens": [
+            "6",
+            "gpt",
+            "openai",
+            "sol"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "GPT-6 Sol",
+        "tokens": [
+          "6",
+          "gpt",
+          "sol"
+        ],
+        "vendor": "openai",
+        "vendor_tokens": [
+          "openai"
+        ],
+        "route": "OpenRouter",
+        "quality": "28.8",
+        "quality_ci": "6.6",
+        "scans": "69.0",
+        "math": "0.0",
+        "tables": "8.0",
+        "columns": "38.0",
+        "speed": "4.8",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "gpt-6-luna",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx": {
+        "match": {
+          "name": "gpt-6-luna",
+          "latency_s": "2.1",
+          "mode": "",
+          "tokens": [
+            "6",
+            "gpt",
+            "luna"
+          ],
+          "vendor_tokens": []
+        }
+      },
+      "openocr_engines": {
+        "match": {
+          "name": "OpenAI: GPT-6 Luna",
+          "tokens": [
+            "6",
+            "gpt",
+            "luna",
+            "openai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "GPT-6 Luna",
+        "tokens": [
+          "6",
+          "gpt",
+          "luna"
+        ],
+        "vendor": "openai",
+        "vendor_tokens": [
+          "openai"
+        ],
+        "route": "OpenRouter",
+        "quality": "38.2",
+        "quality_ci": "7.7",
+        "scans": "65.0",
+        "math": "16.0",
+        "tables": "24.0",
+        "columns": "48.0",
+        "speed": "7.9",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "gpt-5.5-cyber",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-5.3-codex",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": [
+        {
+          "key": "gpt-5-1-codex",
+          "name": "OpenAI: GPT-5.1-Codex",
+          "score": 0.727
+        }
+      ]
+    },
+    {
+      "model_id": "gpt-6-astra",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_engines": {
+        "match": {
+          "name": "OpenAI: GPT-6 Astra",
+          "tokens": [
+            "6",
+            "astra",
+            "gpt",
+            "openai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      }
+    },
+    {
+      "model_id": "gpt-5.6-sol",
+      "enabled": true,
+      "provider": "openai",
+      "status": "available",
+      "flowx_suggest": [
+        {
+          "key": "gpt-6.1-sol",
+          "name": "gpt-6.1-sol",
+          "score": 0.818
+        }
+      ],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-5.6-terra",
+      "enabled": true,
+      "provider": "openai",
+      "status": "available",
+      "flowx_suggest": [
+        {
+          "key": "gpt-6.1-terra",
+          "name": "gpt-6.1-terra",
+          "score": 0.846
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "OpenAI: GPT-5.6 Terra",
+          "tokens": [
+            "5.6",
+            "gpt",
+            "openai",
+            "terra"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "GPT-5.6 Terra",
+        "tokens": [
+          "5.6",
+          "gpt",
+          "terra"
+        ],
+        "vendor": "openai",
+        "vendor_tokens": [
+          "openai"
+        ],
+        "route": "OpenRouter",
+        "quality": "29.4",
+        "quality_ci": "6.6",
+        "scans": "65.0",
+        "math": "0.0",
+        "tables": "0.0",
+        "columns": "52.0",
+        "speed": "2.6",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "gpt-5.6-luna",
+      "enabled": true,
+      "provider": "openai",
+      "status": "available",
+      "flowx_suggest": [
+        {
+          "key": "gpt-6-luna",
+          "name": "gpt-6-luna",
+          "score": 0.909
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "OpenAI: GPT-5.6 Luna",
+          "tokens": [
+            "5.6",
+            "gpt",
+            "luna",
+            "openai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "GPT-5.6 Luna",
+        "tokens": [
+          "5.6",
+          "gpt",
+          "luna"
+        ],
+        "vendor": "openai",
+        "vendor_tokens": [
+          "openai"
+        ],
+        "route": "OpenRouter",
+        "quality": "64.7",
+        "quality_ci": "8.1",
+        "scans": "73.0",
+        "math": "52.0",
+        "tables": "48.0",
+        "columns": "86.0",
+        "speed": "4.8",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "gpt-5.6-cyber",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-5.5",
+      "enabled": true,
+      "provider": "openai",
+      "status": "available",
+      "flowx_suggest": [
+        {
+          "key": "gpt-5.4",
+          "name": "gpt-5.4",
+          "score": 0.857
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "OpenAI: GPT-5.5",
+          "tokens": [
+            "5.5",
+            "gpt",
+            "openai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "GPT-5.5",
+        "tokens": [
+          "5.5",
+          "gpt"
+        ],
+        "vendor": "openai",
+        "vendor_tokens": [
+          "openai"
+        ],
+        "route": "OpenRouter",
+        "quality": "29.2",
+        "quality_ci": "6.6",
+        "scans": "69.0",
+        "math": "0.0",
+        "tables": "0.0",
+        "columns": "48.0",
+        "speed": "7.6",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "gpt-5.5-pro",
+      "enabled": false,
+      "provider": "openai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": [
+        {
+          "key": "gpt-5.5",
+          "name": "OpenAI: GPT-5.5",
+          "score": 0.72
+        }
+      ]
+    },
+    {
+      "model_id": "gpt-5.4",
+      "enabled": true,
+      "provider": "openai",
+      "status": "available",
+      "flowx": {
+        "match": {
+          "name": "gpt-5.4",
+          "latency_s": "2.6",
+          "mode": "",
+          "tokens": [
+            "5.4",
+            "gpt"
+          ],
+          "vendor_tokens": []
+        }
+      },
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-5.4-pro",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [
+        {
+          "key": "gpt-5.4",
+          "name": "gpt-5.4",
+          "score": 0.778
+        }
+      ],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-5.4-mini",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [
+        {
+          "key": "gpt-5.4",
+          "name": "gpt-5.4",
+          "score": 0.737
+        }
+      ],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-5.4-nano",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [
+        {
+          "key": "gpt-5.4",
+          "name": "gpt-5.4",
+          "score": 0.737
+        }
+      ],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-5.2",
+      "enabled": true,
+      "provider": "openai",
+      "status": "available",
+      "flowx_suggest": [
+        {
+          "key": "gpt-5.4",
+          "name": "gpt-5.4",
+          "score": 0.857
+        }
+      ],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-5.1",
+      "enabled": true,
+      "provider": "openai",
+      "status": "available",
+      "flowx_suggest": [
+        {
+          "key": "gpt-5.4",
+          "name": "gpt-5.4",
+          "score": 0.857
+        }
+      ],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-5",
+      "enabled": false,
+      "provider": "openai",
+      "status": "deprecated",
+      "flowx_suggest": [
+        {
+          "key": "gpt-5.4",
+          "name": "gpt-5.4",
+          "score": 0.833
+        }
+      ],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-5-mini",
+      "enabled": false,
+      "provider": "openai",
+      "status": "deprecated",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-5-nano",
+      "enabled": false,
+      "provider": "openai",
+      "status": "deprecated",
+      "flowx_suggest": [
+        {
+          "key": "gpt-6-luna",
+          "name": "gpt-6-luna",
+          "score": 0.7
+        }
+      ],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-5.2-pro",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-5-pro",
+      "enabled": false,
+      "provider": "openai",
+      "status": "deprecated",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-4.1",
+      "enabled": true,
+      "provider": "openai",
+      "status": "available",
+      "flowx_suggest": [
+        {
+          "key": "gpt-5.4",
+          "name": "gpt-5.4",
+          "score": 0.714
+        }
+      ],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gpt-4.1-mini",
+      "enabled": true,
+      "provider": "openai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_engines": {
+        "match": {
+          "name": "OpenAI: GPT-4.1 Mini",
+          "tokens": [
+            "4.1",
+            "gpt",
+            "mini",
+            "openai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      }
+    },
+    {
+      "model_id": "gpt-4.1-nano",
+      "enabled": true,
+      "provider": "openai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_engines": {
+        "match": {
+          "name": "OpenAI: GPT-4.1 Nano",
+          "tokens": [
+            "4.1",
+            "gpt",
+            "nano",
+            "openai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "GPT-4.1 Nano",
+        "tokens": [
+          "4.1",
+          "gpt",
+          "nano"
+        ],
+        "vendor": "openai",
+        "vendor_tokens": [
+          "openai"
+        ],
+        "route": "OpenRouter",
+        "quality": "43.5",
+        "quality_ci": "7.9",
+        "scans": "58.0",
+        "math": "22.0",
+        "tables": "28.0",
+        "columns": "67.0",
+        "speed": "2.3",
+        "blank_page": "100.0",
+        "basics": "98.0"
+      }
+    },
+    {
+      "model_id": "gpt-4o",
+      "enabled": true,
+      "provider": "openai",
+      "status": "available",
+      "flowx_suggest": [
+        {
+          "key": "gpt-5.4",
+          "name": "gpt-5.4",
+          "score": 0.769
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "gpt-4o-2024-08-06",
+          "tokens": [
+            "06",
+            "08",
+            "2024",
+            "4o",
+            "gpt"
+          ],
+          "vendor": "openai",
+          "vendor_tokens": [
+            "openai"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "GPT 4o (2024-08-06)",
+        "tokens": [
+          "06",
+          "08",
+          "2024",
+          "4o",
+          "gpt"
+        ],
+        "vendor": "",
+        "vendor_tokens": [],
+        "route": "OpenAI",
+        "quality": "36.3",
+        "quality_ci": "7.5",
+        "scans": "77.0",
+        "math": "16.0",
+        "tables": "0.0",
+        "columns": "52.0",
+        "speed": "2.8",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "gpt-4o-mini",
+      "enabled": true,
+      "provider": "openai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_engines": {
+        "match": {
+          "name": "OpenAI: GPT-4o-mini",
+          "tokens": [
+            "4o",
+            "gpt",
+            "mini",
+            "openai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      }
+    },
+    {
+      "model_id": "gpt-4o-2024-05-13",
+      "enabled": false,
+      "provider": "openai",
+      "status": "legacy",
+      "flowx_suggest": [],
+      "openocr_suggest": [
+        {
+          "key": "gpt-4o",
+          "name": "gpt-4o-2024-08-06",
+          "score": 0.824
+        },
+        {
+          "key": "gpt-4o-2024-11-20",
+          "name": "gpt-4o-2024-11-20",
+          "score": 0.765
+        },
+        {
+          "key": "gpt-4-1",
+          "name": "gpt-4.1-2025-04-14",
+          "score": 0.743
+        }
+      ]
+    },
+    {
+      "model_id": "o1",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "o1-pro",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "o1-mini",
+      "enabled": false,
+      "provider": "openai",
+      "status": "no_access",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "o3",
+      "enabled": false,
+      "provider": "openai",
+      "status": "deprecated",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "o3-pro",
+      "enabled": false,
+      "provider": "openai",
+      "status": "deprecated",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "o3-mini",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "o3-deep-research",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "o4-mini",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "o4-mini-deep-research",
+      "enabled": false,
+      "provider": "openai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "claude-fable-5-2",
+      "enabled": true,
+      "provider": "anthropic",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": [
+        {
+          "key": "claude-fable-5.1",
+          "name": "Anthropic: Claude Fable 5.1",
+          "score": 0.714
+        },
+        {
+          "key": "claude-fable-5",
+          "name": "Anthropic: Claude Fable 5",
+          "score": 0.7
+        }
+      ]
+    },
+    {
+      "model_id": "claude-mythos-5-2",
+      "enabled": false,
+      "provider": "anthropic",
+      "status": "no_access",
+      "flowx_suggest": [
+        {
+          "key": "claude-opus-5-5",
+          "name": "claude-opus-5-5",
+          "score": 0.733
+        }
+      ],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "enabled": false,
+      "provider": "anthropic",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_engines": {
+        "match": {
+          "name": "Anthropic: Claude Fable 5.1",
+          "tokens": [
+            "5.1",
+            "anthropic",
+            "claude",
+            "fable"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      }
+    },
+    {
+      "model_id": "claude-mythos-5-1",
+      "enabled": false,
+      "provider": "anthropic",
+      "status": "no_access",
+      "flowx_suggest": [
+        {
+          "key": "claude-opus-5-5",
+          "name": "claude-opus-5-5",
+          "score": 0.733
+        }
+      ],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "enabled": false,
+      "provider": "anthropic",
+      "status": "untested",
+      "flowx": {
+        "match": {
+          "name": "claude-opus-5-5",
+          "latency_s": "2.6",
+          "mode": "minimum thinking",
+          "tokens": [
+            "5",
+            "claude",
+            "opus"
+          ],
+          "vendor_tokens": []
+        }
+      },
+      "openocr_engines": {
+        "match": {
+          "name": "Anthropic: Claude Opus 5.5",
+          "tokens": [
+            "5.5",
+            "anthropic",
+            "claude",
+            "opus"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Claude Opus 5.5",
+        "tokens": [
+          "5.5",
+          "claude",
+          "opus"
+        ],
+        "vendor": "anthropic",
+        "vendor_tokens": [
+          "anthropic"
+        ],
+        "route": "OpenRouter",
+        "quality": "55.6",
+        "quality_ci": "8.0",
+        "scans": "62.0",
+        "math": "0.0",
+        "tables": "80.0",
+        "columns": "81.0",
+        "speed": "4.8",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "enabled": false,
+      "provider": "anthropic",
+      "status": "untested",
+      "flowx": {
+        "match": {
+          "name": "claude-sonnet-5-5",
+          "latency_s": "2.2",
+          "mode": "",
+          "tokens": [
+            "5",
+            "claude",
+            "sonnet"
+          ],
+          "vendor_tokens": []
+        }
+      },
+      "openocr_engines": {
+        "match": {
+          "name": "Anthropic: Claude Sonnet 5",
+          "tokens": [
+            "5",
+            "anthropic",
+            "claude",
+            "sonnet"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Claude Sonnet 5.5",
+        "tokens": [
+          "5.5",
+          "claude",
+          "sonnet"
+        ],
+        "vendor": "anthropic",
+        "vendor_tokens": [
+          "anthropic"
+        ],
+        "route": "OpenRouter",
+        "quality": "48.4",
+        "quality_ci": "7.7",
+        "scans": "65.0",
+        "math": "0.0",
+        "tables": "52.0",
+        "columns": "76.0",
+        "speed": "5.2",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "enabled": false,
+      "provider": "anthropic",
+      "status": "untested",
+      "flowx": {
+        "match": {
+          "name": "claude-haiku-5-5",
+          "latency_s": "1.4",
+          "mode": "",
+          "tokens": [
+            "5",
+            "claude",
+            "haiku"
+          ],
+          "vendor_tokens": []
+        }
+      },
+      "openocr_engines": {
+        "match": {
+          "name": "Anthropic: Claude Haiku 5.5",
+          "tokens": [
+            "5.5",
+            "anthropic",
+            "claude",
+            "haiku"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Claude Haiku 5.5",
+        "tokens": [
+          "5.5",
+          "claude",
+          "haiku"
+        ],
+        "vendor": "anthropic",
+        "vendor_tokens": [
+          "anthropic"
+        ],
+        "route": "OpenRouter",
+        "quality": "54.4",
+        "quality_ci": "8.0",
+        "scans": "69.0",
+        "math": "0.0",
+        "tables": "72.0",
+        "columns": "76.0",
+        "speed": "3.6",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "claude-fable-5",
+      "enabled": false,
+      "provider": "anthropic",
+      "status": "untested",
+      "flowx_suggest": [
+        {
+          "key": "claude-haiku-5-5",
+          "name": "claude-haiku-5-5",
+          "score": 0.714
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "Anthropic: Claude Fable 5",
+          "tokens": [
+            "5",
+            "anthropic",
+            "claude",
+            "fable"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Claude Fable 5",
+        "tokens": [
+          "5",
+          "claude",
+          "fable"
+        ],
+        "vendor": "anthropic",
+        "vendor_tokens": [
+          "anthropic"
+        ],
+        "route": "OpenRouter",
+        "quality": "50.8",
+        "quality_ci": "7.9",
+        "scans": "69.0",
+        "math": "0.0",
+        "tables": "72.0",
+        "columns": "62.0",
+        "speed": "6.8",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "claude-mythos-5",
+      "enabled": false,
+      "provider": "anthropic",
+      "status": "no_access",
+      "flowx_suggest": [
+        {
+          "key": "claude-opus-5-5",
+          "name": "claude-opus-5-5",
+          "score": 0.786
+        }
+      ],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "claude-opus-5",
+      "enabled": false,
+      "provider": "anthropic",
+      "status": "untested",
+      "flowx": {
+        "match": {
+          "name": "claude-opus-5-5",
+          "latency_s": "2.6",
+          "mode": "minimum thinking",
+          "tokens": [
+            "5",
+            "claude",
+            "opus"
+          ],
+          "vendor_tokens": []
+        }
+      },
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "claude-sonnet-5",
+      "enabled": false,
+      "provider": "anthropic",
+      "status": "untested",
+      "flowx": {
+        "match": {
+          "name": "claude-sonnet-5-5",
+          "latency_s": "2.2",
+          "mode": "",
+          "tokens": [
+            "5",
+            "claude",
+            "sonnet"
+          ],
+          "vendor_tokens": []
+        }
+      },
+      "openocr_engines": {
+        "match": {
+          "name": "Anthropic: Claude Sonnet 5",
+          "tokens": [
+            "5",
+            "anthropic",
+            "claude",
+            "sonnet"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Claude Sonnet 5",
+        "tokens": [
+          "5",
+          "claude",
+          "sonnet"
+        ],
+        "vendor": "anthropic",
+        "vendor_tokens": [
+          "anthropic"
+        ],
+        "route": "OpenRouter",
+        "quality": "47.4",
+        "quality_ci": "7.7",
+        "scans": "69.0",
+        "math": "0.0",
+        "tables": "44.0",
+        "columns": "76.0",
+        "speed": "4.6",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "claude-opus-4-8",
+      "enabled": false,
+      "provider": "anthropic",
+      "status": "untested",
+      "flowx_suggest": [
+        {
+          "key": "claude-opus-5-5",
+          "name": "claude-opus-5-5",
+          "score": 0.857
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "Anthropic: Claude Opus 4.8",
+          "tokens": [
+            "4.8",
+            "anthropic",
+            "claude",
+            "opus"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      }
+    },
+    {
+      "model_id": "claude-opus-4-7",
+      "enabled": false,
+      "provider": "anthropic",
+      "status": "untested",
+      "flowx_suggest": [
+        {
+          "key": "claude-opus-5-5",
+          "name": "claude-opus-5-5",
+          "score": 0.857
+        }
+      ],
+      "openocr_suggest": [
+        {
+          "key": "claude-opus-4.8",
+          "name": "Anthropic: Claude Opus 4.8",
+          "score": 0.7
+        },
+        {
+          "key": "claude-opus-4-6",
+          "name": "Anthropic: Claude Opus 4.6",
+          "score": 0.7
+        },
+        {
+          "key": "claude-opus-4-5",
+          "name": "Anthropic: Claude Opus 4.5",
+          "score": 0.7
+        }
+      ]
+    },
+    {
+      "model_id": "claude-opus-4-6",
+      "enabled": false,
+      "provider": "anthropic",
+      "status": "untested",
+      "flowx_suggest": [
+        {
+          "key": "claude-opus-5-5",
+          "name": "claude-opus-5-5",
+          "score": 0.857
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "Anthropic: Claude Opus 4.6",
+          "tokens": [
+            "4.6",
+            "anthropic",
+            "claude",
+            "opus"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Claude Opus 4.6",
+        "tokens": [
+          "4.6",
+          "claude",
+          "opus"
+        ],
+        "vendor": "anthropic",
+        "vendor_tokens": [
+          "anthropic"
+        ],
+        "route": "OpenRouter",
+        "quality": "63.4",
+        "quality_ci": "8.1",
+        "scans": "65.0",
+        "math": "46.0",
+        "tables": "80.0",
+        "columns": "62.0",
+        "speed": "6.1",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-4-6",
+      "enabled": false,
+      "provider": "anthropic",
+      "status": "untested",
+      "flowx_suggest": [
+        {
+          "key": "claude-sonnet-5-5",
+          "name": "claude-sonnet-5-5",
+          "score": 0.875
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "Anthropic: Claude Sonnet 4.6",
+          "tokens": [
+            "4.6",
+            "anthropic",
+            "claude",
+            "sonnet"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Claude Sonnet 4.6",
+        "tokens": [
+          "4.6",
+          "claude",
+          "sonnet"
+        ],
+        "vendor": "anthropic",
+        "vendor_tokens": [
+          "anthropic"
+        ],
+        "route": "OpenRouter",
+        "quality": "54.1",
+        "quality_ci": "8.2",
+        "scans": "73.0",
+        "math": "17.0",
+        "tables": "64.0",
+        "columns": "62.0",
+        "speed": "5.2",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "claude-opus-4-5-20251101",
+      "enabled": true,
+      "provider": "anthropic",
+      "status": "available",
+      "flowx_suggest": [
+        {
+          "key": "claude-opus-5-5",
+          "name": "claude-opus-5-5",
+          "score": 0.929
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "Anthropic: Claude Opus 4.5",
+          "tokens": [
+            "4.5",
+            "anthropic",
+            "claude",
+            "opus"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Claude Opus 4.5",
+        "tokens": [
+          "4.5",
+          "claude",
+          "opus"
+        ],
+        "vendor": "anthropic",
+        "vendor_tokens": [
+          "anthropic"
+        ],
+        "route": "OpenRouter",
+        "quality": "67.5",
+        "quality_ci": "7.5",
+        "scans": "58.0",
+        "math": "78.0",
+        "tables": "72.0",
+        "columns": "62.0",
+        "speed": "5.6",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "claude-sonnet-4-5-20250929",
+      "enabled": false,
+      "provider": "anthropic",
+      "status": "deprecated",
+      "flowx_suggest": [
+        {
+          "key": "claude-sonnet-5-5",
+          "name": "claude-sonnet-5-5",
+          "score": 0.938
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "Claude Sonnet 4.5",
+          "tokens": [
+            "4.5",
+            "claude",
+            "sonnet"
+          ],
+          "vendor": "anthropic",
+          "vendor_tokens": [
+            "anthropic"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Claude Sonnet 4.5",
+        "tokens": [
+          "4.5",
+          "claude",
+          "sonnet"
+        ],
+        "vendor": "",
+        "vendor_tokens": [],
+        "route": "Anthropic",
+        "quality": "61.1",
+        "quality_ci": "8.3",
+        "scans": "69.0",
+        "math": "30.0",
+        "tables": "64.0",
+        "columns": "81.0",
+        "speed": "5.7",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "claude-haiku-4-5-20251001",
+      "enabled": true,
+      "provider": "anthropic",
+      "status": "available",
+      "flowx_suggest": [
+        {
+          "key": "claude-haiku-5-5",
+          "name": "claude-haiku-5-5",
+          "score": 0.933
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "Anthropic: Claude Haiku 4.5",
+          "tokens": [
+            "4.5",
+            "anthropic",
+            "claude",
+            "haiku"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Claude Haiku 4.5",
+        "tokens": [
+          "4.5",
+          "claude",
+          "haiku"
+        ],
+        "vendor": "anthropic",
+        "vendor_tokens": [
+          "anthropic"
+        ],
+        "route": "OpenRouter",
+        "quality": "42.6",
+        "quality_ci": "7.9",
+        "scans": "69.0",
+        "math": "22.0",
+        "tables": "32.0",
+        "columns": "48.0",
+        "speed": "3.4",
+        "blank_page": "100.0",
+        "basics": "98.0"
+      }
+    },
+    {
+      "model_id": "claude-3-5-sonnet-20241022",
+      "enabled": false,
+      "provider": "anthropic",
+      "status": "deprecated",
+      "flowx_suggest": [
+        {
+          "key": "claude-sonnet-5-5",
+          "name": "claude-sonnet-5-5",
+          "score": 0.938
+        }
+      ],
+      "openocr_suggest": [
+        {
+          "key": "claude-sonnet",
+          "name": "Claude Sonnet 4.5",
+          "score": 0.941
+        },
+        {
+          "key": "claude-sonnet-5.5",
+          "name": "Anthropic: Claude Sonnet 5.5",
+          "score": 0.727
+        },
+        {
+          "key": "claude-sonnet-4-5",
+          "name": "Anthropic: Claude Sonnet 4.5",
+          "score": 0.727
+        }
+      ]
+    },
+    {
+      "model_id": "gemini-4-carbon",
+      "enabled": false,
+      "provider": "google",
+      "status": "no_access",
+      "flowx_suggest": [
+        {
+          "key": "gemini-4-argon",
+          "name": "gemini-4-argon",
+          "score": 0.897
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "Google: Gemini 4 Carbon",
+          "tokens": [
+            "4",
+            "carbon",
+            "gemini",
+            "google"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Gemini 4 Carbon",
+        "tokens": [
+          "4",
+          "carbon",
+          "gemini"
+        ],
+        "vendor": "",
+        "vendor_tokens": [],
+        "route": "Google",
+        "quality": "52.6",
+        "quality_ci": "8.1",
+        "scans": "65.0",
+        "math": "77.0",
+        "tables": "16.0",
+        "columns": "52.0",
+        "speed": "15.9",
+        "blank_page": "",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "gemini-4-argon",
+      "enabled": false,
+      "provider": "google",
+      "status": "no_access",
+      "flowx": {
+        "match": {
+          "name": "gemini-4-argon",
+          "latency_s": "7.5",
+          "mode": "minimum thinking",
+          "tokens": [
+            "4",
+            "argon",
+            "gemini"
+          ],
+          "vendor_tokens": []
+        }
+      },
+      "openocr_engines": {
+        "match": {
+          "name": "Google: Gemini 4 Argon",
+          "tokens": [
+            "4",
+            "argon",
+            "gemini",
+            "google"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Gemini 4 Argon",
+        "tokens": [
+          "4",
+          "argon",
+          "gemini"
+        ],
+        "vendor": "google",
+        "vendor_tokens": [
+          "google"
+        ],
+        "route": "OpenRouter",
+        "quality": "68.1",
+        "quality_ci": "7.4",
+        "scans": "65.0",
+        "math": "80.0",
+        "tables": "56.0",
+        "columns": "71.0",
+        "speed": "3.5",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "gemini-3.8-flash",
+      "enabled": true,
+      "provider": "google",
+      "status": "available",
+      "flowx": {
+        "match": {
+          "name": "gemini-3.8-flash",
+          "latency_s": "3.8",
+          "mode": "",
+          "tokens": [
+            "3.8",
+            "flash",
+            "gemini"
+          ],
+          "vendor_tokens": []
+        }
+      },
+      "openocr_engines": {
+        "match": {
+          "name": "Google: Gemini 3.8 Flash",
+          "tokens": [
+            "3.8",
+            "flash",
+            "gemini",
+            "google"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Gemini 3.8 Flash",
+        "tokens": [
+          "3.8",
+          "flash",
+          "gemini"
+        ],
+        "vendor": "",
+        "vendor_tokens": [],
+        "route": "Google",
+        "quality": "64.6",
+        "quality_ci": "7.7",
+        "scans": "65.0",
+        "math": "77.0",
+        "tables": "64.0",
+        "columns": "52.0",
+        "speed": "5.1",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "gemini-3.6-flash",
+      "enabled": true,
+      "provider": "google",
+      "status": "available",
+      "flowx_suggest": [
+        {
+          "key": "gemini-3.8-flash",
+          "name": "gemini-3.8-flash",
+          "score": 0.938
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "Google: Gemini 3.6 Flash",
+          "tokens": [
+            "3.6",
+            "flash",
+            "gemini",
+            "google"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Gemini 3.6 Flash",
+        "tokens": [
+          "3.6",
+          "flash",
+          "gemini"
+        ],
+        "vendor": "",
+        "vendor_tokens": [],
+        "route": "Google",
+        "quality": "56.5",
+        "quality_ci": "8.3",
+        "scans": "69.0",
+        "math": "42.0",
+        "tables": "48.0",
+        "columns": "67.0",
+        "speed": "4.1",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "gemini-3.5-flash-lite",
+      "enabled": true,
+      "provider": "google",
+      "status": "available",
+      "flowx_suggest": [
+        {
+          "key": "gemini-3.8-flash",
+          "name": "gemini-3.8-flash",
+          "score": 0.811
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "Google: Gemini 3.5 Flash-Lite",
+          "tokens": [
+            "3.5",
+            "flash",
+            "gemini",
+            "google",
+            "lite"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Gemini 3.5 Flash-Lite",
+        "tokens": [
+          "3.5",
+          "flash",
+          "gemini",
+          "lite"
+        ],
+        "vendor": "google",
+        "vendor_tokens": [
+          "google"
+        ],
+        "route": "OpenRouter",
+        "quality": "56.9",
+        "quality_ci": "8.2",
+        "scans": "69.0",
+        "math": "57.0",
+        "tables": "16.0",
+        "columns": "86.0",
+        "speed": "1.7",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "gemini-3.1-flash-lite",
+      "enabled": true,
+      "provider": "google",
+      "status": "available",
+      "flowx_suggest": [
+        {
+          "key": "gemini-3.8-flash",
+          "name": "gemini-3.8-flash",
+          "score": 0.811
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "Google: Gemini 3.1 Flash Lite",
+          "tokens": [
+            "3.1",
+            "flash",
+            "gemini",
+            "google",
+            "lite"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Gemini 3.1 Flash Lite",
+        "tokens": [
+          "3.1",
+          "flash",
+          "gemini",
+          "lite"
+        ],
+        "vendor": "",
+        "vendor_tokens": [],
+        "route": "Google",
+        "quality": "45.7",
+        "quality_ci": "8.3",
+        "scans": "65.0",
+        "math": "28.0",
+        "tables": "64.0",
+        "columns": "86.0",
+        "speed": "1.2",
+        "blank_page": "0.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "gemini-3.1-pro-preview",
+      "enabled": false,
+      "provider": "google",
+      "status": "no_access",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gemini-3-flash-preview",
+      "enabled": true,
+      "provider": "google",
+      "status": "available",
+      "flowx_suggest": [
+        {
+          "key": "gemini-3.8-flash",
+          "name": "gemini-3.8-flash",
+          "score": 0.737
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "Google: Gemini 3 Flash Preview",
+          "tokens": [
+            "3",
+            "flash",
+            "gemini",
+            "google",
+            "preview"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Gemini 3 Flash Preview",
+        "tokens": [
+          "3",
+          "flash",
+          "gemini",
+          "preview"
+        ],
+        "vendor": "google",
+        "vendor_tokens": [
+          "google"
+        ],
+        "route": "OpenRouter",
+        "quality": "63.6",
+        "quality_ci": "7.7",
+        "scans": "65.0",
+        "math": "78.0",
+        "tables": "44.0",
+        "columns": "67.0",
+        "speed": "2.7",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "gemini-2.5-pro",
+      "enabled": false,
+      "provider": "google",
+      "status": "legacy",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "gemini-2.5-flash",
+      "enabled": false,
+      "provider": "google",
+      "status": "legacy",
+      "flowx_suggest": [
+        {
+          "key": "gemini-3.8-flash",
+          "name": "gemini-3.8-flash",
+          "score": 0.875
+        }
+      ],
+      "openocr_suggest": [
+        {
+          "key": "gemini-3.5-flash",
+          "name": "Google: Gemini 3.5 Flash",
+          "score": 0.769
+        },
+        {
+          "key": "gemini-2-5-flash-lite",
+          "name": "Google: Gemini 2.5 Flash Lite",
+          "score": 0.727
+        },
+        {
+          "key": "gemini-3.8-flash",
+          "name": "Google: Gemini 3.8 Flash",
+          "score": 0.718
+        }
+      ]
+    },
+    {
+      "model_id": "gemini-2.5-flash-lite",
+      "enabled": false,
+      "provider": "google",
+      "status": "legacy",
+      "flowx_suggest": [
+        {
+          "key": "gemini-3.8-flash",
+          "name": "gemini-3.8-flash",
+          "score": 0.757
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "Google: Gemini 2.5 Flash Lite",
+          "tokens": [
+            "2.5",
+            "flash",
+            "gemini",
+            "google",
+            "lite"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Gemini 2.5 Flash-Lite",
+        "tokens": [
+          "2.5",
+          "flash",
+          "gemini",
+          "lite"
+        ],
+        "vendor": "",
+        "vendor_tokens": [],
+        "route": "Google",
+        "quality": "29.9",
+        "quality_ci": "7.2",
+        "scans": "65.0",
+        "math": "16.0",
+        "tables": "0.0",
+        "columns": "38.0",
+        "speed": "1.7",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "glm-4-32b-0414-128k",
+      "enabled": false,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "glm-4.5-air",
+      "enabled": false,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "glm-4.6v-flash",
+      "enabled": false,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "glm-4.6v-flashx",
+      "enabled": false,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": [
+        {
+          "key": "glm-5.3-flashx",
+          "name": "Z.ai: GLM 5.3 FlashX",
+          "score": 0.706
+        }
+      ]
+    },
+    {
+      "model_id": "glm-ocr",
+      "enabled": false,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "glm-5.3-flashx",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_engines": {
+        "match": {
+          "name": "Z.ai: GLM 5.3 FlashX",
+          "tokens": [
+            "5.3",
+            "flashx",
+            "glm",
+            "z.ai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "GLM 5.3 FlashX",
+        "tokens": [
+          "5.3",
+          "flashx",
+          "glm"
+        ],
+        "vendor": "z.ai",
+        "vendor_tokens": [
+          "z.ai"
+        ],
+        "route": "OpenRouter",
+        "quality": "48.9",
+        "quality_ci": "7.8",
+        "scans": "77.0",
+        "math": "0.0",
+        "tables": "52.0",
+        "columns": "67.0",
+        "speed": "3.4",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "glm-5.3-flashx-legal",
+      "enabled": false,
+      "provider": "zai",
+      "status": "no_access",
+      "flowx_suggest": [],
+      "openocr_engines": {
+        "match": {
+          "name": "Z.ai: GLM 5.3 FlashX Legal",
+          "tokens": [
+            "5.3",
+            "flashx",
+            "glm",
+            "legal",
+            "z.ai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "GLM 5.3 FlashX Legal",
+        "tokens": [
+          "5.3",
+          "flashx",
+          "glm",
+          "legal"
+        ],
+        "vendor": "z.ai",
+        "vendor_tokens": [
+          "z.ai"
+        ],
+        "route": "OpenRouter",
+        "quality": "54.0",
+        "quality_ci": "8.2",
+        "scans": "77.0",
+        "math": "20.0",
+        "tables": "52.0",
+        "columns": "67.0",
+        "speed": "3.6",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "glm-5.3",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "glm-5.3-flash",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_engines": {
+        "match": {
+          "name": "Z.ai: GLM 5.3 Flash",
+          "tokens": [
+            "5.3",
+            "flash",
+            "glm",
+            "z.ai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "GLM 5.3 Flash",
+        "tokens": [
+          "5.3",
+          "flash",
+          "glm"
+        ],
+        "vendor": "z.ai",
+        "vendor_tokens": [
+          "z.ai"
+        ],
+        "route": "OpenRouter",
+        "quality": "55.0",
+        "quality_ci": "8.0",
+        "scans": "62.0",
+        "math": "0.0",
+        "tables": "68.0",
+        "columns": "90.0",
+        "speed": "6.9",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "glm-5.2",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "glm-5.1",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "glm-5",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "glm-4.7",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "glm-4.7-flashx",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": [
+        {
+          "key": "glm-5.3-flashx",
+          "name": "Z.ai: GLM 5.3 FlashX",
+          "score": 0.727
+        }
+      ]
+    },
+    {
+      "model_id": "glm-4.7-flash",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": [
+        {
+          "key": "glm-5.3-flash",
+          "name": "Z.ai: GLM 5.3 Flash",
+          "score": 0.71
+        }
+      ]
+    },
+    {
+      "model_id": "glm-4.6",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "glm-4.6v",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "glm-4.5v",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "glm-4.5-x",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "glm-4.5-flash",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": [
+        {
+          "key": "glm-5.3-flash",
+          "name": "Z.ai: GLM 5.3 Flash",
+          "score": 0.71
+        }
+      ]
+    },
+    {
+      "model_id": "glm-4.5-airx",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "glm-4.5",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "glm-4-air",
+      "enabled": true,
+      "provider": "zai",
+      "status": "available",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "grok-4.20-multi-agent",
+      "enabled": false,
+      "provider": "xai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "grok-4.7",
+      "enabled": false,
+      "provider": "xai",
+      "status": "untested",
+      "flowx": {
+        "match": {
+          "name": "grok-4.7",
+          "latency_s": "7.4",
+          "mode": "minimum thinking",
+          "tokens": [
+            "4.7",
+            "grok"
+          ],
+          "vendor_tokens": []
+        }
+      },
+      "openocr_engines": {
+        "match": {
+          "name": "SpaceXAI: Grok 4.7",
+          "tokens": [
+            "4.7",
+            "grok",
+            "spacexai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Grok 4.7",
+        "tokens": [
+          "4.7",
+          "grok"
+        ],
+        "vendor": "spacexai",
+        "vendor_tokens": [
+          "spacexai"
+        ],
+        "route": "OpenRouter",
+        "quality": "46.6",
+        "quality_ci": "8.0",
+        "scans": "69.0",
+        "math": "19.0",
+        "tables": "8.0",
+        "columns": "90.0",
+        "speed": "10.9",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "grok-4.6",
+      "enabled": false,
+      "provider": "xai",
+      "status": "untested",
+      "flowx_suggest": [
+        {
+          "key": "grok-4.7",
+          "name": "grok-4.7",
+          "score": 0.875
+        },
+        {
+          "key": "grok-4.3",
+          "name": "grok-4.3",
+          "score": 0.875
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "SpaceXAI: Grok 4.6",
+          "tokens": [
+            "4.6",
+            "grok",
+            "spacexai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Grok 4.6",
+        "tokens": [
+          "4.6",
+          "grok"
+        ],
+        "vendor": "spacexai",
+        "vendor_tokens": [
+          "spacexai"
+        ],
+        "route": "OpenRouter",
+        "quality": "36.1",
+        "quality_ci": "7.8",
+        "scans": "69.0",
+        "math": "19.0",
+        "tables": "0.0",
+        "columns": "76.0",
+        "speed": "4.0",
+        "blank_page": "67.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "grok-4.5",
+      "enabled": false,
+      "provider": "xai",
+      "status": "untested",
+      "flowx_suggest": [
+        {
+          "key": "grok-4.7",
+          "name": "grok-4.7",
+          "score": 0.875
+        },
+        {
+          "key": "grok-4.3",
+          "name": "grok-4.3",
+          "score": 0.875
+        }
+      ],
+      "openocr_engines": {
+        "match": {
+          "name": "xAI: Grok 4.5",
+          "tokens": [
+            "4.5",
+            "grok",
+            "xai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Grok 4.5",
+        "tokens": [
+          "4.5",
+          "grok"
+        ],
+        "vendor": "xai",
+        "vendor_tokens": [
+          "xai"
+        ],
+        "route": "OpenRouter",
+        "quality": "56.5",
+        "quality_ci": "8.2",
+        "scans": "73.0",
+        "math": "54.0",
+        "tables": "28.0",
+        "columns": "71.0",
+        "speed": "5.3",
+        "blank_page": "100.0",
+        "basics": "99.0"
+      }
+    },
+    {
+      "model_id": "grok-4.3",
+      "enabled": false,
+      "provider": "xai",
+      "status": "untested",
+      "flowx": {
+        "match": {
+          "name": "grok-4.3",
+          "latency_s": "10.4",
+          "mode": "minimum thinking",
+          "tokens": [
+            "4.3",
+            "grok"
+          ],
+          "vendor_tokens": []
+        }
+      },
+      "openocr_engines": {
+        "match": {
+          "name": "xAI: Grok 4.3",
+          "tokens": [
+            "4.3",
+            "grok",
+            "xai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "Grok 4.3",
+        "tokens": [
+          "4.3",
+          "grok"
+        ],
+        "vendor": "xai",
+        "vendor_tokens": [
+          "xai"
+        ],
+        "route": "OpenRouter",
+        "quality": "54.3",
+        "quality_ci": "8.1",
+        "scans": "69.0",
+        "math": "12.0",
+        "tables": "60.0",
+        "columns": "76.0",
+        "speed": "4.7",
+        "blank_page": "100.0",
+        "basics": "97.0"
+      }
+    },
+    {
+      "model_id": "grok-build-0.1",
+      "enabled": false,
+      "provider": "xai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "grok-4.20-multi-agent-0309",
+      "enabled": false,
+      "provider": "xai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "grok-4.20-0309-reasoning",
+      "enabled": false,
+      "provider": "xai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "grok-4.20-0309-non-reasoning",
+      "enabled": false,
+      "provider": "xai",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "deepseek-flash",
+      "enabled": false,
+      "provider": "deepseek",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_engines": {
+        "match": {
+          "name": "DeepSeek: DeepSeek V4.1 Flash",
+          "tokens": [
+            "deepseek",
+            "flash",
+            "v4.1"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      },
+      "openocr_rankings": {
+        "name": "DeepSeek V4.1 Flash",
+        "tokens": [
+          "deepseek",
+          "flash",
+          "v4.1"
+        ],
+        "vendor": "deepseek",
+        "vendor_tokens": [
+          "deepseek"
+        ],
+        "route": "OpenRouter",
+        "quality": "52.0",
+        "quality_ci": "8.1",
+        "scans": "69.0",
+        "math": "13.0",
+        "tables": "40.0",
+        "columns": "86.0",
+        "speed": "5.7",
+        "blank_page": "100.0",
+        "basics": "98.0"
+      }
+    },
+    {
+      "model_id": "deepseek-v4-flash",
+      "enabled": false,
+      "provider": "deepseek",
+      "status": "legacy",
+      "flowx_suggest": [],
+      "openocr_suggest": [
+        {
+          "key": "deepseek-v4.1-flash",
+          "name": "DeepSeek: DeepSeek V4.1 Flash",
+          "score": 0.944
+        },
+        {
+          "key": "deepseek-v4.1-flash-1017",
+          "name": "DeepSeek: DeepSeek V4.1 Flash 1017",
+          "score": 0.829
+        },
+        {
+          "key": "deepseek-v4.1-flash-1017:tee",
+          "name": "DeepSeek: DeepSeek V4.1 Flash 1017 (TEE)",
+          "score": 0.756
+        }
+      ]
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "enabled": false,
+      "provider": "deepseek",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": [
+        {
+          "key": "deepseek-v4.1-flash",
+          "name": "DeepSeek: DeepSeek V4.1 Flash",
+          "score": 0.706
+        }
+      ]
+    },
+    {
+      "model_id": "kimi-k3.1-pro-highspeed",
+      "enabled": false,
+      "provider": "moonshot",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "kimi-k3.1-pro",
+      "enabled": false,
+      "provider": "moonshot",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_suggest": [
+        {
+          "key": "kimi-k3",
+          "name": "Kimi K3 (Fireworks)",
+          "score": 0.7
+        }
+      ]
+    },
+    {
+      "model_id": "kimi-k3",
+      "enabled": false,
+      "provider": "moonshot",
+      "status": "untested",
+      "flowx_suggest": [],
+      "openocr_engines": {
+        "match": {
+          "name": "Kimi K3 (Fireworks)",
+          "tokens": [
+            "fireworks",
+            "k3",
+            "kimi"
+          ],
+          "vendor": "fireworks",
+          "vendor_tokens": [
+            "fireworks"
+          ]
+        }
+      }
+    },
+    {
+      "model_id": "kimi-k2.7-code-highspeed",
+      "enabled": false,
+      "provider": "moonshot",
+      "status": "deprecated",
+      "flowx_suggest": [],
+      "openocr_suggest": []
+    },
+    {
+      "model_id": "kimi-k2.7-code",
+      "enabled": false,
+      "provider": "moonshot",
+      "status": "deprecated",
+      "flowx_suggest": [],
+      "openocr_engines": {
+        "match": {
+          "name": "MoonshotAI: Kimi K2.7 Code",
+          "tokens": [
+            "code",
+            "k2.7",
+            "kimi",
+            "moonshotai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      }
+    },
+    {
+      "model_id": "kimi-k2.7",
+      "enabled": false,
+      "provider": "moonshot",
+      "status": "deprecated",
+      "flowx_suggest": [],
+      "openocr_suggest": [
+        {
+          "key": "kimi-k3",
+          "name": "Kimi K3 (Fireworks)",
+          "score": 0.75
+        }
+      ]
+    },
+    {
+      "model_id": "kimi-k2.6",
+      "enabled": false,
+      "provider": "moonshot",
+      "status": "deprecated",
+      "flowx_suggest": [],
+      "openocr_engines": {
+        "match": {
+          "name": "MoonshotAI: Kimi K2.6",
+          "tokens": [
+            "k2.6",
+            "kimi",
+            "moonshotai"
+          ],
+          "vendor": "openrouter",
+          "vendor_tokens": [
+            "openrouter"
+          ]
+        }
+      }
+    }
+  ],
+  "unmatched_enabled": [
+    "gpt-5.6-sol",
+    "gpt-5.2",
+    "gpt-5.1",
+    "gpt-4.1",
+    "claude-fable-5-2",
+    "glm-5.3",
+    "glm-5.2",
+    "glm-5.1",
+    "glm-5",
+    "glm-4.7",
+    "glm-4.7-flashx",
+    "glm-4.7-flash",
+    "glm-4.6",
+    "glm-4.6v",
+    "glm-4.5v",
+    "glm-4.5-x",
+    "glm-4.5-flash",
+    "glm-4.5-airx",
+    "glm-4.5",
+    "glm-4-air"
+  ],
+  "unmatched_other": [
+    "gpt-6.2-astra-law",
+    "gpt-6-cyber",
+    "gpt-6-astra-law",
+    "gpt-6-rosalind",
+    "gpt-rosalind-discovery",
+    "gpt-rosalind-research",
+    "gpt-5-search-api",
+    "gpt-4-turbo-2024-04-09",
+    "gpt-4-0613",
+    "gpt-3.5-turbo",
+    "gpt-3.5-turbo-0125",
+    "gpt-5.5-cyber",
+    "gpt-5.3-codex",
+    "gpt-5.6-cyber",
+    "gpt-5.5-pro",
+    "gpt-5.4-pro",
+    "gpt-5.4-mini",
+    "gpt-5.4-nano",
+    "gpt-5",
+    "gpt-5-mini",
+    "gpt-5-nano",
+    "gpt-5.2-pro",
+    "gpt-5-pro",
+    "gpt-4o-2024-05-13",
+    "o1",
+    "o1-pro",
+    "o1-mini",
+    "o3",
+    "o3-pro",
+    "o3-mini",
+    "o3-deep-research",
+    "o4-mini",
+    "o4-mini-deep-research",
+    "claude-mythos-5-2",
+    "claude-mythos-5-1",
+    "claude-mythos-5",
+    "claude-opus-4-7",
+    "claude-3-5-sonnet-20241022",
+    "gemini-3.1-pro-preview",
+    "gemini-2.5-pro",
+    "gemini-2.5-flash",
+    "glm-4-32b-0414-128k",
+    "glm-4.5-air",
+    "glm-4.6v-flash",
+    "glm-4.6v-flashx",
+    "glm-ocr",
+    "grok-4.20-multi-agent",
+    "grok-build-0.1",
+    "grok-4.20-multi-agent-0309",
+    "grok-4.20-0309-reasoning",
+    "grok-4.20-0309-non-reasoning",
+    "deepseek-v4-flash",
+    "deepseek-v4-pro",
+    "kimi-k3.1-pro-highspeed",
+    "kimi-k3.1-pro",
+    "kimi-k2.7-code-highspeed",
+    "kimi-k2.7"
+  ]
+}

@@ -97,13 +97,15 @@ Fetch current model data from Anthropic and OpenAI provider websites, update can
 ## Topic Registry
 
 **Global topics** (registered in ID-REGISTRY.md):
-- `MDLRGUP` - Model Registry Update (this session; parent topic for nested IDs)
-- `MDLBHVPRM` - Model Behavioral Parameters (eagerness and instruction-following benchmarks)
-- `LLMCAPCLS` - LLM Capability Classes (year-letter labels; under review by MDLINVNTRY)
+- `MDLRGUP` - Model Registry Update (this session; parent topic for nested IDs) - 2026-08-30
+- `MDLBHVPRM` - Model Behavioral Parameters (eagerness and instruction-following benchmarks) - 2026-10-19
+- `LLMCAPCLS` - LLM Capability Classes (year-letter labels; under review by MDLINVNTRY) - 2026-10-28
+- `MDLOCRBMK` - OCR Benchmarks for Model Inventory: practical OCR scoring, JPG material limits, and DPI optimization for transcription workflows - 2026-12-07
 
 **Subtopics** (session-local):
 - `MDLINVNTRY` - Model Inventory Reliability: source-backed inventory, lean TASKS/PROMPTS planning method, recurring inventory update template (nested as MDLRGUP-MDLINVNTRY)
 - `MDLPRVEXT` - Model Provider Extension: onboarding DeepSeek and Kimi (Moonshot) into the recurring update (nested as MDLRGUP-MDLPRVEXT)
+- `MDLOCRBMK` - OCR Benchmarks for Model Inventory: practical OCR scoring, JPG material limits, and DPI optimization (nested as MDLRGUP-MDLOCRBMK)
 
 ## Topic Folders
 
@@ -111,6 +113,7 @@ Fetch current model data from Anthropic and OpenAI provider websites, update can
 - **T02_MDLINVNTRY_ReliableModelInventory_2026-10-28** - Audit of inventory values (`IN03`), reliable sources per field (`IN04`), work-per-prompt options (`IN05`), and synthesis + `DD-01..05` (`IN01`, `IN02`)
 
 - **T03_MDLPRVEXT_DeepSeekKimiIntegration_2026-11-17** - DeepSeek and Kimi onboarding: scope, sandbox tests, script defects, template changes, decisions `DD-16..19` (`IN01`)
+- **T04_MDLOCRBMK_OCRBenchmarks_2026-12-07** - OCR benchmarks for model inventory: practical OCR scoring, JPG material limits, and DPI optimization for transcription workflows
 
 ## Related External Design
 
