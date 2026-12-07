@@ -1,6 +1,6 @@
 param(
   [Parameter(Mandatory = $true)]
-  [ValidateSet("Gate1", "Gate2", "Gate567", "Gate94", "Distribute", "VerifyAll")]
+  [ValidateSet("Gate1", "Gate2", "Gate567", "Gate55", "Gate94", "Distribute", "VerifyAll")]
   [string]$Mode,
 
   [Parameter(Mandatory = $true)]
@@ -211,6 +211,9 @@ function Invoke-Gate567 {
   if ($releaseProblems.Count -gt 0) { throw "Gate 5.4 FAIL: $($releaseProblems -join '; ')" }
   Write-Output "Gate 5.4: PASS ($(@($r.models).Count) registry release_date values are YYYY-MM-DD or YYYY-MM, $domReleaseChecked DOM released values agree with the registry)"
 
+  # Gate 5.5: OCR provenance and absent_reason
+  Invoke-Gate55
+
   # Gate 7
   $m = Get-Content "$SkillFolder\model-parameter-mapping.json" -Raw -Encoding UTF8 | ConvertFrom-Json
   $methods = $r.model_id_startswith | ForEach-Object { $_.method } | Sort-Object -Unique
@@ -229,6 +232,39 @@ function Invoke-Gate567 {
   }
   Write-Output "Gate 7: PASS (methods=$($methods -join ', '))"
 }
+
+function Invoke-Gate55 {
+  $r = Get-Content "$SkillFolder\model-registry.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+  $knownNonText = @("computer-use-preview", "gpt-image-1.5")
+  $problems = @()
+  $checked = 0
+  $openocrMetrics = @("quality", "quality_ci", "scans", "math", "tables", "columns", "blank_page", "basics", "speed_s_per_page", "speed_route", "cost_usd_per_page", "cost_basis")
+  foreach ($model in $r.models) {
+    if (($knownNonText -contains $model.model_id) -or ($model.status -eq "retired")) { continue }
+    $checked++
+    if (-not $model.ocr) { $problems += "$($model.model_id): missing ocr object"; continue }
+    $ocr = $model.ocr
+    if (-not $ocr.benchmark) { $problems += "$($model.model_id): ocr.benchmark missing" }
+    $hasOpenOcr = $false
+    foreach ($metric in $openocrMetrics) {
+      if ($null -ne $ocr.$metric -and $ocr.$metric -ne "") { $hasOpenOcr = $true; break }
+    }
+    $hasFlowx = ($null -ne $ocr.flowx_latency_s -and $ocr.flowx_latency_s -ne "") -or ($null -ne $ocr.flowx_mode -and $ocr.flowx_mode -ne "")
+    if (-not $hasOpenOcr -and -not $hasFlowx) {
+      if (-not $ocr.absent_reason) { $problems += "$($model.model_id): absent_reason required when all metrics are null" }
+      elseif (@("openocr_not_measured", "flowx_not_measured", "both") -notcontains $ocr.absent_reason) { $problems += "$($model.model_id): absent_reason '$($ocr.absent_reason)' is not valid" }
+      continue
+    }
+    if ($hasOpenOcr) {
+      foreach ($field in @("measured_at", "rankings_snapshot", "source", "accessed")) {
+        if (-not $ocr.$field) { $problems += "$($model.model_id): provenance field '$field' missing despite non-null OpenOCR metrics" }
+      }
+    }
+  }
+  if ($problems.Count -gt 0) { throw "Gate 5.5 FAIL: $($problems -join '; ')" }
+  Write-Output "Gate 5.5: PASS ($checked text models with valid ocr provenance)"
+}
+
 
 function Invoke-Gate94 {
   $r = Get-Content "$SkillFolder\model-registry.json" -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -500,6 +536,7 @@ switch ($Mode) {
   "Gate1"      { Invoke-Gate1 }
   "Gate2"      { Invoke-Gate2 }
   "Gate567"    { Invoke-Gate567 }
+  "Gate55"     { Invoke-Gate55 }
   "Gate94"     { Invoke-Gate94 }
   "Distribute" { Invoke-Distribute }
   "VerifyAll"  {
