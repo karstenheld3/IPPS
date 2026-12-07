@@ -1,4 +1,4 @@
-"""Transcription PDF phase tests (TC-17 to TC-22)."""
+"""Transcription PDF phase and image-splitting tests."""
 
 import importlib.util
 import sys
@@ -9,16 +9,20 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
+from PIL import Image
+
 from _helpers import (
   assert_guard,
   assert_result,
   contract_lines,
   make_fixture_folder,
   remove_fixture_folder,
+  run_script,
   run_unittest_main,
 )
 
 SCRIPT = Path(__file__).resolve().parent.parent / "transcribe-image-to-markdown.py"
+SPLIT_SCRIPT = Path(__file__).resolve().parent.parent / "split-image-into-parts.py"
 
 
 def load_script():
@@ -592,5 +596,98 @@ class TestPdfPhases(unittest.TestCase):
     assert_guard(captured.splitlines(), "pages_transcribed", "OK", expected=2, actual=2)
 
 
+class TestImageSplitting(unittest.TestCase):
+
+  def setUp(self):
+    self.fixture = make_fixture_folder(self._testMethodName)
+    self.input_file = self.fixture / "sample.png"
+    self.parts_folder = self.fixture / "parts"
+
+  def tearDown(self):
+    remove_fixture_folder(self.fixture)
+
+  def run_splitter(self, extra_args=None):
+    args = ["--input-file", str(self.input_file), "--output-folder", str(self.parts_folder)]
+    if extra_args:
+      args.extend(extra_args)
+    return run_script(SPLIT_SCRIPT, args, self.fixture)
+
+  def test_tc_029_split_leaves_image_at_threshold_unchanged(self):
+    """TC-29: an image exactly 6000 px high is returned unchanged."""
+    self.tc_id = "TC-29"
+    self.input_file = self.fixture / "sample.jpg"
+    Image.new("RGB", (12, 6000), "white").save(self.input_file)
+    original_bytes = self.input_file.read_bytes()
+
+    return_code, lines, stderr = self.run_splitter()
+
+    self.assertEqual(return_code, 0, stderr)
+    self.assertEqual(self.input_file.read_bytes(), original_bytes)
+    self.assertFalse(self.parts_folder.exists())
+    assert_guard(lines, "input_found", "OK", width=12, height=6000)
+    assert_guard(lines, "parts_created", "OK", expected=1, actual=1, split=False)
+    assert_result(lines, passed=True, output=str(self.input_file))
+
+  def test_tc_030_split_creates_ordered_overlapping_parts(self):
+    """TC-30: a tall image produces ordered 6000 px parts with 200 px overlap."""
+    self.tc_id = "TC-30"
+    Image.new("RGB", (12, 12001), "white").save(self.input_file)
+
+    return_code, lines, stderr = self.run_splitter()
+
+    self.assertEqual(return_code, 0, stderr)
+    part_files = sorted(self.parts_folder.glob("sample_part_*.png"))
+    self.assertEqual([path.name for path in part_files], ["sample_part_001.png", "sample_part_002.png", "sample_part_003.png"])
+    with Image.open(self.input_file) as source:
+      with Image.open(part_files[0]) as first, Image.open(part_files[1]) as second, Image.open(part_files[2]) as third:
+        self.assertEqual([first.height, second.height, third.height], [6000, 6000, 401])
+        self.assertEqual(first.crop((0, 5800, 12, 6000)).tobytes(), second.crop((0, 0, 12, 200)).tobytes())
+        self.assertEqual(source.crop((0, 5800, 12, 11800)).tobytes(), second.tobytes())
+        self.assertEqual(source.crop((0, 11600, 12, 12001)).tobytes(), third.tobytes())
+    assert_guard(lines, "parts_created", "OK", expected=3, actual=3, split=True)
+    assert_result(lines, passed=True, output=str(self.parts_folder))
+
+  def test_tc_031_split_removes_stale_parts_on_retry(self):
+    """TC-31: regeneration removes only stale numbered parts from the same source image."""
+    self.tc_id = "TC-31"
+    self.input_file = self.fixture / "sample.jpg"
+    Image.new("RGB", (12, 6001), "white").save(self.input_file)
+    self.parts_folder.mkdir()
+    stale_part = self.parts_folder / "sample_part_999.jpg"
+    unrelated_file = self.parts_folder / "sample_part_notes.jpg"
+    Image.new("RGB", (12, 10), "white").save(stale_part)
+    Image.new("RGB", (12, 10), "white").save(unrelated_file)
+
+    return_code, lines, stderr = self.run_splitter()
+
+    self.assertEqual(return_code, 0, stderr)
+    self.assertFalse(stale_part.exists())
+    self.assertTrue(unrelated_file.exists())
+    self.assertEqual(len(list(self.parts_folder.glob("sample_part_[0-9][0-9][0-9].jpg"))), 2)
+    assert_guard(lines, "parts_created", "OK", expected=2, actual=2, split=True)
+
+  def test_tc_032_split_rejects_invalid_overlap(self):
+    """TC-32: overlap equal to part height fails before image processing."""
+    self.tc_id = "TC-32"
+    Image.new("RGB", (12, 6001), "white").save(self.input_file)
+
+    return_code, lines, stderr = self.run_splitter(["--overlap", "6000"])
+
+    self.assertEqual(return_code, 1, stderr)
+    assert_guard(lines, "parameters_valid", "FAIL", reason="overlap_must_be_less_than_part_height")
+    assert_result(lines, passed=False)
+
+  def test_tc_033_split_reports_missing_input(self):
+    """TC-33: a missing input file fails input_found without creating parts."""
+    self.tc_id = "TC-33"
+
+    return_code, lines, stderr = self.run_splitter()
+
+    self.assertEqual(return_code, 1, stderr)
+    self.assertFalse(self.parts_folder.exists())
+    assert_guard(lines, "input_found", "FAIL", reason="file_not_found", path=str(self.input_file))
+    assert_result(lines, passed=False)
+
+
 if __name__ == "__main__":
-  run_unittest_main("Transcription PDF Phase Tests")
+  run_unittest_main("Transcription Tests")
