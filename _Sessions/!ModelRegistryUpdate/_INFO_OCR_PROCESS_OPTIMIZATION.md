@@ -2,7 +2,7 @@
 
 **Doc ID**: MDLOCRBMK-IN11
 **Goal**: Collect glitches and blockers from the 2026-12-07 OCR benchmark integration, then propose concrete optimizations to reduce friction and error rate in future benchmark integrations.
-**Timeline**: Created 2026-12-07
+**Timeline**: Created 2026-12-07, Updated 1 times (2026-12-07 - 2026-12-07)
 
 ## Summary
 
@@ -12,6 +12,20 @@
 - Gate 6 couples pricing date freshness to the registry update date, forcing unrelated pricing edits to satisfy a registry-only change. [VERIFIED]
 - The long `_PROMPTS_ModelInventoryUpdate_TEMPLATE.md` has no automated consistency check for numbering, placeholders, or conditional prompt counts. [ASSUMED]
 - Distribution to `.devin` is a separate manual step after verification, creating a skip risk. [VERIFIED]
+- Data comes from [OpenOCR](https://open-ocr.com) rankings/engines/models and [FlowX](https://research.flowx.ai) GAUGE models; both sources update independently of this codebase. [VERIFIED]
+
+```
+OCR update pipeline and glitch locations
+
+Fetch sources ──> Match to registry ──> Merge into registry ──> Regenerate inventory ──> Verify & distribute
+   │                   │                       │                       │                       │
+   │ Glitch 1.5        │ Glitch 1.4            │ Glitch 1.6            │ Glitch 1.3            │ Glitch 1.8
+   │ hard-coded        │ duplicate renderer    │ full-file rewrite     │ long-line edits       │ manual step
+   │ row counts        │ (Python + PowerShell) │                       │                       │
+   ▼                   ▼                       ▼                       ▼                       ▼
+source drift risk  format drift risk      diff noise risk         edit fragility         skip risk
+```
+Legend: OpenOCR = https://open-ocr.com, FlowX = https://research.flowx.ai; each glitch is detailed in Section 1.
 
 ## Table of Contents
 
@@ -60,6 +74,8 @@ Prevention: break prompt step descriptions into multiple shorter lines; add auto
 Root cause: two authoritative renderers for one display rule.
 Prevention: make the PowerShell verifier call a Python helper, or generate the expected cell from the registry with a shared Python script and cache it.
 
+Inline source references: [OpenOCR](https://open-ocr.com) rankings and engines feed the capability scores; [FlowX](https://research.flowx.ai) GAUGE models feed the latency cross-check.
+
 ### 1.5 Hard-coded expected row counts in `match-ocr-benchmarks.py`
 
 ```python
@@ -82,6 +98,8 @@ Prevention: replace with a tolerance band or a minimum-row sanity check; log act
 
 Root cause: no per-entry patch path for benchmark updates.
 Prevention: add a registry patch function that updates only `ocr` objects and metadata, then run the formatter; diff the file before/after to confirm only intended keys changed.
+
+Inline source references: [OpenOCR](https://open-ocr.com) and [FlowX](https://research.flowx.ai) are third-party sources whose row counts change independently of this codebase.
 
 ### 1.7 Gate 6 blocks on pricing date freshness
 
@@ -171,16 +189,38 @@ Update the legend string to include these items so the inventory is self-documen
 
 ## 3. Effort and Trade-offs
 
-| Recommendation | Effort | Risk | Priority |
-|---|---|---|---|
-| Single-source OCR cell renderer | Low (one script + PS call) | Changes Gate 9.4 runtime; must test on Windows | High |
-| OCR gate regression test | Low | None | High |
-| Tolerant row-count checks | Low | May miss broken source pages | Medium |
-| Non-destructive registry merge | Medium | Refactor `write_registry` | Medium |
-| Decouple Gate 6 pricing date | Medium | Needs design decision on what "fresh" means | Medium |
-| Auto-distribute after VerifyAll | Low | Increases blast radius of a bad run | Medium |
-| Prompt-template linter | Medium | May require template reformatting | Low |
-| Expand OCR legend | Trivial | None | Low |
+- **Single-source OCR cell renderer**
+  - Effort: Low (one script + PowerShell call)
+  - Risk: Changes Gate 9.4 runtime; must test on Windows
+  - Priority: High
+- **OCR gate regression test**
+  - Effort: Low
+  - Risk: None
+  - Priority: High
+- **Tolerant row-count checks**
+  - Effort: Low
+  - Risk: May miss broken source pages
+  - Priority: Medium
+- **Non-destructive registry merge**
+  - Effort: Medium
+  - Risk: Refactor `write_registry`
+  - Priority: Medium
+- **Decouple Gate 6 pricing date**
+  - Effort: Medium
+  - Risk: Needs design decision on what "fresh" means
+  - Priority: Medium
+- **Auto-distribute after VerifyAll**
+  - Effort: Low
+  - Risk: Increases blast radius of a bad run
+  - Priority: Medium
+- **Prompt-template linter**
+  - Effort: Medium
+  - Risk: May require template reformatting
+  - Priority: Low
+- **Expand OCR legend**
+  - Effort: Trivial
+  - Risk: None
+  - Priority: Low
 
 ## 4. Next Steps
 
@@ -201,6 +241,9 @@ Update the legend string to include these items so the inventory is self-documen
 - `MDLOCRBMK-IN11-SC-TEMPLATE`: `_PROMPTS_ModelInventoryUpdate_TEMPLATE.md` - long-line edit fragility [TESTED]
 
 ## 6. Document History
+
+**[2026-12-07 14:30]**
+- Fixed: Timeline format, added Unicode pipeline diagram, converted effort table to list, added inline source links.
 
 **[2026-12-07 14:15]**
 - Initial INFO document created from the 2026-12-07 OCR integration run.
