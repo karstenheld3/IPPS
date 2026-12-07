@@ -384,8 +384,10 @@ def main():
   inventory_text = re.sub(r"Top rung: [A-Z]\d+ \(\d{4}-\d{2}-\d{2}\)", f"Top rung: G{top_rung:02d} ({today})", inventory_text)
   ocr_legend = ("OCR metrics from OpenOCR (`olmocr-hard-20/v2`) and FlowX document-understanding benchmark. "
                 "Sc = scans, Ma = math, Ta = tables, Co = columns, Sp = seconds per 100 pages on the OpenOCR route, "
-                "$ = USD per 100 standard pages (`*` = estimate; `<$0.1` when below $0.05), Bl = blank-page score, Ba = basics, "
-                "Fx = FlowX latency in seconds per 100 calls. Values are rounded integers; `-` = not measured.")
+                "$ = USD per 100 standard pages (`*` = estimate; `<$0.1` when below $0.05), Bl = blank-page score, Ba = basics score, "
+                "Fx = FlowX latency in seconds per 100 calls under the `minimum thinking` mode. "
+                "OpenOCR provenance includes `measured_at` and `rankings_snapshot` dates from the source page. "
+                "Values are rounded integers; `-` = not measured.")
   inventory_text = re.sub(r"(### 3\.1 API Models \(llm-tools registry\)\r?\n\r?\n)(\|[\s\S]*?)(\r?\n\r?\n### 3\.2 )", lambda match: match.group(1) + table_31 + "\n\n" + ocr_legend + match.group(3), inventory_text)
   if table_32_block is not None:
     inventory_text = re.sub(SECTION_32_PATTERN + r"\r?\n\r?\n[\s\S]*?(?=\r?\n\r?\nModels not listed:)", lambda match: table_32_block, inventory_text)
