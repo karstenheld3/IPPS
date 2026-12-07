@@ -234,8 +234,9 @@ def load_candidates(csv_folder: Path, date: str):
     if not key:
       continue
     openocr_canonical[key] = {
-      'name': row['name'], 'text': row['name'], 'tokens': token_set(row['name']),
-      'numeric': numeric_tokens(row['name']),
+      'name': row['name'], 'text': row['name'], 'canonical_model_id': row['canonical_model_id'],
+      'benchmark_measured_at': row.get('benchmark_measured_at', ''),
+      'tokens': token_set(row['name']), 'numeric': numeric_tokens(row['name']),
       'vendor': row['provider'].lower(), 'vendor_tokens': token_set(row['provider']),
     }
   rankings_candidates = {}
@@ -248,6 +249,7 @@ def load_candidates(csv_folder: Path, date: str):
       'route': row['route'], 'quality': row['quality'], 'quality_ci': row['quality_ci'],
       'scans': row['scans'], 'math': row['math'], 'tables': row['tables'], 'columns': row['columns'],
       'speed': row['speed_s_per_page'], 'blank_page': row['blank_page'], 'basics': row['basics'],
+      'price_usd_per_page': row['price_usd_per_page'], 'token_estimate': row['token_estimate'],
     }
   return flowx_candidates, openocr_canonical, rankings_candidates
 
@@ -343,12 +345,103 @@ def check_row_count(name: str, actual: int):
   return status == 'PASS'
 
 
+def extract_rankings_snapshot(raw_folder: Path) -> str:
+  text = (raw_folder / 'openocr_rankings.html').read_text(encoding='utf-8')
+  for match in re.finditer(r'"publishedAt":"(\d{4}-\d{2}-\d{2})', text):
+    return match.group(1)
+  match = re.search(r'published\s+(\d{4}-\d{2}-\d{2})', text)
+  if match:
+    return match.group(1)
+  return None
+
+
+def extract_benchmark(raw_folder: Path) -> str:
+  text = (raw_folder / 'openocr_rankings.html').read_text(encoding='utf-8')
+  match = re.search(r'([\w-]+)\s+corpus,\s+version\s+(\w+)', text)
+  if match:
+    return f'{match.group(1)}/{match.group(2)}'
+  return None
+
+
+def to_float(value):
+  if value is None or value == '':
+    return None
+  try:
+    return float(value)
+  except (ValueError, TypeError):
+    return None
+
+
+def build_ocr_object(entry: dict, rankings_snapshot: str, benchmark_name: str, accessed: str) -> dict:
+  ocr = {
+    'benchmark': benchmark_name,
+    'quality': None, 'quality_ci': None,
+    'scans': None, 'math': None, 'tables': None, 'columns': None, 'blank_page': None, 'basics': None,
+    'speed_s_per_page': None, 'speed_route': None,
+    'cost_usd_per_page': None, 'cost_basis': None,
+    'flowx_latency_s': None, 'flowx_mode': None,
+    'measured_at': None, 'rankings_snapshot': rankings_snapshot,
+    'source': None, 'accessed': accessed,
+    'absent_reason': None,
+  }
+  has_openocr = 'openocr_engines' in entry
+  has_flowx = 'flowx' in entry
+  if not has_openocr and not has_flowx:
+    ocr['absent_reason'] = 'both'
+    return ocr
+  if has_openocr:
+    engines = entry['openocr_engines']['match']
+    measured = engines.get('benchmark_measured_at') or ''
+    ocr['measured_at'] = measured[:10] if measured else None
+    canonical_id = (engines.get('canonical_model_id') or '').lstrip('~')
+    if canonical_id:
+      ocr['source'] = f'https://open-ocr.com/rankings/{canonical_id}'
+  if 'openocr_rankings' in entry:
+    rankings = entry['openocr_rankings']
+    ocr['quality'] = to_float(rankings.get('quality'))
+    ocr['quality_ci'] = to_float(rankings.get('quality_ci'))
+    for key in ('scans', 'math', 'tables', 'columns', 'blank_page', 'basics'):
+      ocr[key] = to_float(rankings.get(key))
+    ocr['speed_s_per_page'] = to_float(rankings.get('speed'))
+    ocr['speed_route'] = rankings.get('route') or None
+    ocr['cost_usd_per_page'] = to_float(rankings.get('price_usd_per_page'))
+    token_estimate = rankings.get('token_estimate')
+    ocr['cost_basis'] = 'estimate' if token_estimate and str(token_estimate).lower() in ('true', '1', 'yes') else 'flat'
+  if has_flowx:
+    flowx = entry['flowx']['match']
+    ocr['flowx_latency_s'] = to_float(flowx.get('latency_s'))
+    ocr['flowx_mode'] = flowx.get('mode') or None
+  if not has_openocr:
+    ocr['absent_reason'] = 'openocr_not_measured'
+  elif not has_flowx:
+    ocr['absent_reason'] = 'flowx_not_measured'
+  return ocr
+
+
+def write_registry(registry: dict, registry_path: Path, report: dict, date: str, raw_folder: Path):
+  rankings_snapshot = extract_rankings_snapshot(raw_folder)
+  benchmark_name = extract_benchmark(raw_folder)
+  accessed = date
+  matches_by_id = {entry['model_id']: entry for entry in report['matches']}
+  for model in registry['models']:
+    model_id = model['model_id']
+    entry = matches_by_id.get(model_id, {'model_id': model_id})
+    model['ocr'] = build_ocr_object(entry, rankings_snapshot, benchmark_name, accessed)
+  registry['_version'] = '1.17.0'
+  registry['_updated'] = date
+  if 'ocr' not in registry['_comment']:
+    registry['_comment'] += ' ocr = OCR benchmark object (olmocr-hard-20/v2) with quality, quality_ci, category scores (scans/math/tables/columns/blank_page/basics), speed_s_per_page, speed_route, cost_usd_per_page, cost_basis, flowx_latency_s, flowx_mode, measured_at, rankings_snapshot, source, accessed, absent_reason; null metrics mean the source did not measure this model.'
+  registry_path.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+  print(f'Wrote registry {registry_path} with ocr objects (version {registry["_version"]})')
+
+
 def main():
   parser = argparse.ArgumentParser(description='Fetch OCR benchmarks and match them to the model registry.')
   parser.add_argument('--run-folder', required=True, help='working folder for CSVs and match report')
   parser.add_argument('--date', required=True, help='run date YYYY-MM-DD, used as file prefix')
   parser.add_argument('--registry-file', required=True, help='path to model-registry.json')
   parser.add_argument('--download', action='store_true', help='download raw sources with curl before parsing')
+  parser.add_argument('--write-registry', action='store_true', help='merge matched OCR data into model-registry.json')
   args = parser.parse_args()
 
   run_folder = Path(args.run_folder)
@@ -475,6 +568,9 @@ def main():
   output_path = run_folder / f'{date}_OCR-Match.json'
   output_path.write_text(json.dumps(make_json_safe(report), indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
   print(f'RESULT report={output_path}')
+
+  if args.write_registry:
+    write_registry(registry, registry_path, report, date, raw_folder)
 
   if not all(row_checks):
     print('WARNING one or more row counts are outside tolerance')
