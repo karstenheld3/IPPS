@@ -11,6 +11,19 @@ __*.md
 _agentwork/
 _backup/
 
+# Workspace session documents (tracking files, not versioned)
+NOTES.md
+PROBLEMS.md
+PROGRESS.md
+SOPS.md
+FAILS.md
+LEARNINGS.md
+ID-REGISTRY.md
+
+# Cross-repo sync helper scripts (workspace-local tools)
+_sync_diff_all.ps1
+_sync_execute_all.ps1
+
 # Suffix-based gitignore (append _gitignore before extension to exclude any file/folder)
 *_gitignore.*
 *_gitignore/
