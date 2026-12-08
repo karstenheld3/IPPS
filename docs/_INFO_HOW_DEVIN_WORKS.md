@@ -3,7 +3,7 @@
 **Doc ID**: DVDT-IN01
 **Goal**: Comprehensive reference for Devin Desktop (formerly Windsurf) - agent harnesses, AI models, customization, developer tools, enterprise controls, and architecture internals
 **Version scope**: Devin Desktop 3.10.67+ / Devin Local 2026.5.26+ / Devin Next 3.8.1020 and 3.9.1018
-**Timeline**: Created 2026-08-27, Updated 9 times (2026-08-27 - 2026-11-23)
+**Timeline**: Created 2026-08-27, Updated 10 times (2026-08-27 - 2026-12-07)
 
 ## Summary
 
@@ -85,6 +85,7 @@
 17. [Architecture Internals](#17-architecture-internals)
     - [17.1 Chat Markdown and Link Formatting (Devin / Cascade UI)](#171-chat-markdown-and-link-formatting-devin--cascade-ui)
     - [17.2 list_dir Recursive Item Count Defect](#172-list_dir-recursive-item-count-defect)
+    - [17.3 Parallel Command Runner Truncation Bug](#173-parallel-command-runner-truncation-bug)
 18. [Version Differences: 3.8 vs 3.9](#18-version-differences-38-vs-39)
 19. [Sources](#19-sources)
 20. [Document History](#20-document-history)
@@ -1444,6 +1445,21 @@ The `list_dir` agent tool's recursive "(N items)" count for a subdirectory entry
 
 **Guidance:** A `list_dir` result of `(0 items)` is never proof that a folder is empty. Verify with `rg.exe --files --no-ignore --hidden <path>` or `Get-ChildItem -Recurse -Force <path>` before relying on it to skip, archive, or delete content.
 
+### 17.3 Parallel Command Runner Truncation Bug
+
+When the Cascade agent issues multiple long `pwsh ...` tool calls in parallel through the chat-side command runner, the runner occasionally truncates the command name, dropping the leading `pw` from `pwsh`. The resulting command starts with `wsh`, which PowerShell reports as not recognized:
+
+```text
+wsh: The term 'wsh' is not recognized as a name of a cmdlet, function, script file, or executable program.
+```
+
+Observed behavior:
+- Only affects parallel invocations with long command lines.
+- Single sequential invocations or short commands do not show the corruption.
+- Wrapping the same commands in a single `.tmp_*.ps1` script and invoking it once with `pwsh -File` avoids the issue.
+
+**Guidance:** Batch long multi-target operations into one wrapper script and dispatch them through a single `run_command` call. Do not rely on parallel `pwsh` invocations for critical operations. [TESTED 2026-12-07]
+
 ## 18. Version Differences: 3.8 vs 3.9
 
 Binary and source analysis of Devin Next 3.8.1020 vs 3.9.1018. All findings from reverse-engineering minified extension.js and Go binary string extraction. [TESTED 2026-09-09]
@@ -1647,8 +1663,14 @@ The client extension never checks these fields to show/hide Cascade UI. Cascade 
 - `DVDT-IN01-SC-LOCAL-ADM`: User-scope install launched as Administrator - update-disabled notification observed on Devin Desktop [TESTED 2026-09-17]
 - `DVDT-IN01-SC-LOCAL-WIN`: Devin Next 3.8.1020 `main.js` string extraction (`WindsurfWindowsMainManager`, `windsurfAgentWindowMainService`, `getRestoreWindowsSetting`), `main.log`, `storage.json`, `Workspaces\*\workspace.json` - double-window launch investigation [TESTED 2026-09-26]
 - `DVDT-IN01-SC-LOCAL-LSD`: `list_dir` tool output vs `Get-ChildItem -Recurse -Force` and `rg.exe --files` (E:\Dev\.tools\ripgrep, ripgrep 15.0.0) ground truth, across 5 reproductions inside and outside the workspace - recursive item count bug investigation, full log at `_Sessions/_2026-11-23_LstDirBugInvestigation/_LOG_LSTDIRBUG.md` [TESTED 2026-11-23]
+- `DVDT-IN01-SC-LOCAL-PWR`: Parallel long `pwsh` command invocations via Devin/Cascade chat runner, observed truncation to `wsh` on 2026-12-07 during multi-repo PromptSystem sync - workaround verified with single wrapper script [TESTED 2026-12-07]
 
 ## 20. Document History
+
+**[2026-12-07 17:10]**
+- Added: Section 17.3 "Parallel Command Runner Truncation Bug" -- observed when multiple long `pwsh` commands run in parallel, runner drops `pw` prefix producing `wsh` errors; workaround is to batch via a single `.tmp_*.ps1` script
+- Added: ToC entry for Section 17.3
+- Added: Local investigation source `DVDT-IN01-SC-LOCAL-PWR`
 
 **[2026-11-23 14:15]**
 - Fixed: Section 17.2 retitled "Two Independent Mechanisms" and rewritten -- the prior "unanchored `.gitignore` pattern crosses the workspace boundary" explanation was tested against a counter-example (`E:\Dev\Delphios\knowledge`, 25,064 real files, no `.git`/`.gitignore` at all) and REFUTED: it still reports `(0 items)` with no gitignore rule in play. Replaced with 2 separately proven mechanisms: (A) any folder outside the active workspace root always reports 0 recursively regardless of gitignore, (B) a folder inside the workspace matching that workspace's own `.gitignore` reports 0, cascading to nested children. Added an explicit "NOT fully proven" note on the exact numeric formula (1-file residual gap between `list_dir` and `rg --files` on `.devin`, unexplained)
