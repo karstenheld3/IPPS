@@ -20,6 +20,7 @@
 - DOUBLE LANGUAGE: Use `[ENGLISH] / [LOCAL]` in log summaries, key outcomes, status, todos - CV-TR-06
 - WEEKDAY VERIFICATION: When writing any weekday-date combination, ALWAYS verify via web search first. Never calculate mentally. Never contradict user's weekday without search proof - CV-DT-04
 - NEVER SEND - Agent drafts, user sends. Never click Send/Submit for email, WhatsApp, Signal, or forms - CV-EM-05
+- ALWAYS UNMASKED DATA - Never mask email addresses, names, or other data in drafts, History entries, or chat answers about this conversation. This is a conversation between humans and the recipient must see exact values - CV-EM-07
 - COMPOSE EMAILS VIA PLAYWRIGHT GMAIL UI (as draft) - NEVER use CLI tools (body encoding fails) - CV-EM-02
 - Email header format: `From: | To: | CC: | BCC: | Subject: | Reply-To: | Thread: | Message-ID:` - CV-EM-01
 - History heading format: `### YYYY-MM-DD HH:MM - Summary` - CV-ST-04

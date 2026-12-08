@@ -25,6 +25,7 @@ Email (EM)
 - CV-EM-04: Draft emails marked with `**STATUS: DRAFT - NOT SENT**`
 - CV-EM-05: NEVER SEND - agent drafts, user sends. Applies to email, WhatsApp, Signal, contact forms, and every other outbound message
 - CV-EM-06: No Markdown in draft bodies - plain text only, no bold/italic/bullets/headers
+- CV-EM-07: Never mask data (email addresses, names, phone numbers) in drafts, History entries, or chat answers about the conversation - the counterpart is a human who must see exact values
 
 Effective Writing - see `APAPALAN_RULES.md` Communication (CM) section: APAPL-CM-01, APAPL-CM-02, APAPL-CM-03
 
@@ -89,6 +90,7 @@ Humanizing (HM) - see [CONVERSATION_HUMANIZING_RULES.md](CONVERSATION_HUMANIZING
 - [Email Header Format](#email-header-format)
 - [Email Sending](#email-sending)
 - [Never Send](#never-send)
+- [No Masked Data](#no-masked-data)
 - [Draft Emails](#draft-emails)
 - [WhatsApp Message Format](#whatsapp-message-format)
 - [WhatsApp Section Heading](#whatsapp-section-heading)
@@ -248,6 +250,22 @@ Agent fills the contact form and clicks Submit.
 ```
 Agent composes the reply in Gmail, attaches files, saves the draft, and reports:
 "Draft ready in Gmail - review and send."
+```
+
+## No Masked Data
+
+A conversation is spoken between humans. Drafts, History entries, and chat answers about the conversation show the exact values: email addresses, names, phone numbers. Masking (`j***@example.com`) makes the text unusable for the reader and breaks copy and paste. Masking belongs to automated logs and reports of scripts, not to conversation text.
+
+If the conversation file is stored in a repository that is published, tell the user once and let the user decide: keep the values, or move the entry to a file with the `_gitignore` suffix. Never decide by masking.
+
+**BAD:**
+```
+1) j***@example.com -> Jane Smith?
+```
+
+**GOOD:**
+```
+1) jane.smith@example.com -> Jane Smith?
 ```
 
 ## No Markdown in Draft Bodies
