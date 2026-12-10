@@ -58,7 +58,8 @@
       "gpt-image-1.5": {"input_per_1m": 5.0, "cached_per_1m": 1.25, "output_per_1m": 10.0, "context_window_k": null, "currency": "USD"},
       "gpt-6.2-astra": {"input_per_1m": 8.0, "cached_per_1m": 0.4, "output_per_1m": 40.0, "context_window_k": 1050, "currency": "USD"},
       "gpt-6.2-sol": {"input_per_1m": 2.0, "cached_per_1m": 0.1, "output_per_1m": 10.0, "context_window_k": 1050, "currency": "USD"},
-      "gpt-6.2-astra-law": {"input_per_1m": 8.0, "cached_per_1m": 0.4, "output_per_1m": 40.0, "context_window_k": 1050, "currency": "USD"}
+      "gpt-6.2-astra-law": {"input_per_1m": 8.0, "cached_per_1m": 0.4, "output_per_1m": 40.0, "context_window_k": 1050, "currency": "USD"},
+      "gpt-oss-120b": {"input_per_1m": 0.15, "cached_per_1m": 0.07, "output_per_1m": 0.6, "context_window_k": 131, "currency": "USD"}
     },
     "anthropic": {
       "claude-fable-5-2": {"input_per_1m": 8.0, "cached_per_1m": 0.2, "output_per_1m": 40.0, "context_window_k": 1000, "currency": "USD"},
@@ -98,7 +99,8 @@
       "gemini-3-flash-preview": {"input_per_1m": 0.5, "cached_per_1m": 0.05, "output_per_1m": 3.0, "context_window_k": 1048, "currency": "USD"},
       "gemini-2.5-pro": {"input_per_1m": 1.25, "cached_per_1m": 0.125, "output_per_1m": 10.0, "long_context": {"input_per_1m": 2.5, "cached_per_1m": 0.25, "output_per_1m": 15.0, "threshold_k": 200}, "context_window_k": 1048, "currency": "USD"},
       "gemini-2.5-flash": {"input_per_1m": 0.3, "cached_per_1m": 0.03, "output_per_1m": 2.5, "context_window_k": 1048, "currency": "USD"},
-      "gemini-2.5-flash-lite": {"input_per_1m": 0.1, "cached_per_1m": 0.01, "output_per_1m": 0.4, "context_window_k": 1048, "currency": "USD"}
+      "gemini-2.5-flash-lite": {"input_per_1m": 0.1, "cached_per_1m": 0.01, "output_per_1m": 0.4, "context_window_k": 1048, "currency": "USD"},
+      "gemini-4-neon": {"input_per_1m": 3.0, "cached_per_1m": 0.15, "output_per_1m": 15.0, "context_window_k": 1048, "currency": "USD"}
     },
     "zai": {
       "glm-4-32b-0414-128k": {"input_per_1m": 0.1, "output_per_1m": 0.1, "context_window_k": 128, "currency": "USD"},
@@ -149,6 +151,16 @@
       "kimi-k2.7-code": {"input_per_1m": 0.95, "cached_per_1m": 0.19, "output_per_1m": 4.0, "context_window_k": 262, "currency": "USD"},
       "kimi-k2.7": {"input_per_1m": 0.95, "cached_per_1m": 0.19, "output_per_1m": 4.0, "context_window_k": 262, "currency": "USD"},
       "kimi-k2.6": {"input_per_1m": 0.95, "cached_per_1m": 0.16, "output_per_1m": 4.0, "context_window_k": 262, "currency": "USD"}
+    },
+    "cognition": {
+      "swe-2.1": {"input_per_1m": 2.0, "cached_per_1m": 0.2, "output_per_1m": 10.0, "context_window_k": null, "currency": "USD"},
+      "swe-2.1-ultrafast": {"input_per_1m": 5.0, "cached_per_1m": 0.5, "output_per_1m": 25.0, "context_window_k": null, "currency": "USD"},
+      "swe-2": {"input_per_1m": 3.0, "cached_per_1m": 0.3, "output_per_1m": 15.0, "context_window_k": null, "currency": "USD"},
+      "swe-2-flash": {"input_per_1m": 0.1, "cached_per_1m": 0.01, "output_per_1m": 0.5, "context_window_k": null, "currency": "USD"}
+    },
+    "nvidia": {
+      "nemotron-3.5-super": {"input_per_1m": 0.2, "cached_per_1m": 0.04, "output_per_1m": 0.5, "context_window_k": 1000, "currency": "USD"},
+      "nemotron-3-ultra": {"input_per_1m": 0.6, "cached_per_1m": 0.12, "output_per_1m": 2.4, "context_window_k": 1000, "currency": "USD"}
     }
   },
   
