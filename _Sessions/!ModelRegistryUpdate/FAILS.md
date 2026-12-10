@@ -14,3 +14,18 @@
 - **Evidence**: User message 2026-12-07 12:17: "hey what are you doing? I never allowed you to touch the model inventory" with `@[/fail]`
 - **Prevention rule**: Do not modify MODEL_INVENTORY.md or other project-level tracked files during research unless the user explicitly requests the edit or a workflow step requires it and has been confirmed. Research deliverables should stay in session INFO files; inventory updates require separate explicit confirmation.
 - **Suggested fix**: Stop all edits to MODEL_INVENTORY.md. Revert the changes unless the user explicitly confirms they want them. Keep OCR findings in the session `_INFO_MDLOCRBMK-*.md` files and use them only as recommendations.
+
+## 2026-12-10 - PowerShell Terminal Commands Hung in Cascade
+
+### [HIGH] `MDLRGUP-FL-0002` Agent repeatedly attempted inline PowerShell probes although PowerShell commands hang in Cascade
+
+- **When**: 2026-12-10 08:48-08:53 UTC+01:00
+- **Where**: Cascade terminal in `e:\dev\IPPS` and `e:\dev\IPPS\_Sessions\!ModelRegistryUpdate`
+- **What**: The agent first used Bash-style heredoc syntax in the PowerShell terminal, then attempted inline Python and PowerShell pipeline probes. The commands did not return results and the user canceled them. Even a minimal `Get-Location` probe remained stuck in the terminal UI.
+- **Why it went wrong**:
+  - The agent used shell-specific inline syntax instead of file-backed Python scripts.
+  - The first malformed command likely left the shared Cascade shell in a continuation or otherwise poisoned state, causing later commands to appear hung.
+  - The agent continued testing terminal commands after the user had signaled that PowerShell commands hang in Cascade.
+- **Evidence**: User message 2026-12-10 08:53: "HEY! Powershell commands HANG in Cascade! I told you"; user then corrected the approach: "use python" "with scripts".
+- **Prevention rule**: In this session, do not use PowerShell logic, pipelines, filters, heredocs, inline Python, or nested shell quoting. Put all probe logic in `_agentwork/.tmp_*.py` files and invoke each with a simple `python [script]` command. Use agent file tools for direct file operations. If even a simple Python script invocation does not complete, stop terminal execution entirely and continue with file tools.
+- **Suggested fix**: Rewrite pending probes as standalone Python scripts that read/write named files and print fewer than 50 lines. Keep terminal command lines trivial and unambiguous.
