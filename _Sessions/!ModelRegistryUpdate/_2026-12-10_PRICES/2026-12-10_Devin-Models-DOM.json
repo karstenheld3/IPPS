@@ -1,0 +1,389 @@
+{
+  "tabs": {
+    "Self-serve": [
+      [
+        "Model",
+        "Input (per 1M tokens)",
+        "Cache read (per 1M tokens)",
+        "Cache write (per 1M tokens)",
+        "Output (per 1M tokens)"
+      ],
+      [
+        "Adaptive",
+        "$0.50",
+        "$0.10",
+        "$0.50",
+        "$2.00"
+      ],
+      [
+        "Claude Fable 5.1 Medium",
+        "$10.00",
+        "$0.25",
+        "$12.50",
+        "$50.00"
+      ],
+      [
+        "Claude Fable 5.2 Medium",
+        "$8.00",
+        "$0.20",
+        "$10.00",
+        "$40.00"
+      ],
+      [
+        "Claude Opus 5.5 Medium",
+        "$4.00",
+        "$0.20",
+        "$5.00",
+        "$20.00"
+      ],
+      [
+        "Claude Sonnet 5.5 Medium",
+        "$2.00",
+        "$0.10",
+        "$2.50",
+        "$10.00"
+      ],
+      [
+        "Gemini 3.8 Flash Medium",
+        "$0.75",
+        "$0.075",
+        "$0.75",
+        "$3.75"
+      ],
+      [
+        "Gemini 4 Argon Medium",
+        "$2.00",
+        "$0.10",
+        "$2.00",
+        "$10.00"
+      ],
+      [
+        "GLM-5.2 High",
+        "$1.40",
+        "$0.26",
+        "—",
+        "$4.40"
+      ],
+      [
+        "GLM-5.3 High",
+        "$1.40",
+        "$0.26",
+        "—",
+        "$4.40"
+      ],
+      [
+        "GLM-5.3 Low",
+        "$1.40",
+        "$0.26",
+        "—",
+        "$4.40"
+      ],
+      [
+        "GLM-5.3 Max",
+        "$1.40",
+        "$0.26",
+        "—",
+        "$4.40"
+      ],
+      [
+        "GPT-6.2 Astra Medium Thinking†",
+        "$8.00",
+        "$0.40",
+        "$10.00",
+        "$40.00"
+      ],
+      [
+        "GPT-6 Astra Medium Thinking†",
+        "$10.00",
+        "$1.00",
+        "$12.50",
+        "$50.00"
+      ],
+      [
+        "GPT-6 Luna Medium Thinking†",
+        "$0.10",
+        "$0.01",
+        "$0.125",
+        "$0.50"
+      ],
+      [
+        "GPT-6 Sol Medium Thinking†",
+        "$2.00",
+        "$0.20",
+        "$2.50",
+        "$10.00"
+      ],
+      [
+        "Kimi K3.1 Pro Max",
+        "$2.00",
+        "$0.20",
+        "—",
+        "$10.00"
+      ],
+      [
+        "SWE-2.1 Medium",
+        "Free",
+        "Free",
+        "Free",
+        "Free"
+      ],
+      [
+        "SWE-2 Flash Medium",
+        "Free",
+        "Free",
+        "Free",
+        "Free"
+      ],
+      [
+        "SWE-2 High",
+        "Free",
+        "Free",
+        "Free",
+        "Free"
+      ]
+    ],
+    "Enterprise (ACUs)": [
+      [
+        "Model",
+        "Input (per 1M tokens)",
+        "Cache read (per 1M tokens)",
+        "Cache write (per 1M tokens)",
+        "Output (per 1M tokens)"
+      ],
+      [
+        "Adaptive",
+        "*",
+        "*",
+        "*",
+        "*"
+      ],
+      [
+        "Claude Fable 5.1 Medium",
+        "$10.00",
+        "$0.25",
+        "$12.50",
+        "$50.00"
+      ],
+      [
+        "Claude Fable 5.2 Medium",
+        "$8.00",
+        "$0.20",
+        "$10.00",
+        "$40.00"
+      ],
+      [
+        "Claude Opus 5.5 Medium",
+        "$4.00",
+        "$0.20",
+        "$5.00",
+        "$20.00"
+      ],
+      [
+        "Claude Sonnet 5.5 Medium",
+        "$2.00",
+        "$0.10",
+        "$2.50",
+        "$10.00"
+      ],
+      [
+        "Gemini 3.8 Flash Medium",
+        "$0.75",
+        "$0.075",
+        "$0.75",
+        "$3.75"
+      ],
+      [
+        "Gemini 4 Argon Medium",
+        "$2.00",
+        "$0.10",
+        "$2.00",
+        "$10.00"
+      ],
+      [
+        "GLM-5.2 High",
+        "$1.40",
+        "$0.26",
+        "—",
+        "$4.40"
+      ],
+      [
+        "GLM-5.3 High",
+        "$1.40",
+        "$0.26",
+        "—",
+        "$4.40"
+      ],
+      [
+        "GLM-5.3 Low",
+        "$1.40",
+        "$0.26",
+        "—",
+        "$4.40"
+      ],
+      [
+        "GLM-5.3 Max",
+        "$1.40",
+        "$0.26",
+        "—",
+        "$4.40"
+      ],
+      [
+        "GPT-6.2 Astra Medium Thinking†",
+        "$8.00",
+        "$0.40",
+        "$10.00",
+        "$40.00"
+      ],
+      [
+        "GPT-6 Astra Medium Thinking†",
+        "$10.00",
+        "$1.00",
+        "$12.50",
+        "$50.00"
+      ],
+      [
+        "GPT-6 Luna Medium Thinking†",
+        "$0.10",
+        "$0.01",
+        "$0.125",
+        "$0.50"
+      ],
+      [
+        "GPT-6 Sol Medium Thinking†",
+        "$2.00",
+        "$0.20",
+        "$2.50",
+        "$10.00"
+      ],
+      [
+        "Kimi K3.1 Pro Max",
+        "$2.00",
+        "$0.20",
+        "—",
+        "$10.00"
+      ],
+      [
+        "SWE-2.1 Medium",
+        "$0.50",
+        "$0.05",
+        "—",
+        "$2.50"
+      ],
+      [
+        "SWE-2 Flash Medium",
+        "$0.075",
+        "$0.0075",
+        "$0.09375",
+        "$0.375"
+      ],
+      [
+        "SWE-2 High",
+        "$0.50",
+        "$0.05",
+        "—",
+        "$2.50"
+      ]
+    ],
+    "Legacy enterprise (credits)": [
+      [
+        "Model",
+        "Credits"
+      ],
+      [
+        "Adaptive",
+        "*"
+      ],
+      [
+        "SWE-2.1 Medium",
+        "6"
+      ],
+      [
+        "SWE-2 Flash Medium",
+        "3†"
+      ],
+      [
+        "SWE-2 High",
+        "9"
+      ],
+      [
+        "Claude Fable 5.2 Medium",
+        "175"
+      ],
+      [
+        "Claude Fable 5.1 Medium",
+        "175"
+      ],
+      [
+        "Claude Opus 5.5 Medium",
+        "45"
+      ],
+      [
+        "Claude Sonnet 5.5 Medium",
+        "15"
+      ],
+      [
+        "GPT-6 Astra Medium Thinking",
+        "200"
+      ],
+      [
+        "GPT-6 Luna Medium Thinking",
+        "4"
+      ],
+      [
+        "GPT-6 Sol Medium Thinking",
+        "145"
+      ],
+      [
+        "Gemini 3.8 Flash Medium",
+        "8"
+      ],
+      [
+        "Gemini 4 Argon Medium",
+        "60"
+      ],
+      [
+        "Kimi K3 High",
+        "6"
+      ],
+      [
+        "GLM-5.2 High",
+        "1.5"
+      ]
+    ]
+  },
+  "errors": [],
+  "prose": "Tables show pricing for generally available models as of November 9, 2026.",
+  "page_price_date": "2026-11-09",
+  "promotions": [
+    {
+      "model": "SWE-2.1",
+      "tab": "Self-serve",
+      "kind": "free",
+      "list_input": 2.0,
+      "list_cache_read": 0.2,
+      "list_output": 10.0,
+      "until": "2099-12-31",
+      "quote": "SWE-2.1 is free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans"
+    },
+    {
+      "model": "SWE-2",
+      "tab": "Self-serve",
+      "kind": "free",
+      "list_input": 3.0,
+      "list_cache_read": 0.3,
+      "list_output": 15.0,
+      "until": "2099-12-31",
+      "quote": "SWE-2 is free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans"
+    },
+    {
+      "model": "SWE-2 Flash",
+      "tab": "Self-serve",
+      "kind": "free",
+      "list_input": 0.1,
+      "list_cache_read": 0.01,
+      "list_output": 0.5,
+      "until": "2099-12-31",
+      "quote": "SWE-2 Flash is free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans"
+    }
+  ]
+}
